@@ -1,0 +1,45 @@
+import { describe, expect, it } from "vitest";
+import { COASTLINE, HALLASAN, MAP_HEIGHT, MAP_WIDTH, project, smoothClosedPath, toPercent } from "./jeju-map";
+import { SAMPLE_OREUMS } from "./sample-oreums";
+
+describe("project", () => {
+  it("동쪽일수록 오른쪽, 북쪽일수록 위", () => {
+    const west = project(33.4, 126.2);
+    const east = project(33.4, 126.9);
+    const north = project(33.5, 126.5);
+    const south = project(33.25, 126.5);
+    expect(east.x).toBeGreaterThan(west.x);
+    expect(north.y).toBeLessThan(south.y);
+  });
+
+  it("해안선과 모든 테스트 오름이 지도 안에 들어온다", () => {
+    const points = [...COASTLINE.map(([lat, lng]) => project(lat, lng)), ...SAMPLE_OREUMS.map((o) => project(o.lat, o.lng))];
+    for (const p of points) {
+      expect(p.x).toBeGreaterThan(0);
+      expect(p.x).toBeLessThan(MAP_WIDTH);
+      expect(p.y).toBeGreaterThan(0);
+      expect(p.y).toBeLessThan(MAP_HEIGHT);
+    }
+  });
+
+  it("한라산은 지도 가운데쯤", () => {
+    const { left, top } = toPercent(project(HALLASAN.lat, HALLASAN.lng));
+    expect(left).toBeGreaterThan(40);
+    expect(left).toBeLessThan(55);
+    expect(top).toBeGreaterThan(45);
+    expect(top).toBeLessThan(65);
+  });
+});
+
+describe("smoothClosedPath", () => {
+  it("닫힌 곡선을 만든다", () => {
+    const d = smoothClosedPath([{ x: 0, y: 0 }, { x: 10, y: 0 }, { x: 10, y: 10 }]);
+    expect(d.startsWith("M0 0")).toBe(true);
+    expect(d.endsWith("Z")).toBe(true);
+    expect(d.match(/C/g)).toHaveLength(3);
+  });
+
+  it("점이 3개보다 적으면 빈 문자열", () => {
+    expect(smoothClosedPath([{ x: 0, y: 0 }])).toBe("");
+  });
+});

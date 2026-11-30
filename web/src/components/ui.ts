@@ -1,18 +1,31 @@
 // 여러 곳에서 반복해서 쓰는 Tailwind 클래스 묶음. 버튼·칩 모양을 바꾸려면 여기만 고치세요.
+import type { Difficulty } from "@/lib/oreum";
 
-/** 칩(종류 고르기). 유리판 위에 올리므로 기본은 반투명 흰색, 선택하면 바다색으로 채워집니다. */
+/** 주 버튼: 밝은 초록 펠트 + 흙색 글자, 흰 실 바느질 */
+export const primaryButton =
+  "felt stitch stitch-sm inline-flex h-13 items-center justify-center gap-2 rounded-pill bg-green-500 px-6 font-display text-card-title text-soil-900 transition-transform hover:bg-green-400 active:scale-95";
+
+/** 보조 버튼: 흰 펠트 + 흙빛 테두리 */
+export const secondaryButton =
+  "felt inline-flex h-11 items-center justify-center gap-2 rounded-pill border-2 border-soil-200 bg-white px-5 font-display text-body text-soil-800 transition-transform hover:bg-soil-100 active:scale-95";
+
+/** 칩: 기본은 연두 펠트, 선택되면 초록 */
 export function chip(selected: boolean) {
-  return `inline-flex shrink-0 items-center rounded-pill border px-4 py-2 text-caption font-semibold transition-colors ${
-    selected
-      ? "border-blue-600 bg-blue-600 text-white"
-      : "border-white/80 bg-white/55 text-stone-700 hover:bg-white/80 hover:text-blue-700"
+  return `inline-flex shrink-0 items-center rounded-pill px-4 py-2 font-display text-caption transition-colors ${
+    selected ? "felt bg-green-500 text-soil-900" : "bg-green-100 text-soil-800 hover:bg-green-200"
   }`;
 }
 
-/** 주 버튼: 화면마다 하나만 */
-export const primaryButton =
-  "inline-flex h-12 items-center justify-center gap-2 rounded-button bg-blue-600 px-5 text-body font-semibold text-white transition-colors hover:bg-blue-700 active:bg-blue-800";
+/** 난이도 색 (지도 아이콘·뱃지 바탕) — 쉬움 연두 → 어려움 짙은 초록 */
+export const difficultyBg: Record<Difficulty, string> = {
+  easy: "bg-easy",
+  normal: "bg-normal",
+  hard: "bg-hard",
+};
 
-/** 보조 버튼 (밝은 유리판 위) */
-export const secondaryButton =
-  "inline-flex h-10 items-center justify-center gap-2 rounded-button border border-white/80 bg-white/60 px-4 text-caption font-semibold text-blue-700 transition-colors hover:bg-white/85";
+/** 난이도 바탕 위 글자색 — 짙은 초록(어려움) 위에는 흰 글자라야 읽힙니다 */
+export const difficultyText: Record<Difficulty, string> = {
+  easy: "text-soil-900",
+  normal: "text-soil-900",
+  hard: "text-white",
+};

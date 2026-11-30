@@ -5,45 +5,50 @@
   @theme 안에 --color-이름 으로 적으면 bg-이름, text-이름, border-이름 처럼 바로 쓸 수 있습니다.
 */
 @theme {
-  /* Tailwind 기본 색을 모두 지우고 우리 색만 남깁니다. (다른 파랑·회색이 섞여 들어오지 않게) */
+  /* Tailwind 기본 색을 모두 지우고 우리 색만 남깁니다 */
   --color-*: initial;
 
   --color-white: #ffffff;
+  --color-cream: #fffcf2; /* 페이지 바탕 */
 
-  /* Blue — 바다. 얕은 바다(100) → 깊은 바다(900). 주 색은 600 */
-  --color-blue-100: #e6f3fa;
-  --color-blue-200: #c2e2f3;
-  --color-blue-300: #8fcbe9;
-  --color-blue-400: #55aedb;
-  --color-blue-500: #2391c9;
-  --color-blue-600: #1474a8;
-  --color-blue-700: #0e5a85;
-  --color-blue-800: #0a4262;
-  --color-blue-900: #062b41;
+  /* Green — 오름 풀빛. 주 색은 500 (밝은 초록 위에는 흙색 글자) */
+  --color-green-100: #eef9e6;
+  --color-green-200: #d5f0c2;
+  --color-green-300: #b4e394;
+  --color-green-400: #8fd35f;
+  --color-green-500: #6cc13a;
+  --color-green-600: #52a32a;
+  --color-green-700: #3e8221;
+  --color-green-800: #2d6119;
+  --color-green-900: #1d4111;
 
-  /* Stone — 제주 돌. 페이지 바탕은 100, 본문 글자는 900 */
-  --color-stone-100: #f4f3f1;
-  --color-stone-200: #e6e4e0;
-  --color-stone-300: #cfccc6;
-  --color-stone-400: #a9a59e;
-  --color-stone-500: #84807a;
-  --color-stone-600: #625f5a;
-  --color-stone-700: #46443f;
-  --color-stone-800: #2f2e2b;
-  --color-stone-900: #1c1b19;
+  /* Soil — 흙색 글자. 본문은 900 */
+  --color-soil-100: #f8f3ec;
+  --color-soil-200: #ede3d5;
+  --color-soil-300: #dccbb4;
+  --color-soil-400: #c2a888;
+  --color-soil-500: #a3865f;
+  --color-soil-600: #7e6444;
+  --color-soil-700: #5f4a32;
+  --color-soil-800: #463624;
+  --color-soil-900: #2f2418;
 
-  /* 해 색 — 일출·일몰 카드와 해 시간대 배경에서만 씁니다 */
-  --color-sunrise: #f5a524;
-  --color-sunset: #e8664a;
-  --color-sun-bg: #fff4e5;
+  /* 난이도 — 쉬울수록 연두, 어려울수록 짙은 초록. 글자: 쉬움·보통은 soil-900, 어려움은 흰색 */
+  --color-easy: #b4e394; /* = green-300 */
+  --color-normal: #6cc13a; /* = green-500 */
+  --color-hard: #3e8221; /* = green-700 */
+  --color-restricted: #dccbb4;
 
-  /* 상태 색 */
-  --color-error: #c62828;
-  --color-success: #2e7d5b;
+  /* 지도 일러스트 */
+  --color-map-sea: #ddf3fa;
+  --color-map-wave: #bfe6f3;
+  --color-map-sand: #f6ebd2;
+
+  --color-error: #d9534f;
 
   /* 글자 크기 (크기 / 줄 높이) */
-  --text-display: 2rem;
-  --text-display--line-height: 2.5rem;
+  --text-display: 2.125rem;
+  --text-display--line-height: 2.625rem;
   --text-display-sm: 1.625rem;
   --text-display-sm--line-height: 2.125rem;
   --text-title: 1.375rem;
@@ -51,406 +56,142 @@
   --text-card-title: 1.0625rem;
   --text-card-title--line-height: 1.5rem;
   --text-body: 0.9375rem;
-  --text-body--line-height: 1.4375rem;
+  --text-body--line-height: 1.5rem;
   --text-caption: 0.8125rem;
   --text-caption--line-height: 1.125rem;
-  --text-number: 1.75rem;
-  --text-number--line-height: 2rem;
+  --text-number: 1.25rem;
+  --text-number--line-height: 1.5rem;
 
-  /* 모서리 */
-  --radius-card: 20px;
-  --radius-button: 14px;
+  /* 동글동글한 모서리 */
+  --radius-card: 28px;
+  --radius-sheet: 32px;
+  --radius-photo: 20px;
   --radius-pill: 999px;
 
-  /* 그림자 — 검정 대신 깊은 바다색(blue-900)을 섞어 차갑고 맑게 */
-  --shadow-card: 0 2px 10px rgba(6, 43, 65, 0.08);
-  --shadow-raised: 0 8px 24px rgba(6, 43, 65, 0.14);
+  /* 그림자도 흙빛 */
+  --shadow-soft: 0 6px 20px rgba(47, 36, 24, 0.08);
+  --shadow-pop: 0 10px 30px rgba(47, 36, 24, 0.14);
 
-  --font-sans: "Pretendard Variable", Pretendard, system-ui, -apple-system, "Segoe UI",
-    "Noto Sans KR", "Malgun Gothic", sans-serif;
+  /* 글꼴: 제목은 동글동글한 주아, 본문은 부드러운 고운돋움 (불러오지 못하면 시스템 글꼴) */
+  /* --font-jua, --font-gowun 은 layout.tsx 의 next/font 가 만들어 줍니다 */
+  --font-display: var(--font-jua), var(--font-gowun), system-ui, sans-serif;
+  --font-sans: var(--font-gowun), system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif;
 }
 
-/* 배경 그라데이션에만 쓰는 하늘·바다 색 (글자·버튼에는 쓰지 않으므로 @theme 밖에 둡니다) */
+/*
+  펠트 결 — 아주 고운 흙빛 잡티를 겹쳐 펠트 천의 보풀처럼 보이게 합니다.
+  그림 파일 없이 SVG 잡음(feTurbulence)을 CSS 안에 넣었습니다.
+*/
 :root {
-  /* 낮 — 청량한 바다 */
-  --sea-aqua: #3fc6dc; /* 얕은 바다의 옥빛 */
-  --sea-foam: #d6f3f7; /* 모래 위 얕은 물 */
-
-  /* 새벽 — 해 뜨기 전 하늘 */
-  --dawn-night: #1a2250; /* 아직 남은 밤 */
-  --dawn-violet: #3d3a78; /* 푸른 보랏빛 여명 */
-  --dawn-lavender: #8a76b8; /* 라벤더 */
-  --dawn-pink: #f0a3a8; /* 분홍 */
-  --dawn-peach: #ffc48a; /* 복숭아빛 */
-  --dawn-glow: #ffe9c9; /* 수평선 빛 */
-  --dawn-sea: #9fd3ea; /* 새벽빛이 비친 잔잔한 바다 */
-
-  /* 노을 — 해 지는 하늘 */
-  --dusk-night: #1e1640; /* 높은 하늘의 어둠 */
-  --dusk-plum: #4a2763; /* 자줏빛 */
-  --dusk-magenta: #9b3f6e; /* 장밋빛 */
-  --dusk-orange: #f28a3c; /* 주황 */
-  --dusk-glow: #ffd08a; /* 수평선 금빛 */
-
-  /* 밤 — 밤하늘과 밤바다 */
-  --night-sky: #070b24; /* 가장 깊은 밤하늘 */
-  --night-indigo: #111a45; /* 남색 밤하늘 */
-  --night-blue: #1b2c63; /* 수평선 쪽 푸른 밤 */
-  --night-horizon: #2b4277; /* 수평선에 남은 옅은 빛 */
-  --night-sea: #0a2438; /* 달빛 어린 밤바다 */
-  --night-deep: #040f1a; /* 깊은 밤바다 */
+  --felt-grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='f'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.18  0 0 0 0 0.14  0 0 0 0 0.09  0 0 0 0.4 -0.1'/></filter><rect width='100%25' height='100%25' filter='url(%23f)'/></svg>");
 }
 
 body {
-  position: relative; /* 페이지 배경(.backdrop-*)이 머리글부터 바닥글까지 덮도록 기준을 잡습니다 */
-  background: var(--color-blue-900);
-  color: var(--color-stone-900);
+  background-color: var(--color-cream);
+  background-image: var(--felt-grain);
+  color: var(--color-soil-900);
   font-family: var(--font-sans);
 }
 
 /*
-  페이지 배경 = 시각(분위기) × 날씨  (docs/design.md 1-1, 1-3)
-
-  시각 — 바탕 그라데이션
-    .backdrop-day      낮: 청량한 바다
-    .backdrop-sunrise  일출 시간대: 새벽 하늘 → 수평선 → 바다
-    .backdrop-sunset   일몰 시간대: 노을 하늘 → 수평선 → 바다
-    .backdrop-night    밤: 밤하늘 → 밤바다
-  그 위에 쌓는 층 (아래에서 위로) — components/PageBackdrop.tsx
-    .sky-body 해·달 · .sky-glint 바다에 비친 해·달빛 · .sky-stars 별(밤)
-    .sky-overcast 흐린 막 · .sky-cloud 구름 · .sky-rain 빗줄기
-  날씨(.weather-*)마다 무엇을 얼마나 보일지는 lib/weather.ts 의 skyLayers() 가 정합니다.
-
-  위쪽 300px 은 어떤 조합이든 흰 글자가 읽힐 만큼 어둡게 둡니다(인사말 자리).
-  그 아래는 밝아질 수 있으므로 글자는 반드시 유리판(.glass) 위에 올립니다.
+  펠트 조각 — 바탕색은 bg-* 로 따로 주고, 이 클래스가 결·두께감을 더합니다.
+  아래쪽 안 그림자 = 천의 두께, 위쪽 밝은 선 = 빛 받은 가장자리.
 */
-.backdrop {
-  position: absolute;
-  inset: 0;
-  z-index: -10;
-  overflow: hidden;
-}
-.backdrop > * {
-  position: absolute;
-  pointer-events: none;
-}
-
-/* ── 시각: 바탕 그라데이션과 그 시각의 구름·흐림 색 ── */
-.backdrop-day {
-  --cloud-color: rgb(255 255 255 / 0.92);
-  --cloud-grey: #b9c3cc;
-  --overcast-top: #4f5d6b;
-  --overcast-mid: #8e9aa6;
-  background:
-    radial-gradient(ellipse 70% 260px at 20% 620px, rgb(63 198 220 / 0.35), transparent 70%),
-    radial-gradient(ellipse 60% 300px at 80% 1100px, rgb(214 243 247 / 0.35), transparent 70%),
-    linear-gradient(
-      180deg,
-      var(--color-blue-700) 0px,
-      var(--color-blue-600) 300px,
-      var(--color-blue-500) 560px,
-      var(--sea-aqua) 1000px,
-      var(--color-blue-300) 80%,
-      var(--sea-foam) 100%
-    );
-}
-.backdrop-sunrise {
-  --cloud-color: rgb(255 214 208 / 0.92); /* 아침 해에 물든 분홍 구름 */
-  --cloud-grey: #b9a7b1;
-  --overcast-top: #3b3a55;
-  --overcast-mid: #a2909c;
-  background: linear-gradient(
-    180deg,
-    var(--dawn-night) 0px,
-    var(--dawn-violet) 300px,
-    var(--dawn-lavender) 480px,
-    var(--dawn-pink) 650px,
-    var(--dawn-peach) 800px,
-    var(--dawn-glow) 900px,
-    var(--dawn-sea) 1060px,
-    var(--color-blue-400) 80%,
-    var(--color-blue-500) 100%
-  );
-}
-.backdrop-sunset {
-  --cloud-color: rgb(255 176 143 / 0.92); /* 노을에 물든 주황 구름 */
-  --cloud-grey: #9c7f86;
-  --overcast-top: #2f2638;
-  --overcast-mid: #8a6f78;
-  background: linear-gradient(
-    180deg,
-    var(--dusk-night) 0px,
-    var(--dusk-plum) 300px,
-    var(--dusk-magenta) 480px,
-    var(--color-sunset) 640px,
-    var(--dusk-orange) 790px,
-    var(--color-sunrise) 900px,
-    var(--dusk-glow) 970px,
-    var(--color-blue-700) 1150px,
-    var(--color-blue-900) 100%
-  );
-}
-.backdrop-night {
-  --cloud-color: rgb(58 69 102 / 0.9); /* 달빛에 어렴풋한 밤 구름 */
-  --cloud-grey: #262d42;
-  --overcast-top: #0c0f1c;
-  --overcast-mid: #1f2535;
-  background: linear-gradient(
-    180deg,
-    var(--night-sky) 0px,
-    var(--night-indigo) 360px,
-    var(--night-blue) 720px,
-    var(--night-horizon) 900px,
-    var(--night-sea) 1000px,
-    var(--night-deep) 100%
-  );
-}
-
-/* ── 해와 달 (진하기는 날씨에 따라 화면 코드가 opacity 로 조절) ── */
-.sky-body {
-  border-radius: 50%;
-}
-.sky-sun-day {
-  top: 40px;
-  right: 9%;
-  width: 92px;
-  height: 92px;
-  background: radial-gradient(circle, #fffef6 0 42%, #fff1b8 58%, rgb(255 241 184 / 0) 71%);
+.felt {
+  background-image: var(--felt-grain);
   box-shadow:
-    0 0 80px 40px rgb(255 244 200 / 0.35),
-    0 0 220px 120px rgb(255 255 255 / 0.14);
+    inset 0 -3px 0 rgb(47 36 24 / 0.07),
+    inset 0 2px 0 rgb(255 255 255 / 0.55),
+    var(--shadow-soft);
 }
-.sky-sun-sunrise {
-  top: 120px;
-  right: 10%;
-  width: 120px;
-  height: 120px;
-  background: radial-gradient(circle, #fffaf0 0 40%, #ffe2b0 56%, rgb(255 210 150 / 0) 71%);
+.felt-pop {
+  background-image: var(--felt-grain);
   box-shadow:
-    0 0 70px 40px rgb(255 220 170 / 0.5),
-    0 0 180px 100px rgb(255 200 170 / 0.22);
-}
-.sky-sun-sunset {
-  top: 140px;
-  right: 12%;
-  width: 128px;
-  height: 128px;
-  background: radial-gradient(circle, #fff3d6 0 40%, #ffc070 56%, rgb(255 150 80 / 0) 71%);
-  box-shadow:
-    0 0 80px 45px rgb(255 170 90 / 0.5),
-    0 0 200px 110px rgb(255 120 80 / 0.2);
-}
-.sky-moon {
-  top: 110px;
-  right: 14%;
-  width: 58px;
-  height: 58px;
-  background: radial-gradient(circle at 40% 40%, #fffdf2 0 55%, #f1ecd8 68%, rgb(241 236 216 / 0) 72%);
-  box-shadow:
-    0 0 40px 14px rgb(230 236 255 / 0.35),
-    0 0 160px 80px rgb(200 215 255 / 0.12);
+    inset 0 -3px 0 rgb(47 36 24 / 0.07),
+    inset 0 2px 0 rgb(255 255 255 / 0.55),
+    var(--shadow-pop);
 }
 
-/* 바다에 비친 해·달빛 기둥 (해·달과 가로 가운데를 맞춤). 해·달은 글자와 카드에 가리지 않게 인사말 오른쪽 하늘에 둡니다 */
-.sky-glint {
-  top: 1000px;
-  width: 190px;
-  height: 420px;
+/*
+  바느질 선 — 가장자리 안쪽을 따라 점선으로 꿰맨 듯 보이게 합니다.
+  밝은 조각 위에는 .stitch-soil(흙빛 실), 진한 조각 위에는 .stitch(흰 실).
+*/
+.stitch {
+  outline: 2px dashed rgb(255 255 255 / 0.85);
+  outline-offset: -7px;
 }
-.sky-glint-sunrise {
-  right: calc(10% - 35px);
-  background: radial-gradient(ellipse closest-side, rgb(255 230 190 / 0.45), transparent);
+.stitch-soil {
+  outline: 2px dashed rgb(126 100 68 / 0.35);
+  outline-offset: -8px;
 }
-.sky-glint-sunset {
-  right: calc(12% - 31px);
-  background: radial-gradient(ellipse closest-side, rgb(255 190 120 / 0.4), transparent);
-}
-.sky-glint-night {
-  right: calc(14% - 66px);
-  background: radial-gradient(ellipse closest-side, rgb(214 228 255 / 0.25), transparent);
+.stitch-sm {
+  outline-width: 1.5px;
+  outline-offset: -4px;
 }
 
-/* ── 별 — 작은 빛 점 다섯 겹을 서로 다른 간격으로 흩뿌리고, 수평선(약 900px) 아래로는 사라지게 ── */
-.sky-stars {
-  inset: 0;
-  background-image:
-    radial-gradient(circle 1.8px at 20px 30px, rgb(255 255 255) 45%, transparent 100%),
-    radial-gradient(circle 1.4px at 90px 110px, rgb(255 255 255 / 0.85) 45%, transparent 100%),
-    radial-gradient(circle 2.2px at 150px 60px, rgb(255 244 214) 45%, transparent 100%),
-    radial-gradient(circle 1.3px at 60px 160px, rgb(255 255 255 / 0.75) 45%, transparent 100%),
-    radial-gradient(circle 1.6px at 200px 140px, rgb(220 230 255 / 0.95) 45%, transparent 100%);
-  background-size:
-    230px 190px,
-    170px 210px,
-    290px 250px,
-    130px 170px,
-    250px 230px;
-  -webkit-mask-image: linear-gradient(180deg, #000 0px, #000 520px, transparent 900px);
-  mask-image: linear-gradient(180deg, #000 0px, #000 520px, transparent 900px);
-  /* opacity 는 날씨용으로 비워 두고, 반짝임은 밝기로 줍니다 */
-  animation: star-twinkle 6s ease-in-out infinite alternate;
-}
-@keyframes star-twinkle {
-  from { filter: brightness(0.7); }
-  to { filter: brightness(1.15); }
-}
-
-/* ── 흐린 막 — 하늘 쪽을 회색으로 덮고 바다 쪽으로 옅어집니다 ── */
-.sky-overcast {
-  inset: 0;
-  background: linear-gradient(180deg, var(--overcast-top) 0px, var(--overcast-mid) 700px, transparent 1200px);
-  opacity: 0.88;
-}
-.weather-rain .sky-overcast {
-  opacity: 0.95;
-}
-
-/* ── 구름 — 둥근 덩어리 네 개를 겹친 뭉게구름. 자리·크기·속도는 lib/weather.ts 의 CLOUD_LAYOUT ── */
-.sky-cloud {
-  aspect-ratio: 2.4 / 1;
-  background:
-    radial-gradient(ellipse 28% 42% at 28% 62%, var(--cloud-color) 62%, transparent 72%),
-    radial-gradient(ellipse 26% 52% at 50% 45%, var(--cloud-color) 62%, transparent 72%),
-    radial-gradient(ellipse 24% 40% at 72% 60%, var(--cloud-color) 62%, transparent 72%),
-    radial-gradient(ellipse 46% 22% at 50% 76%, var(--cloud-color) 62%, transparent 72%);
-  filter: blur(3px);
-  animation: cloud-drift linear infinite alternate;
-}
-/* 흐림·비에서는 구름도 잿빛 */
-.weather-overcast .sky-cloud,
-.weather-rain .sky-cloud {
-  --cloud-color: var(--cloud-grey);
-}
-@keyframes cloud-drift {
-  from { transform: translate3d(-80px, 0, 0); }
-  to { transform: translate3d(80px, 0, 0); }
-}
-
-/* ── 비 — 빗방울이 화면 위에서 아래로 곧게 떨어집니다 ──
-   비는 배경입니다: 바탕(.backdrop, z-index -10) 바로 위, 모든 카드·버튼 아래(z-index -5)에 둡니다.
-   페이지가 길어도 늘 보이도록 화면에 고정(fixed)해서, 카드 사이 틈과 하늘에 계속 내립니다.
-   유리 카드 뒤로 지나가는 빗방울은 흐리게 비칩니다.
-   가로 자리·길이·빠르기·출발 시각·진하기는 lib/weather.ts 의 rainDrops() 가 정해 CSS 변수로 넘겨 줍니다. */
-.sky-rain {
-  position: fixed;
-  inset: 0;
-  z-index: -5;
-  overflow: hidden;
-  pointer-events: none;
-}
-.rain-drop {
-  position: absolute;
-  top: 0;
-  left: var(--x);
-  width: 1.5px;
-  height: var(--len);
-  border-radius: 1px;
-  /* 어두운 하늘과 밝은 유리 위 어디서나 보이도록 옅은 잿빛 파랑 */
-  background: linear-gradient(180deg, rgb(170 195 225 / 0), rgb(170 195 225 / 0.95));
-  opacity: var(--alpha);
-  transform: translateY(-40px);
-  animation: drop-fall var(--dur) linear var(--delay) infinite;
-}
-@keyframes drop-fall {
-  from { transform: translateY(-40px); }
-  to { transform: translateY(105vh); }
-}
-
-/* 물결 반짝임 — 옅은 빛 무늬가 천천히 흘러 물속처럼 보이게 합니다 */
-.backdrop::after {
+/* 지도 위에 펠트 결을 한 겹 더 얹어 그림 전체가 천처럼 보이게 */
+.felt-overlay::after {
   content: "";
   position: absolute;
-  inset: -20%;
-  background:
-    radial-gradient(ellipse 18% 6% at 20% 30%, rgb(255 255 255 / 0.12), transparent 70%),
-    radial-gradient(ellipse 22% 5% at 70% 20%, rgb(255 255 255 / 0.1), transparent 70%),
-    radial-gradient(ellipse 16% 5% at 45% 65%, rgb(255 255 255 / 0.1), transparent 70%),
-    radial-gradient(ellipse 20% 6% at 80% 85%, rgb(255 255 255 / 0.12), transparent 70%);
-  animation: water-drift 24s ease-in-out infinite alternate;
-}
-@keyframes water-drift {
-  from { transform: translate3d(-3%, 0, 0); }
-  to { transform: translate3d(3%, 2%, 0); }
+  inset: 0;
+  background-image: var(--felt-grain);
+  mix-blend-mode: multiply;
+  opacity: 0.8;
+  pointer-events: none;
+  border-radius: inherit;
 }
 
-/* 하늘 위 흰 글자(인사말)가 밝은 구름 앞에서도 읽히도록 옅은 그림자 */
-.sky-text {
-  text-shadow: 0 1px 12px rgb(6 43 65 / 0.5);
+/* 지도 오름 아이콘 — 둥근 언덕(반달) 모양 펠트 조각 */
+.oreum-marker {
+  border-radius: 999px 999px 10px 10px;
+  background-image: var(--felt-grain);
+  border: 3px solid var(--color-white);
+  box-shadow:
+    inset 0 -3px 0 rgb(47 36 24 / 0.12),
+    0 4px 10px rgb(47 36 24 / 0.18);
+  transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+/* 검색 결과에 든 오름: 바깥에 흙빛 고리가 퍼집니다 (초록 아이콘 위에서도 잘 보이게) */
+.oreum-marker-highlight::before {
+  content: "";
+  position: absolute;
+  inset: -8px;
+  border-radius: inherit;
+  border: 3px solid var(--color-soil-600);
+  animation: marker-ring 1.6s ease-out infinite;
+}
+@keyframes marker-ring {
+  from { transform: scale(0.9); opacity: 1; }
+  to { transform: scale(1.35); opacity: 0; }
 }
 
-/* 움직임을 줄이도록 설정한 사람에게는 별·구름·비·물결을 모두 멈춰 둡니다(접근성) */
+/* 상세 패널·시트가 부드럽게 나오기 */
+@keyframes slide-up {
+  from { transform: translateY(24px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+.animate-slide-up {
+  animation: slide-up 0.25s ease-out;
+}
+
+/* 키보드로 이동할 때 포커스가 항상 보이게 합니다(접근성) */
+:focus-visible {
+  outline: 3px solid var(--color-green-700);
+  outline-offset: 3px;
+}
+
+/* 움직임을 줄이도록 설정한 사람에게는 튀기·고리·미끄러짐을 끕니다 */
 @media (prefers-reduced-motion: reduce) {
-  .sky-stars,
-  .sky-cloud,
-  .backdrop::after {
+  .oreum-marker {
+    transition: none;
+  }
+  .oreum-marker-highlight::before,
+  .animate-slide-up {
     animation: none;
   }
-  /* 멈춘 빗줄기는 비처럼 보이지 않으므로 숨깁니다 (흐린 하늘은 그대로) */
-  .sky-rain {
-    display: none;
-  }
 }
 
-/*
-  유리(glass) — 물속에 비친 듯 뒤가 흐리게 비치는 판.
-  .glass      밝은 유리. 진한 글자(stone-900)를 올립니다. 카드·목록 판·바닥글
-  .glass-warm 해 카드용. sun-bg 빛이 도는 밝은 유리
-  .glass-dark 어두운 유리. 흰 글자를 올립니다. 머리글·인사말 쪽 알약 버튼
-*/
-.glass,
-.glass-warm,
-.glass-dark {
-  -webkit-backdrop-filter: blur(18px) saturate(160%);
-  backdrop-filter: blur(18px) saturate(160%);
-  border: 1px solid rgb(255 255 255 / 0.5);
-}
-.glass {
-  background:
-    linear-gradient(135deg, rgb(255 255 255 / 0.45), rgb(255 255 255 / 0.1)),
-    rgb(255 255 255 / 0.6);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.8),
-    0 8px 32px rgb(6 43 65 / 0.18);
-}
-.glass-warm {
-  background:
-    linear-gradient(135deg, rgb(255 255 255 / 0.5), rgb(255 255 255 / 0.1)),
-    rgb(255 244 229 / 0.62);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.85),
-    0 8px 32px rgb(6 43 65 / 0.2);
-}
-.glass-dark {
-  background: rgb(6 43 65 / 0.38);
-  border-color: rgb(255 255 255 / 0.22);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18);
-  color: var(--color-white);
-}
-
-/*
-  돌 질감 — 회색 바탕에 작은 점 두 겹을 흩뿌려 돌 알갱이처럼 보이게 합니다.
-  그림 파일 없이 CSS 만 씁니다. 지금은 "결과 없음" 판(물 밑 돌바닥 느낌)에만 씁니다.
-*/
-.stone-texture {
-  background-color: var(--color-stone-100);
-  background-image:
-    radial-gradient(var(--color-stone-300) 0.8px, transparent 1px),
-    radial-gradient(var(--color-stone-400) 0.6px, transparent 1px);
-  background-size:
-    7px 7px,
-    11px 11px;
-  background-position:
-    0 0,
-    3px 5px;
-}
-
-/* 키보드로 이동할 때 포커스가 항상 보이게 합니다(접근성). */
-:focus-visible {
-  outline: 3px solid var(--color-blue-500);
-  outline-offset: 2px;
-}
-
-/* 가로 스크롤 줄에서 스크롤바를 숨깁니다. */
+/* 가로 스크롤 줄에서 스크롤바를 숨깁니다 */
 .no-scrollbar {
   scrollbar-width: none;
 }

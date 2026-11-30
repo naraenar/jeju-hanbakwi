@@ -1,14 +1,17 @@
-// 맨 위 머리글. 어두운 유리라서 아래 배경이 흐리게 비치고, 내려도 위에 붙어 있습니다.
+// 맨 위 머리글: 로고. 아래에 바느질 선을 둘러 펠트 띠처럼 보이게 합니다.
+// (추천받기는 대표 메시지 아래 큰 버튼 하나만 둡니다)
 import { BRAND } from "@/lib/brand";
-import { WaveMark } from "./WaveMark";
+import { OreumMark } from "./OreumLogo";
 
 export function SiteHeader() {
   return (
-    <header className="glass-dark sticky top-0 z-20 border-x-0 border-t-0">
-      <div className="mx-auto flex h-14 max-w-[1120px] items-center gap-2.5 px-4 md:px-6">
-        <WaveMark width={30} className="text-white" />
-        <span className="text-card-title font-extrabold text-white">{BRAND.name}</span>
+    <header className="felt sticky top-0 z-30 bg-white">
+      <div className="mx-auto flex h-16 max-w-[1200px] items-center gap-2 px-4 md:px-6">
+        <OreumMark size={40} />
+        <span className="font-display text-title text-soil-900">{BRAND.name}</span>
       </div>
+      {/* 아래쪽 바느질 선 */}
+      <div aria-hidden="true" className="h-0 border-b-2 border-dashed border-soil-300" />
     </header>
   );
 }
