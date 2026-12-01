@@ -5,18 +5,24 @@
 값을 어디서 가져오는지
   - 이름 · 행정시 · 주소 · 표고 · 비고 · 면적 · 형태 : 제주특별자치도_오름현황 (모든 오름)
   - 위도 · 경도 · 소개 글                       : 제주오름요약설명 → 없으면 서귀포시_이용가능오름현황
+  - 위의 공공데이터에 위경도가 없으면           : OpenStreetMap 봉우리 중 이름이 같고 높이가 표고와 20m 안으로 맞는 곳
+                                                 (data/osm/jeju-peaks.json, fetch_osm_peaks.py 로 받음)
   - 주차장 · 화장실                             : 서귀포시_이용가능오름현황 (나머지는 모름 = null)
   - 섬 안의 쪽(area)                            : 아래 area_of() 규칙으로 정합니다
-  - 한 줄 소개, 그리고 공공데이터에 위경도가 없는 유명한 오름 몇 곳의 위치 : 아래 CURATED 표 (우리가 적은 값)
+  - 한 줄 소개, 그리고 어디에도 위경도가 없는 유명한 오름 몇 곳의 위치 : 아래 CURATED 표 (우리가 적은 값)
+  - 위경도를 어디서 가져왔는지는 location_source 에 적습니다: public / osm / manual (없으면 null)
 """
 
 import csv
+import json
 import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 PUBLIC = ROOT / "data" / "public"
+OSM_PEAKS = ROOT / "data" / "osm" / "jeju-peaks.json"
 OUT = ROOT / "supabase" / "seed_oreums.sql"
+OSM_ELEVATION_GAP_M = 20  # OSM 높이와 공공데이터 표고가 이만큼 안에서 맞아야 같은 오름으로 봅니다
 
 # 오름현황의 이름 → (한 줄 소개, 공공데이터에 위경도가 없을 때만 쓰는 대략의 위치)
 CURATED = {
@@ -101,6 +107,32 @@ def find_coords(st: dict, summary: list[dict], seogwipo: list[dict]):
     return sm, sg
 
 
+def read_osm_peaks() -> dict[str, list[dict]]:
+    """OSM 봉우리를 이름 키로 묶습니다. 높이(ele)가 없는 봉우리는 같은 오름인지 확인할 수 없어 뺍니다."""
+    peaks = json.loads(OSM_PEAKS.read_text(encoding="utf-8"))["peaks"]
+    by_name: dict[str, list[dict]] = {}
+    for p in peaks:
+        try:
+            ele = float(re.sub(r"[^\d.]", "", p["ele"] or ""))
+        except ValueError:
+            continue
+        keys = {name_key(part) for n in p["names"] for part in re.split(r"[;/]", n)}
+        for k in keys - {""}:
+            by_name.setdefault(k, []).append({**p, "ele": ele})
+    return by_name
+
+
+def find_osm(st: dict, osm: dict[str, list[dict]]):
+    """이름이 같고 높이가 표고와 맞는 OSM 봉우리가 딱 한 곳이면 그 위치. 여럿이거나 없으면 None (틀린 곳에 찍지 않으려고)."""
+    elevation = float(st["표고"])
+    found = {
+        (p["lat"], p["lng"])
+        for p in osm.get(name_key(st["오름명"]), [])
+        if abs(p["ele"] - elevation) <= OSM_ELEVATION_GAP_M
+    }
+    return found.pop() if len(found) == 1 else None
+
+
 def describe(st: dict) -> str:
     """요약설명이 없는 오름의 소개 글: 공공데이터의 숫자로 만듭니다."""
     return f"{st['형태']} 오름입니다. 기슭에서 정상까지 {st['비고']}m 를 오르고, 정상은 바다 위 {st['표고']}m 높이에 있어요."
@@ -120,6 +152,7 @@ def build_rows() -> list[dict]:
     status = read_csv("jeju-oreum-status.csv")
     summary = read_csv("jeju-oreum-summary.csv")
     seogwipo = read_csv("seogwipo-available-oreums.csv")
+    osm = read_osm_peaks()
 
     rows = []
     for st in status:
@@ -128,14 +161,17 @@ def build_rows() -> list[dict]:
         _, city, town = st["소재지"].split()[:3]  # "제주특별자치도 제주시 구좌읍 세화리 산6"
         elevation = float(st["표고"])
 
+        osm_point = None if (sm or sg) else find_osm(st, osm)
         if sm:
-            lat, lng = float(sm["위도"]), float(sm["경도"])
+            lat, lng, source = float(sm["위도"]), float(sm["경도"]), "public"
         elif sg:
-            lat, lng = float(sg["위도"]), float(sg["경도"])
+            lat, lng, source = float(sg["위도"]), float(sg["경도"]), "public"
+        elif osm_point:
+            (lat, lng), source = osm_point, "osm"
         elif fallback:
-            lat, lng = fallback
+            (lat, lng), source = fallback, "manual"
         else:
-            lat = lng = None
+            lat = lng = source = None
 
         rows.append({
             "id": int(st["연번"]),
@@ -146,6 +182,7 @@ def build_rows() -> list[dict]:
             "address": st["소재지"],
             "lat": lat,
             "lng": lng,
+            "location_source": source,
             "elevation": elevation,
             "relative_height": float(st["비고"]),
             "area_m2": float(st["면적"]),
@@ -164,6 +201,7 @@ def main() -> None:
     updates = ", ".join(f"{c} = excluded.{c}" for c in columns if c != "id")
     values = ",\n".join("  (" + ", ".join(sql_text(r[c]) for c in columns) + ")" for r in rows)
     with_coords = sum(1 for r in rows if r["lat"] is not None)
+    by_source = {s: sum(1 for r in rows if r["location_source"] == s) for s in ("public", "osm", "manual")}
 
     OUT.write_text(
         f"-- seed_oreums.sql — 오롬 오름 데이터 ({len(rows)}곳, 위경도 있는 곳 {with_coords})\n"
@@ -173,7 +211,7 @@ def main() -> None:
         f"on conflict (id) do update set {updates}, updated_at = now();\n",
         encoding="utf-8",
     )
-    print(f"{len(rows)}곳 (위경도 {with_coords}곳) → {OUT.relative_to(ROOT)}")
+    print(f"{len(rows)}곳 (위경도 {with_coords}곳 {by_source}) → {OUT.relative_to(ROOT)}")
 
 
 if __name__ == "__main__":

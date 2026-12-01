@@ -34,4 +34,4 @@
 
 ## DB 에 넣기
 
-`python data/make_oreum_seed.py` 가 세 파일을 합쳐 `supabase/seed_oreums.sql`(오름현황 368곳)을 만듭니다. 어떤 값을 어느 파일에서 가져오는지는 스크립트 맨 위에 적어 두었습니다.
+`python data/make_oreum_seed.py` 가 세 파일을 합쳐 `supabase/seed_oreums.sql`(오름현황 368곳)을 만듭니다. 어떤 값을 어느 파일에서 가져오는지는 스크립트 맨 위에 적어 두었습니다. 공공데이터에 위치가 없는 오름은 `data/osm/jeju-peaks.json`(OpenStreetMap)에서 이름과 높이가 맞는 곳만 채웁니다 — `data/osm/README.md`.

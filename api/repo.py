@@ -45,7 +45,7 @@ class SupabaseRepo:
     # 오름은 수백 곳이라 쪽을 나누지 않고 한 번에 돌려줍니다. (거르기 · 정렬 · 난이도 계산은 services/oreums.py)
     # DB 의 글자 정렬 규칙(collation)은 한글 가나다순이 아닐 수 있어서, 이름 정렬은 서버에서 합니다.
     _OREUM_COLUMNS = (
-        "id, name, city, region, area, address, lat, lng, elevation, relative_height, area_m2, shape,"
+        "id, name, city, region, area, address, lat, lng, location_source, elevation, relative_height, area_m2, shape,"
         " summary, description, image_url, image_credit, image_source_url, parking, toilet, restricted"
     )
 

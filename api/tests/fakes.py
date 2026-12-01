@@ -50,6 +50,7 @@ def make_oreum(oreum_id: int, name: str, area: str, relative_height: float, area
         "address": f"제주특별자치도 {region}",
         "lat": lat,
         "lng": None if lat is None else 126.82,
+        "location_source": None if lat is None else "public",
         "elevation": elevation,
         "relative_height": relative_height,
         "area_m2": area_m2,

@@ -1,7 +1,7 @@
 """오름 주소. docs/api.md 의 Oreum 약속을 지키는지 확인합니다."""
 
 OREUM_FIELDS = {
-    "id", "name", "city", "region", "area", "address", "lat", "lng", "elevation", "relative_height", "area_m2",
+    "id", "name", "city", "region", "area", "address", "lat", "lng", "location_source", "elevation", "relative_height", "area_m2",
     "shape", "summary", "description", "image_url", "image_credit", "image_source_url", "parking", "toilet",
     "restricted", "difficulty", "trail_km", "minutes",
 }
@@ -17,7 +17,15 @@ def test_oreums_list_all_sorted_by_name(client):
 def test_oreum_without_location_is_still_listed(client):
     al = next(o for o in client.get("/oreums").json()["items"] if o["name"] == "알오름")
     assert al["lat"] is None and al["lng"] is None
+    assert al["location_source"] is None
     assert al["parking"] is None
+
+
+def test_oreum_location_source_passes_through(client, repo):
+    # OSM 에서 채운 위치는 화면이 출처를 보여 줘야 하므로 그대로 내려갑니다
+    repo.oreums[0]["location_source"] = "osm"
+    oid = repo.oreums[0]["id"]
+    assert client.get(f"/oreums/{oid}").json()["location_source"] == "osm"
 
 
 def test_oreums_filter_by_difficulty_and_area(client):

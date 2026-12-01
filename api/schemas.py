@@ -46,6 +46,8 @@ class Oreum(BaseModel):
     address: str = ""
     lat: float | None = None              # 없으면 지도에 그리지 않습니다
     lng: float | None = None
+    # 위치를 어디서 가져왔나: 공공데이터 · OpenStreetMap(화면에 출처 표시) · 우리가 넣은 값. 위치가 없으면 None
+    location_source: Literal["public", "osm", "manual"] | None = None
     elevation: float                      # 표고(m)
     relative_height: float                # 비고(m) — 실제로 오르는 높이
     area_m2: float                        # 면적(㎡)
