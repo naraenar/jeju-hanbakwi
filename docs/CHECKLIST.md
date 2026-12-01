@@ -19,6 +19,15 @@
 
 서버 테스트 **24건**, 웹 테스트 **31건** 통과, `npm run lint` · `npx tsc --noEmit` · `npm run build` 통과.
 
+| 배포 | 결과 |
+|---|---|
+| Supabase 클라우드: `004` 를 SQL Editor 에서 실행 → 368곳 덮어쓰기 | ✅ public 110 · osm 137 · manual 3 · 없음 118 |
+| 서버 https://jeju-oreum-api.vercel.app | ✅ `/oreums` 같은 개수, `/oreums/11` 감은이오름 `osm`, CORS 웹 주소 허용 |
+| 웹 https://jeju-oreum-web.vercel.app | ✅ 지도 250곳(아이콘 66개), 감은이오름 상세에 OSM 출처 링크, 바닥글 출처 |
+| 올라간 파일에 비밀 값 없음 | ✅ `.env` 는 예시 파일뿐 |
+
+배포 중 찾아 고친 것: 맨 위 `.vercelignore` 의 `app` 이 `web/src/app` 까지 빼서 웹 빌드가 실패함 → `/app` · `/data` 로 "맨 위 폴더만" 가리키게 고침.
+
 ## 오롬 — 배포: Supabase + Vercel (2026-12-01, `my-jeju` 브랜치)
 
 | 층 | 주소 | 어떻게 올렸나 |

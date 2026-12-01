@@ -4,11 +4,11 @@
 **/.env.*
 !**/.env.example
 !**/.env.local.example
-# 내 PC 에서만 쓰는 것, 배포에 필요 없는 큰 폴더
+# 내 PC 에서만 쓰는 것, 배포에 필요 없는 폴더. 맨 앞의 / 는 "저장소 맨 위의 그 폴더만" (web/src/app 은 빼지 않음)
 **/.venv
 **/node_modules
 **/.next
 **/__pycache__
 **/.pytest_cache
-app
-data
+/app
+/data
