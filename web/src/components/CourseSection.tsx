@@ -7,7 +7,7 @@ import { Clock, Footprints, MapPinOff } from "lucide-react";
 import type { CourseLevel, Difficulty } from "@/lib/oreum";
 import type { useOreumCourses } from "@/hooks/useOreumCourses";
 import { LoadError } from "./LoadStates";
-import { chip, difficultyBg, difficultyText } from "./ui";
+import { difficultyBg, difficultyText } from "./ui";
 
 /** 쪽마다 처음에 보여 줄 오름 수 (나머지는 "더 보기") */
 const FIRST_SHOWN = 8;
@@ -68,9 +68,14 @@ function CourseLevels({ levels, level, setLevel, onOpen }: LevelsProps) {
               setLevel(l.difficulty);
               setExpanded({});
             }}
-            className={chip(l.difficulty === level)}
+            // 고른 단계: 초록 바탕에 흰 글자 (흰 글자가 잘 읽히는 green-700), 나머지: 아래 코스 판과 같은 흰 바탕
+            className={`inline-flex shrink-0 items-center rounded-pill px-4 py-2 font-display text-caption transition-colors ${
+              l.difficulty === level ? "felt bg-green-700 text-white" : "felt bg-white text-soil-800 hover:bg-green-100"
+            }`}
           >
-            {i + 1}단계 · {l.label} {l.total}곳
+            <span className="optical-center">
+              {i + 1}단계 · {l.label} {l.total}곳
+            </span>
           </button>
         ))}
       </div>

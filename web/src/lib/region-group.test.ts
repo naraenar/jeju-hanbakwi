@@ -78,6 +78,12 @@ describe("spreadLabels", () => {
     expect(spreadLabels(labels, { w: 400, h: 300 })).toEqual(labels);
   });
 
+  it("고정된 요소(버튼 등)와 겹친 이름표는 그 밖으로 비켜난다", () => {
+    const button = { x: 380, y: 280, w: 44, h: 80 };
+    const [l] = spreadLabels([{ x: 370, y: 280, w: 60, h: 20 }], { w: 400, h: 300 }, [button]);
+    expect(overlap(l, button)).toBe(false);
+  });
+
   it("상자 밖으로 나가지 않는다", () => {
     const out = spreadLabels([{ x: 5, y: 5, w: 40, h: 20 }, { x: 8, y: 6, w: 40, h: 20 }], { w: 100, h: 60 });
     for (const l of out) {

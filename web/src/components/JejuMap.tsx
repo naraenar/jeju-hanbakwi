@@ -5,7 +5,7 @@
 // 펠트 느낌: ① 가장자리를 살짝 일그러뜨리는 SVG 필터(손으로 오린 듯) ② 흰 점선 바느질 ③ 위에 얹는 펠트 결(.felt-overlay)
 // 확대·이동(hooks/useMapView): SVG 는 보이는 창을 viewBox 로 그리고, 아이콘은 창 안에 있는 오름만 올립니다.
 // 묶음: 섬 전체일 때는 시·읍·면 단위(이름표), 확대하면 화면 거리로 가까운 오름끼리 — 더 키우면 하나씩 따로 보입니다.
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { LocateFixed, Lock, Maximize2, Minus, Plus } from "lucide-react";
 import { useMapView } from "@/hooks/useMapView";
 import { useMyLocation } from "@/hooks/useMyLocation";
@@ -14,7 +14,7 @@ import { COASTLINE, HALLASAN, inset, MAP_HEIGHT, MAP_WIDTH, project, shrink, smo
 import {
   clusterDistance, isInView, MAX_SCALE, MIN_SCALE, REGION_MODE_MAX_SCALE, toViewBox, toViewPercent,
 } from "@/lib/map-view";
-import { groupByRegion, spreadLabels } from "@/lib/region-group";
+import { groupByRegion, spreadLabels, type LabelBox } from "@/lib/region-group";
 import { REGION_BORDERS, REGION_CENTERS } from "@/lib/jeju-regions";
 import {
   DEFAULT_MAP_FILTERS, DIFFICULTY_LABEL, hasLocation, MAP_FILTER_LABEL, MAP_FILTERS, mapFilterPrefix, matchesMapFilter,
@@ -67,6 +67,12 @@ export function JejuMap({ oreums, selectedIds, highlightIds, onSelect, onBackgro
   );
   // 작은 화면에서는 이름표 글자를 줄이고, 그래도 겹치는 이름표는 조금씩 밀어 자리를 폅니다 (spreadLabels)
   const compactLabels = boxWidth > 0 && boxWidth < 520;
+  // 화면에 그려진 이름표 크기와, 이름표가 피할 고정 요소(오름 수 · 내 위치 · 필터 · 확대 버튼 · 출처)의 자리.
+  // 처음 한 번은 어림값으로 놓고, 그린 뒤 실제 크기를 재서 다시 폅니다 (아래 useLayoutEffect)
+  const [measured, setMeasured] = useState<{ labels: Record<string, { w: number; h: number }>; obstacles: LabelBox[] }>({
+    labels: {},
+    obstacles: [],
+  });
   const regionLabels = useMemo(() => {
     // 이름표는 그 구역(행정 경계)의 가운데에. 구역 자료가 없으면 묶인 오름들의 가운데
     const at = regions.map((region) => {
@@ -75,23 +81,19 @@ export function JejuMap({ oreums, selectedIds, highlightIds, onSelect, onBackgro
     });
     if (!boxWidth) return at;
     const boxHeight = (boxWidth * MAP_HEIGHT) / MAP_WIDTH;
-    const fontPx = compactLabels ? 11 : 13;
+    const fontPx = compactLabels ? 10 : 13;
     // 이름표 크기 어림: 글자 수 × 글자 크기 + 개수 칸 + 안쪽 여백
     const boxes = at.map(({ region, left, top }) => ({
       x: (left / 100) * boxWidth,
       y: (top / 100) * boxHeight,
-      w: region.name.length * fontPx + String(region.items.length).length * fontPx * 0.62 + 30,
-      h: fontPx * 1.5 + 10,
+      // 잰 크기가 있으면 그것을, 없으면 어림값(글자 수 × 글자 크기 + 개수 칸 + 안쪽 여백)
+      w: measured.labels[region.name]?.w ?? region.name.length * fontPx + String(region.items.length).length * fontPx * 0.62 + 30,
+      h: measured.labels[region.name]?.h ?? fontPx * 1.5 + 10,
     }));
-    // 위쪽 오름 수 · 내 위치 줄(약 48px)과 아래쪽 필터 줄(약 48px) 자리는 비워 둡니다
-    const TOP = 46;
-    const BOTTOM = 50;
-    const spread = spreadLabels(
-      boxes.map((b) => ({ ...b, y: b.y - TOP })),
-      { w: boxWidth, h: boxHeight - TOP - BOTTOM },
-    ).map((b) => ({ ...b, y: b.y + TOP }));
+    const spread = spreadLabels(boxes, { w: boxWidth, h: boxHeight }, measured.obstacles);
     return at.map((a, i) => ({ ...a, left: (spread[i].x / boxWidth) * 100, top: (spread[i].y / boxHeight) * 100 }));
-  }, [regions, view, boxWidth, compactLabels]);
+  }, [regions, view, boxWidth, compactLabels, measured]);
+
 
   // 확대했을 때는 창 안의 오름만, 화면에서 아이콘이 겹칠 만큼 가까운 것끼리 묶기 (lib/cluster.ts · lib/map-view.ts)
   const clusters = useMemo(
@@ -140,6 +142,29 @@ export function JejuMap({ oreums, selectedIds, highlightIds, onSelect, onBackgro
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [meKey, reveal]);
   const meNote = MY_LOCATION_NOTE[me.state.status];
+
+  // 그린 뒤 실제 크기 재기: 이름표(data-region-label)와 고정 요소(data-label-obstacle).
+  // 값이 바뀌었을 때만 다시 그려서 무한 반복이 없습니다.
+  const measuredKey = useRef("");
+  useLayoutEffect(() => {
+    const el = boxRef.current;
+    if (!el || !regionMode) return;
+    const origin = el.getBoundingClientRect();
+    const labels: Record<string, { w: number; h: number }> = {};
+    el.querySelectorAll<HTMLElement>("[data-region-label]").forEach((b) => {
+      labels[b.dataset.regionLabel ?? ""] = { w: b.offsetWidth, h: b.offsetHeight };
+    });
+    const obstacles = [...el.querySelectorAll<HTMLElement>("[data-label-obstacle]")].map((o) => {
+      const r = o.getBoundingClientRect();
+      return { x: Math.round(r.left - origin.left + r.width / 2), y: Math.round(r.top - origin.top + r.height / 2), w: Math.round(r.width), h: Math.round(r.height) };
+    });
+    const next = { labels, obstacles };
+    const key = JSON.stringify(next);
+    if (key === measuredKey.current) return;
+    measuredKey.current = key;
+    // 그린 결과를 재야 알 수 있는 값이라 effect 안에서 상태를 고칩니다 (값이 같으면 위에서 멈춤)
+    setMeasured(next);
+  }, [boxRef, regionMode, regionLabels, view.scale, meNote, filters]);
   // "우도" 글자는 섬 위쪽(북쪽 끝 위)에 — 섬 안에는 망동산 아이콘이 있어서
   const udoLabel = project(UDO_COASTLINE[0][0] + 0.009, UDO_COASTLINE[0][1]);
   const zoomed = view.scale > MIN_SCALE;
@@ -275,18 +300,22 @@ export function JejuMap({ oreums, selectedIds, highlightIds, onSelect, onBackgro
           return (
             <button
               key={region.name}
+              data-region-label={region.name}
               type="button"
               onClick={() => fitTo(region.items.map((l) => l.point))}
               aria-label={`${region.name} 오름 ${region.items.length}곳${matched ? `, 검색 결과 ${matched}곳` : ""} — 눌러서 확대`}
-              className={`felt absolute flex -translate-x-1/2 -translate-y-1/2 items-center gap-1 whitespace-nowrap rounded-pill bg-white/95 py-1 pl-2.5 pr-1 font-display text-soil-900 ${
-                compactLabels ? "text-[11px] leading-tight" : "text-caption"
+              // 휴대폰(작은 지도)에서는 13개가 들어가도록 글자 · 여백을 한 단계 더 작게
+              className={`felt absolute flex -translate-x-1/2 -translate-y-1/2 items-center whitespace-nowrap rounded-pill bg-white/95 font-display text-soil-900 ${
+                compactLabels ? "gap-0.5 py-0.5 pl-1.5 pr-0.5 text-[10px] leading-tight" : "gap-1 py-1 pl-2.5 pr-1 text-caption"
               } shadow-soft transition-transform hover:z-30 hover:scale-105 focus-visible:z-30 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-green-700 ${
                 matched ? "z-[15] oreum-marker-highlight" : "z-10"
               }`}
               style={{ left: `${left}%`, top: `${top}%` }}
             >
-              {region.name}
-              <span className="rounded-pill bg-green-100 px-1.5 tabular-nums text-green-800">{region.items.length}</span>
+              <span className="optical-center">{region.name}</span>
+              <span className={`rounded-pill bg-green-100 tabular-nums text-green-800 ${compactLabels ? "px-1" : "px-1.5"}`}>
+                <span className="optical-center">{region.items.length}</span>
+              </span>
             </button>
           );
         })}
@@ -366,13 +395,14 @@ export function JejuMap({ oreums, selectedIds, highlightIds, onSelect, onBackgro
             바느질 점선(테두리 8px 안쪽, 2px)과 6px 띄웁니다 */}
         {/* 왼쪽 위: 지금 화면의 오름 수 · 내 위치 버튼 · (못 찾았을 때) 안내 */}
         <div className="absolute left-4 right-16 top-4 z-20 flex flex-wrap items-center gap-1.5 md:right-auto">
-          <p className="felt pointer-events-none rounded-pill bg-white/90 px-3 py-1 font-display text-caption text-soil-800" aria-live="polite">
+          <p data-label-obstacle className="felt pointer-events-none rounded-pill bg-white/90 px-3 py-1 font-display text-caption text-soil-800" aria-live="polite">
             {filters.size === 0
               ? "보고 싶은 난이도를 골라 주세요"
               : `${zoomed ? "이 화면의" : "지도 위"} ${mapFilterPrefix(filters)}오름 ${visible.length}곳`}
           </p>
           <button
             type="button"
+            data-label-obstacle
             onClick={me.locate}
             disabled={me.state.status === "locating"}
             className="felt flex items-center gap-1 rounded-pill bg-white/90 px-3 py-1 font-display text-caption text-soil-800 transition-colors hover:bg-green-100 disabled:opacity-60"
@@ -381,16 +411,16 @@ export function JejuMap({ oreums, selectedIds, highlightIds, onSelect, onBackgro
             {me.state.status === "locating" ? "찾는 중…" : "내 위치"}
           </button>
           {meNote && (
-            <p role="status" className="felt pointer-events-none rounded-pill bg-white/95 px-3 py-1 text-caption text-soil-700">
+            <p role="status" data-label-obstacle className="felt pointer-events-none rounded-pill bg-white/95 px-3 py-1 text-caption text-soil-700">
               {meNote}
             </p>
           )}
         </div>
 
-        {/* 확대 · 축소 · 처음 크기 — 오른쪽 아래 바다 (오른쪽 위에는 우도가 있어 가림)
-            PC 에서 상세 창(오른쪽, 폭 360px)이 열려 있으면 그 왼쪽 옆으로 비켜납니다 */}
+        {/* 확대 · 축소 · 처음 크기 + 맨 아래 지도 자료 출처 — 오른쪽 아래 바다 (오른쪽 위에는 우도가 있어 가림)
+            PC 에서 상세 창(오른쪽, 폭 360px)이 열려 있으면 그 왼쪽 옆으로 함께 비켜납니다 */}
         <div
-          className={`absolute bottom-4 right-4 z-20 flex flex-col gap-1.5 transition-[right] duration-200 ${
+          className={`absolute bottom-4 right-4 z-20 flex flex-col items-end gap-1.5 transition-[right] duration-200 ${
             selectedIds.length > 0 ? "md:right-[392px]" : ""
           }`}
         >
@@ -407,19 +437,29 @@ export function JejuMap({ oreums, selectedIds, highlightIds, onSelect, onBackgro
               disabled={disabled}
               aria-label={label}
               title={label}
+              data-label-obstacle
               className="felt flex h-11 w-11 items-center justify-center rounded-full bg-white text-soil-900 transition-colors hover:bg-green-100 disabled:opacity-40 disabled:hover:bg-white"
             >
               <Icon size={20} strokeWidth={2.5} aria-hidden="true" />
             </button>
           ))}
+          {/* ODbL: 오름 위치 일부와 시·읍·면 경계가 OpenStreetMap 자료라 지도 안에 출처를 밝힙니다.
+              휴대폰은 자리가 좁아 짧은 표기("© OpenStreetMap", 저작권 안내 링크)로 */}
+          <p data-label-obstacle className="mt-0.5 whitespace-nowrap rounded-pill bg-white/85 px-2 py-0.5 text-[10px] leading-tight text-soil-700">
+            <span className="hidden md:inline">지도 자료 </span>
+            <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer" className="underline hover:text-soil-900">
+              © OpenStreetMap<span className="hidden md:inline"> contributors</span>
+            </a>
+          </p>
         </div>
 
         {/* 아이콘 색 설명이자 필터 버튼: 누를 때마다 그 난이도(또는 휴식년)를 켜고 끕니다. 여러 개를 함께 켤 수 있어요 */}
         <div
           role="group"
           aria-label="지도 오름 거르기"
-          // 휴대폰: 글자를 줄이고, 오른쪽 아래 지도 버튼(44px)을 넘지 않게 끝을 막습니다(넘치면 옆으로 밀어 봄)
-          className="felt no-scrollbar absolute bottom-4 left-4 z-10 flex w-max max-w-[calc(100%-88px)] gap-0.5 overflow-x-auto rounded-pill bg-white/90 p-1 font-display text-[11px] leading-tight text-soil-800 md:max-w-none md:text-caption"
+          data-label-obstacle
+          // 휴대폰: 글자를 줄이고, 오른쪽 아래 지도 버튼 · 출처(약 90px)를 넘지 않게 끝을 막습니다(넘치면 옆으로 밀어 봄)
+          className="felt no-scrollbar absolute bottom-4 left-4 z-10 flex w-max max-w-[calc(100%-124px)] gap-0.5 overflow-x-auto rounded-pill bg-white/90 p-1 font-display text-[11px] leading-tight text-soil-800 md:max-w-none md:text-caption"
         >
           {MAP_FILTERS.map((f) => (
             <button
@@ -427,7 +467,7 @@ export function JejuMap({ oreums, selectedIds, highlightIds, onSelect, onBackgro
               type="button"
               aria-pressed={filters.has(f)}
               onClick={() => setFilters((on) => toggleMapFilter(on, f))}
-              className={`flex shrink-0 items-center gap-1 rounded-pill px-1.5 py-0.5 transition-colors md:px-2 ${
+              className={`flex shrink-0 items-center gap-1 rounded-pill px-1 py-0.5 transition-colors md:px-2 ${
                 // 고른 필터: 꾹 눌린 양모펠트 (globals.css .felt-pressed)
                 filters.has(f) ? "felt-pressed translate-y-px text-green-900" : "text-soil-600 hover:bg-soil-100"
               }`}

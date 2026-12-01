@@ -49,9 +49,16 @@ export type LabelBox = { x: number; y: number; w: number; h: number };
 /**
  * 겹치는 이름표끼리 조금씩 밀어내 자리를 폅니다 (작은 화면에서 구좌읍 · 성산읍 · 조천읍처럼 가까운 지역).
  * 겹친 만큼의 절반씩 서로 반대로 옮기기를 몇 번 되풀이하는 단순한 방법이고, 상자(bounds) 밖으로는 나가지 않게 합니다.
+ * obstacles: 움직이지 않는 다른 요소(오름 수 · 필터 버튼 · 확대 버튼 등). 이름표가 겹치면 그 밖으로 비켜납니다.
  * 들어온 순서대로 같은 결과가 나옵니다.
  */
-export function spreadLabels(labels: LabelBox[], bounds: { w: number; h: number }, gap = 2, rounds = 60): LabelBox[] {
+export function spreadLabels(
+  labels: LabelBox[],
+  bounds: { w: number; h: number },
+  obstacles: LabelBox[] = [],
+  gap = 2,
+  rounds = 60,
+): LabelBox[] {
   const out = labels.map((l) => ({ ...l }));
   const keepInside = (l: LabelBox) => {
     l.x = Math.min(Math.max(l.x, l.w / 2), bounds.w - l.w / 2);
@@ -59,6 +66,18 @@ export function spreadLabels(labels: LabelBox[], bounds: { w: number; h: number 
   };
   for (let round = 0; round < rounds; round++) {
     let moved = false;
+    // 고정된 요소와 겹치면 이름표만 그 밖으로 (덜 겹친 쪽으로) 다 비켜납니다
+    for (const l of out) {
+      for (const o of obstacles) {
+        const ox = (l.w + o.w) / 2 + gap - Math.abs(l.x - o.x);
+        const oy = (l.h + o.h) / 2 + gap - Math.abs(l.y - o.y);
+        if (ox <= 0 || oy <= 0) continue;
+        moved = true;
+        if (oy < ox) l.y += l.y < o.y ? -oy : oy;
+        else l.x += l.x < o.x ? -ox : ox;
+        keepInside(l);
+      }
+    }
     for (let i = 0; i < out.length; i++) {
       for (let j = i + 1; j < out.length; j++) {
         const a = out[i];

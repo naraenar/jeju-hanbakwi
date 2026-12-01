@@ -106,15 +106,6 @@ export function OreumHome({ forceStatus }: Props) {
               />
             )}
           </div>
-          {status === "ready" && (
-            // ODbL: 오름 위치 일부와 시·읍·면 경계가 OpenStreetMap 자료라 지도 바로 아래에 출처를 밝힙니다
-            <p className="mt-2 text-center text-caption text-soil-600">
-              지도 자료{" "}
-              <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer" className="underline hover:text-soil-800">
-                © OpenStreetMap contributors
-              </a>
-            </p>
-          )}
         </section>
 
         <CourseSection courses={courses} onOpen={(id) => openById(id)} />
