@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  allowedDifficulties, facilityText, formatArea, hasLocation, idealDifficulty, locationNote, MAP_FILTER_LABEL, MAP_FILTERS, matchesMapFilter, normalize, recommendOreums, searchOreums,
+  allowedDifficulties, facilityText, formatArea, hasLocation, idealDifficulty, locationNote, DEFAULT_MAP_FILTERS, MAP_FILTER_LABEL, MAP_FILTERS, mapFilterPrefix, matchesMapFilter, normalize, toggleMapFilter, recommendOreums, searchOreums,
   type Answers, type Oreum,
 } from "./oreum";
 
@@ -135,24 +135,34 @@ describe("locationNote", () => {
   });
 });
 
-describe("matchesMapFilter (지도 필터)", () => {
+describe("지도 필터 (여러 개 고르기)", () => {
   const easy = { difficulty: "easy" as const, restricted: false };
   const hard = { difficulty: "hard" as const, restricted: false };
   const restEasy = { difficulty: "easy" as const, restricted: true };
 
-  it("전체는 모두", () => {
-    for (const o of [easy, hard, restEasy]) expect(matchesMapFilter(o, "all")).toBe(true);
+  it("처음에는 세 난이도가 켜져 있고 휴식년은 꺼져 있다", () => {
+    expect(matchesMapFilter(easy, DEFAULT_MAP_FILTERS)).toBe(true);
+    expect(matchesMapFilter(hard, DEFAULT_MAP_FILTERS)).toBe(true);
+    expect(matchesMapFilter(restEasy, DEFAULT_MAP_FILTERS)).toBe(false);
   });
-  it("난이도는 그 난이도만, 휴식년 오름은 빼고", () => {
-    expect(matchesMapFilter(easy, "easy")).toBe(true);
-    expect(matchesMapFilter(hard, "easy")).toBe(false);
-    expect(matchesMapFilter(restEasy, "easy")).toBe(false);
+  it("켠 난이도만, 휴식년 오름은 '휴식년'이 켜졌을 때만", () => {
+    const on = new Set(["easy", "restricted"] as const);
+    expect(matchesMapFilter(easy, on)).toBe(true);
+    expect(matchesMapFilter(hard, on)).toBe(false);
+    expect(matchesMapFilter(restEasy, on)).toBe(true);
+    expect(matchesMapFilter(restEasy, new Set(["easy"] as const))).toBe(false);
   });
-  it("휴식년은 휴식년 오름만", () => {
-    expect(matchesMapFilter(restEasy, "restricted")).toBe(true);
-    expect(matchesMapFilter(easy, "restricted")).toBe(false);
+  it("눌러서 켜고 끄기 (원래 묶음은 그대로)", () => {
+    const off = toggleMapFilter(DEFAULT_MAP_FILTERS, "normal");
+    expect([...off].sort()).toEqual(["easy", "hard"]);
+    expect(DEFAULT_MAP_FILTERS.has("normal")).toBe(true);
+    expect([...toggleMapFilter(off, "normal")].sort()).toEqual(["easy", "hard", "normal"]);
   });
-  it("버튼 이름", () => {
-    expect(MAP_FILTERS.map((f) => MAP_FILTER_LABEL[f])).toEqual(["전체", "쉬움", "보통", "어려움", "휴식년"]);
+  it("오름 수 앞말과 버튼 이름", () => {
+    expect(mapFilterPrefix(DEFAULT_MAP_FILTERS)).toBe("");
+    expect(mapFilterPrefix(new Set())).toBe("");
+    expect(mapFilterPrefix(new Set(["easy", "normal"] as const))).toBe("쉬움·보통 ");
+    expect(mapFilterPrefix(new Set(["hard", "restricted", "easy", "normal"] as const))).toBe("쉬움·보통·어려움·휴식년 ");
+    expect(MAP_FILTERS.map((f) => MAP_FILTER_LABEL[f])).toEqual(["쉬움", "보통", "어려움", "휴식년"]);
   });
 });

@@ -16,7 +16,10 @@ import {
 } from "@/lib/map-view";
 import { groupByRegion, spreadLabels } from "@/lib/region-group";
 import { REGION_BORDERS, REGION_CENTERS } from "@/lib/jeju-regions";
-import { DIFFICULTY_LABEL, hasLocation, MAP_FILTER_LABEL, MAP_FILTERS, matchesMapFilter, type MapFilter, type Oreum } from "@/lib/oreum";
+import {
+  DEFAULT_MAP_FILTERS, DIFFICULTY_LABEL, hasLocation, MAP_FILTER_LABEL, MAP_FILTERS, mapFilterPrefix, matchesMapFilter,
+  toggleMapFilter, type MapFilter, type Oreum,
+} from "@/lib/oreum";
 import { MyLocationMarker } from "./MyLocationMarker";
 import { difficultyBg, difficultyText } from "./ui";
 
@@ -48,11 +51,12 @@ export function JejuMap({ oreums, selectedIds, highlightIds, onSelect, onBackgro
     () => oreums.filter(hasLocation).map((oreum) => ({ oreum, point: project(oreum.lat, oreum.lng) })),
     [oreums],
   );
-  // 아래 필터 버튼(전체 · 쉬움 · 보통 · 어려움 · 휴식년). 목록에서 고른 오름은 필터와 상관없이 남겨 둡니다
-  const [filter, setFilter] = useState<MapFilter>("all");
+  // 아래 필터 버튼(쉬움 · 보통 · 어려움 · 휴식년, 여러 개 켜기). 처음엔 휴식년만 꺼 둡니다.
+  // 목록에서 고른 오름은 필터와 상관없이 남겨 둡니다
+  const [filters, setFilters] = useState<ReadonlySet<MapFilter>>(DEFAULT_MAP_FILTERS);
   const shown = useMemo(
-    () => located.filter((l) => matchesMapFilter(l.oreum, filter) || selectedIds.includes(l.oreum.id)),
-    [located, filter, selectedIds],
+    () => located.filter((l) => matchesMapFilter(l.oreum, filters) || selectedIds.includes(l.oreum.id)),
+    [located, filters, selectedIds],
   );
   const visible = useMemo(() => shown.filter((l) => isInView(view, l.point)), [shown, view]);
   // 섬 전체(에 가까울) 때는 시·읍·면 이름표로 묶고 (lib/region-group.ts)
@@ -362,7 +366,9 @@ export function JejuMap({ oreums, selectedIds, highlightIds, onSelect, onBackgro
         {/* 왼쪽 위: 지금 화면의 오름 수 · 내 위치 버튼 · (못 찾았을 때) 안내 */}
         <div className="absolute left-4 right-16 top-4 z-20 flex flex-wrap items-center gap-1.5 md:right-auto">
           <p className="felt pointer-events-none rounded-pill bg-white/90 px-3 py-1 font-display text-caption text-soil-800" aria-live="polite">
-            {`${zoomed ? "이 화면의" : "지도 위"} ${filter === "all" ? "" : `${MAP_FILTER_LABEL[filter]} `}오름 ${visible.length}곳`}
+            {filters.size === 0
+              ? "보고 싶은 난이도를 골라 주세요"
+              : `${zoomed ? "이 화면의" : "지도 위"} ${mapFilterPrefix(filters)}오름 ${visible.length}곳`}
           </p>
           <button
             type="button"
@@ -407,9 +413,9 @@ export function JejuMap({ oreums, selectedIds, highlightIds, onSelect, onBackgro
           ))}
         </div>
 
-        {/* 아이콘 색 설명이자 필터 버튼: 누르면 그 난이도(또는 휴식년) 오름만 지도에 남깁니다 */}
+        {/* 아이콘 색 설명이자 필터 버튼: 누를 때마다 그 난이도(또는 휴식년)를 켜고 끕니다. 여러 개를 함께 켤 수 있어요 */}
         <div
-          role="radiogroup"
+          role="group"
           aria-label="지도 오름 거르기"
           // 휴대폰: 글자를 줄이고, 오른쪽 아래 지도 버튼(44px)을 넘지 않게 끝을 막습니다(넘치면 옆으로 밀어 봄)
           className="felt no-scrollbar absolute bottom-4 left-4 z-10 flex w-max max-w-[calc(100%-88px)] gap-0.5 overflow-x-auto rounded-pill bg-white/90 p-1 font-display text-[11px] leading-tight text-soil-800 md:max-w-none md:text-caption"
@@ -418,19 +424,18 @@ export function JejuMap({ oreums, selectedIds, highlightIds, onSelect, onBackgro
             <button
               key={f}
               type="button"
-              role="radio"
-              aria-checked={filter === f}
-              onClick={() => setFilter(f)}
+              aria-pressed={filters.has(f)}
+              onClick={() => setFilters((on) => toggleMapFilter(on, f))}
               className={`flex shrink-0 items-center gap-1 rounded-pill px-1.5 py-0.5 transition-colors md:px-2 ${
                 // 고른 필터: 꾹 눌린 양모펠트 (globals.css .felt-pressed)
-                filter === f ? "felt-pressed translate-y-px text-green-900" : "hover:bg-soil-100"
+                filters.has(f) ? "felt-pressed translate-y-px text-green-900" : "text-soil-600 hover:bg-soil-100"
               }`}
             >
               {f === "restricted" ? (
                 <Lock size={11} strokeWidth={2.75} aria-hidden="true" />
-              ) : f !== "all" ? (
-                <span className={`inline-block h-2.5 w-3.5 rounded-t-full ${difficultyBg[f]}`} aria-hidden="true" />
-              ) : null}
+              ) : (
+                <span className={`inline-block h-2.5 w-3.5 rounded-t-full ${difficultyBg[f]} ${filters.has(f) ? "" : "opacity-50"}`} aria-hidden="true" />
+              )}
               {MAP_FILTER_LABEL[f]}
             </button>
           ))}

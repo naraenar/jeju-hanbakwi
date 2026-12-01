@@ -90,16 +90,32 @@ export function formatArea(areaM2: number): string {
   return `${Math.round(areaM2).toLocaleString("ko-KR")}㎡`;
 }
 
-/** 지도 필터: 전체 · 난이도 하나 · 휴식년. 지도 아이콘 색(난이도, 휴식년은 흙빛)과 같은 뜻 */
-export type MapFilter = "all" | Difficulty | "restricted";
-export const MAP_FILTERS: MapFilter[] = ["all", "easy", "normal", "hard", "restricted"];
-export const MAP_FILTER_LABEL: Record<MapFilter, string> = { all: "전체", ...DIFFICULTY_LABEL, restricted: "휴식년" };
+/** 지도 필터 버튼: 쉬움 · 보통 · 어려움 · 휴식년 (여러 개를 함께 고름). 지도 아이콘 색(난이도, 휴식년은 흙빛)과 같은 뜻 */
+export type MapFilter = Difficulty | "restricted";
+export const MAP_FILTERS: MapFilter[] = ["easy", "normal", "hard", "restricted"];
+export const MAP_FILTER_LABEL: Record<MapFilter, string> = { ...DIFFICULTY_LABEL, restricted: "휴식년" };
+/** 처음에는 휴식년(출입 금지)을 뺀 세 난이도를 모두 켜 둡니다 */
+export const DEFAULT_MAP_FILTERS: ReadonlySet<MapFilter> = new Set<MapFilter>(["easy", "normal", "hard"]);
 
-/** 이 오름이 지도 필터에 맞는지. 휴식년 오름은 흙빛 아이콘이라 난이도 필터에서는 빼고 '휴식년'에서만 보입니다 */
-export function matchesMapFilter(oreum: Pick<Oreum, "difficulty" | "restricted">, filter: MapFilter): boolean {
-  if (filter === "all") return true;
-  if (filter === "restricted") return oreum.restricted;
-  return !oreum.restricted && oreum.difficulty === filter;
+/** 이 오름이 켜 둔 필터에 맞는지. 휴식년 오름은 흙빛 아이콘이라 '휴식년'이 켜져 있을 때만 보입니다 */
+export function matchesMapFilter(oreum: Pick<Oreum, "difficulty" | "restricted">, on: ReadonlySet<MapFilter>): boolean {
+  return oreum.restricted ? on.has("restricted") : on.has(oreum.difficulty);
+}
+
+/** 필터 하나를 켜거나 끕니다 (새 묶음을 돌려줌) */
+export function toggleMapFilter(on: ReadonlySet<MapFilter>, filter: MapFilter): Set<MapFilter> {
+  const next = new Set(on);
+  if (next.has(filter)) next.delete(filter);
+  else next.add(filter);
+  return next;
+}
+
+/** 오름 수 앞에 붙일 말: 처음 상태(세 난이도)이거나 하나도 안 켰으면 없음, 아니면 켠 것들 ("쉬움·보통 ") */
+export function mapFilterPrefix(on: ReadonlySet<MapFilter>): string {
+  if (on.size === 0) return "";
+  const same = on.size === DEFAULT_MAP_FILTERS.size && [...DEFAULT_MAP_FILTERS].every((f) => on.has(f));
+  if (same) return "";
+  return `${MAP_FILTERS.filter((f) => on.has(f)).map((f) => MAP_FILTER_LABEL[f]).join("·")} `;
 }
 
 /** 편의 시설 글자: 있음 · 없음 · 정보 없음(공공데이터에 값이 없을 때) */
