@@ -367,10 +367,13 @@ export function JejuMap({ oreums, selectedIds, highlightIds, onSelect, onBackgro
           )}
         </div>
 
-        {/* 확대 · 축소 · 처음 크기
-            휴대폰: 오른쪽 아래 바다 (오른쪽 위에는 우도가 있어 가림)
-            PC: 상세 창이 오른쪽을 덮으므로 왼쪽(오름 수 아래) */}
-        <div className="absolute bottom-3 right-3 z-20 flex flex-col gap-1.5 md:bottom-auto md:left-3 md:right-auto md:top-14">
+        {/* 확대 · 축소 · 처음 크기 — 오른쪽 아래 바다 (오른쪽 위에는 우도가 있어 가림)
+            PC 에서 상세 창(오른쪽, 폭 360px)이 열려 있으면 그 왼쪽 옆으로 비켜납니다 */}
+        <div
+          className={`absolute bottom-3 right-3 z-20 flex flex-col gap-1.5 transition-[right] duration-200 ${
+            selectedIds.length > 0 ? "md:right-[392px]" : ""
+          }`}
+        >
           {[
             { label: "지도 확대", icon: Plus, onClick: zoomIn, disabled: view.scale >= MAX_SCALE },
             { label: "지도 축소", icon: Minus, onClick: zoomOut, disabled: !zoomed },
