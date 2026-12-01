@@ -1,4 +1,0 @@
-# Vercel 에 올리지 않을 것: 내 PC 의 설정 파일(로컬 서버 주소가 들어 있음)
-# 배포 설정은 Vercel 의 Environment Variables 에 넣습니다.
-.env.local
-.env.*.local

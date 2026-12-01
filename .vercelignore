@@ -1,0 +1,14 @@
+# Vercel 이 저장소 맨 위에서 파일을 올릴 때 빼는 것 (웹·서버 공통)
+# 비밀 값 파일은 절대 올리지 않습니다. 설정은 Vercel 의 Environment Variables 에 넣습니다.
+**/.env
+**/.env.*
+!**/.env.example
+!**/.env.local.example
+# 내 PC 에서만 쓰는 것, 배포에 필요 없는 큰 폴더
+**/.venv
+**/node_modules
+**/.next
+**/__pycache__
+**/.pytest_cache
+app
+data
