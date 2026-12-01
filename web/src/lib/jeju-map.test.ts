@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { COASTLINE, HALLASAN, MAP_HEIGHT, MAP_WIDTH, project, smoothClosedPath, toPercent } from "./jeju-map";
+import {
+  COASTLINE, HALLASAN, isInsidePolygon, MAP_HEIGHT, MAP_WIDTH, project, smoothClosedPath, toPercent, UDO_COASTLINE,
+} from "./jeju-map";
 
 // 공공데이터 오름 가운데 동서남북 끝에 있는 오름들 (위도, 경도)
 const EDGE_OREUMS: [number, number][] = [
@@ -48,5 +50,28 @@ describe("smoothClosedPath", () => {
 
   it("점이 3개보다 적으면 빈 문자열", () => {
     expect(smoothClosedPath([{ x: 0, y: 0 }])).toBe("");
+  });
+});
+
+describe("우도", () => {
+  const udo = UDO_COASTLINE.map(([lat, lng]) => project(lat, lng));
+  const mainland = COASTLINE.map(([lat, lng]) => project(lat, lng));
+
+  it("우도 오름 망동산(OpenStreetMap 위치)은 우도 그림 안, 본섬 그림 밖", () => {
+    const mangdongsan = project(33.497996, 126.962345);
+    expect(isInsidePolygon(mangdongsan, udo)).toBe(true);
+    expect(isInsidePolygon(mangdongsan, mainland)).toBe(false);
+  });
+
+  it("우도는 본섬과 겹치지 않고 지도 안에 있다", () => {
+    for (const p of udo) {
+      expect(isInsidePolygon(p, mainland)).toBe(false);
+      expect(p.x).toBeLessThan(MAP_WIDTH);
+      expect(p.y).toBeGreaterThan(0);
+    }
+  });
+
+  it("성산일출봉은 본섬 그림 안", () => {
+    expect(isInsidePolygon(project(33.4593257, 126.9397981), mainland)).toBe(true);
   });
 });

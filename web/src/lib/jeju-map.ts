@@ -46,6 +46,28 @@ export const COASTLINE: [number, number][] = [
   [33.215, 126.25], [33.25, 126.19],
 ];
 
+/**
+ * 우도 해안선 (위도, 경도). 성산 앞바다의 작은 섬으로, 망동산 같은 우도 오름이 바다 위에 떠 보이지 않게 그립니다.
+ * 북쪽 끝에서 시작해 시계 방향. 본섬처럼 대략의 모양입니다.
+ */
+export const UDO_COASTLINE: [number, number][] = [
+  [33.524, 126.952], [33.521, 126.963], [33.512, 126.97], [33.5, 126.972], [33.49, 126.967],
+  [33.487, 126.958], [33.49, 126.947], [33.499, 126.94], [33.51, 126.939], [33.519, 126.944],
+];
+
+/** 점이 다각형 안에 있는지 (오름이 섬 그림 위에 놓이는지 확인할 때) */
+export function isInsidePolygon(point: Point, polygon: Point[]): boolean {
+  let inside = false;
+  for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
+    const a = polygon[i];
+    const b = polygon[j];
+    if (a.y > point.y !== b.y > point.y && point.x < ((b.x - a.x) * (point.y - a.y)) / (b.y - a.y) + a.x) {
+      inside = !inside;
+    }
+  }
+  return inside;
+}
+
 /** 한라산 꼭대기 */
 export const HALLASAN = { lat: 33.3617, lng: 126.5292 };
 

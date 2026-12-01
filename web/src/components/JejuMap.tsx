@@ -9,7 +9,7 @@ import { useEffect, useMemo } from "react";
 import { Lock, Maximize2, Minus, Plus } from "lucide-react";
 import { useMapView } from "@/hooks/useMapView";
 import { clusterPoints } from "@/lib/cluster";
-import { COASTLINE, HALLASAN, project, shrink, smoothClosedPath } from "@/lib/jeju-map";
+import { COASTLINE, HALLASAN, project, shrink, smoothClosedPath, UDO_COASTLINE } from "@/lib/jeju-map";
 import { clusterDistance, isInView, MAX_SCALE, MIN_SCALE, toViewBox, toViewPercent } from "@/lib/map-view";
 import { DIFFICULTY_LABEL, hasLocation, type Oreum } from "@/lib/oreum";
 import { difficultyBg, difficultyText } from "./ui";
@@ -59,11 +59,14 @@ export function JejuMap({ oreums, selectedIds, highlightIds, onSelect }: Props) 
       stitch: smoothClosedPath(shrink(coast, peak, 0.955)),
       highland: smoothClosedPath(shrink(coast, peak, 0.56)),
       highlandStitch: smoothClosedPath(shrink(coast, peak, 0.52)),
+      udo: smoothClosedPath(UDO_COASTLINE.map(([lat, lng]) => project(lat, lng))),
       peak,
     };
   }, []);
 
   const { peak } = shapes;
+  // "우도" 글자는 섬 위쪽(북쪽 끝 위)에 — 섬 안에는 망동산 아이콘이 있어서
+  const udoLabel = project(UDO_COASTLINE[0][0] + 0.009, UDO_COASTLINE[0][1]);
   const zoomed = view.scale > MIN_SCALE;
 
   return (
@@ -89,6 +92,15 @@ export function JejuMap({ oreums, selectedIds, highlightIds, onSelect }: Props) 
             {/* 조각 아래 살짝 드리우는 그림자 — 천이 한 겹 올라간 느낌 */}
             <filter id="felt-shadow" x="-10%" y="-10%" width="120%" height="130%">
               <feDropShadow dx="0" dy="5" stdDeviation="4" floodColor="#2F2418" floodOpacity="0.18" />
+            </filter>
+            {/* 작은 섬(우도)용: 필터가 그리는 범위가 그림 크기의 비율이라, 작은 그림에서는 여유가 모자라
+                모래 테두리 · 그림자가 네모나게 잘립니다. 범위를 넉넉히 잡은 같은 필터입니다. */}
+            <filter id="felt-edge-small" x="-40%" y="-40%" width="180%" height="180%">
+              <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="4" result="noise" />
+              <feDisplacementMap in="SourceGraphic" in2="noise" scale="4" />
+            </filter>
+            <filter id="felt-shadow-small" x="-50%" y="-50%" width="200%" height="220%">
+              <feDropShadow dx="0" dy="3" stdDeviation="3" floodColor="#2F2418" floodOpacity="0.18" />
             </filter>
           </defs>
 
@@ -120,6 +132,15 @@ export function JejuMap({ oreums, selectedIds, highlightIds, onSelect }: Props) 
             <path d="M28 18 L28 -14 L50 14 Z" fill="#fff" filter="url(#felt-edge)" />
             <path d="M6 24 L54 24" stroke="#fff" strokeWidth="2" strokeDasharray="4 4" />
           </g>
+
+          {/* 우도: 본섬보다 얇은 모래 테두리 → 낮은 땅 → 이름 */}
+          <g filter="url(#felt-shadow-small)">
+            <path d={shapes.udo} fill="#F6EBD2" stroke="#F6EBD2" strokeWidth="10" strokeLinejoin="round" filter="url(#felt-edge-small)" />
+          </g>
+          <path d={shapes.udo} fill="#D5F0C2" filter="url(#felt-edge-small)" />
+          <text x={udoLabel.x} y={udoLabel.y} textAnchor="middle" fontFamily="var(--font-jua), sans-serif" fontSize="13" fill="#5F4A32">
+            우도
+          </text>
 
           {/* 섬: 모래 테두리 → 낮은 땅 → 바느질 → 중산간 → 한라산 */}
           <g filter="url(#felt-shadow)">
@@ -231,8 +252,10 @@ export function JejuMap({ oreums, selectedIds, highlightIds, onSelect }: Props) 
           {zoomed ? `이 화면의 오름 ${visible.length}곳` : `지도 위 오름 ${visible.length}곳`}
         </p>
 
-        {/* 확대 · 축소 · 처음 크기 — PC 에서는 상세 창이 오른쪽을 덮으므로 왼쪽(오름 수 아래)에 둡니다 */}
-        <div className="absolute right-3 top-3 z-20 flex flex-col gap-1.5 md:left-3 md:right-auto md:top-14">
+        {/* 확대 · 축소 · 처음 크기
+            휴대폰: 오른쪽 아래 바다 (오른쪽 위에는 우도가 있어 가림)
+            PC: 상세 창이 오른쪽을 덮으므로 왼쪽(오름 수 아래) */}
+        <div className="absolute bottom-3 right-3 z-20 flex flex-col gap-1.5 md:bottom-auto md:left-3 md:right-auto md:top-14">
           {[
             { label: "지도 확대", icon: Plus, onClick: zoomIn, disabled: view.scale >= MAX_SCALE },
             { label: "지도 축소", icon: Minus, onClick: zoomOut, disabled: !zoomed },
