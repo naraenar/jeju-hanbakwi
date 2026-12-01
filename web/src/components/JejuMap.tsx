@@ -344,7 +344,7 @@ export function JejuMap({ oreums, selectedIds, highlightIds, onSelect, onBackgro
         <div aria-hidden="true" className="stitch-soil pointer-events-none absolute inset-0 z-[5] rounded-card" />
 
         {/* 내 위치 인형 (지도 창 안에 있을 때) */}
-        {mePoint && isInView(view, mePoint) && <MyLocationMarker {...toViewPercent(view, mePoint)} />}
+        {mePoint && isInView(view, mePoint) && <MyLocationMarker {...toViewPercent(view, mePoint)} behindLabels={regionMode} />}
 
         {/* 왼쪽 위: 지금 화면의 오름 수 · 내 위치 버튼 · (못 찾았을 때) 안내 */}
         <div className="absolute left-3 right-16 top-3 z-20 flex flex-wrap items-center gap-1.5 md:right-auto">

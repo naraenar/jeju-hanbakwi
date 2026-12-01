@@ -8,9 +8,11 @@ type Props = {
   /** 지도 상자 안의 자리 (%) */
   left: number;
   top: number;
+  /** 섬 전체(시·읍·면 이름표)일 때는 이름표가 인형 위로 오게 한 겹 아래(z-[8])에 — 확대했을 때는 오름 아이콘 위(z-[12]) */
+  behindLabels?: boolean;
 };
 
-export function MyLocationMarker({ left, top }: Props) {
+export function MyLocationMarker({ left, top, behindLabels = false }: Props) {
   // 한 화면에 이 그림이 둘 이상 생겨도 필터 이름이 겹치지 않게
   const edge = `me-edge-${useId().replace(/:/g, "")}`;
 
@@ -18,7 +20,7 @@ export function MyLocationMarker({ left, top }: Props) {
     <div
       role="img"
       aria-label="내 위치"
-      className="pointer-events-none absolute z-[12] -translate-x-1/2 -translate-y-full"
+      className={`pointer-events-none absolute -translate-x-1/2 -translate-y-full ${behindLabels ? "z-[8]" : "z-[12]"}`}
       style={{ left: `${left}%`, top: `${top}%` }}
     >
       {/* 발밑 고리 (발끝 = 이 상자의 아래 가운데) */}
