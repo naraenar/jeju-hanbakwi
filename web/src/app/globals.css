@@ -49,6 +49,11 @@
   --color-skin: #f7d7b8;
   --color-cheek: #f6a7a0;
   --color-sky: #7cc4e4;
+  /* 해돋이 · 해넘이 안내 (아침 살구빛 하늘, 저녁 분홍빛 하늘과 노을 해) */
+  --color-sunrise-sky: #ffe9cf;
+  --color-sunrise-sun: #ffb23f;
+  --color-sunset-sky: #f8d6de;
+  --color-sunset-sun: #ff7e5f;
 
   --color-error: #d9534f;
 
@@ -112,9 +117,12 @@ body {
 }
 /* 주아(Jua) 글자를 상자 가운데로: 주아는 한글·숫자가 글꼴의 높이 정보보다 위로 그려져 0.065em 떠 보입니다.
    글자만 그만큼 아래로 내려 그리고(자리 계산은 그대로), 뱃지 · 버튼 · 숫자 칸처럼 가운데 맞춤이 중요한 곳에 씁니다. */
-.optical-center {
-  display: inline-block;
-  transform: translateY(0.065em);
+/* components 층에 두어 hidden · sm:inline 같은 유틸리티가 이 display 를 이길 수 있게 합니다 */
+@layer components {
+  .optical-center {
+    display: inline-block;
+    transform: translateY(0.065em);
+  }
 }
 
 /* 꾹 눌린 양모펠트 (고른 필터): 보풀 결 위에 위쪽 안 그림자로 움푹, 아래 가장자리는 살짝 밝게 */

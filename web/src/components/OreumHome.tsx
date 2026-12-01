@@ -7,6 +7,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Sparkles } from "lucide-react";
 import { BRAND } from "@/lib/brand";
 import type { Oreum } from "@/lib/oreum";
+import type { SunEvent } from "@/lib/sun";
 import { useOreumCourses } from "@/hooks/useOreumCourses";
 import { useOreums } from "@/hooks/useOreums";
 import { useOreumSearch } from "@/hooks/useOreumSearch";
@@ -18,16 +19,28 @@ import { OreumDetail } from "./OreumDetail";
 import { RecommendDialog } from "./RecommendDialog";
 import { SearchSection } from "./SearchSection";
 import { SiteHeader } from "./SiteHeader";
+import { SunGuide } from "./SunGuide";
 import { primaryButton } from "./ui";
 
 type Props = {
   /** 화면 확인용: 주소 끝 ?preview=loading / error 로 그 모습을 억지로 보여 줍니다 */
   forceStatus?: "loading" | "error";
+  /** 화면 확인용: ?preview=sunrise / sunset 으로 해돋이 · 해넘이 안내 말풍선을 예시 값으로 보여 줍니다 */
+  sunPreview?: SunEvent;
 };
 
 const NO_OREUMS: Oreum[] = [];
 
-export function OreumHome({ forceStatus }: Props) {
+/**
+ * 해돋이 · 해넘이 안내의 디자인 확인용 예시 값 (실제 시각이 아님).
+ * 다음 단계에서 서버가 오늘의 시각과 가까운 오름을 계산해 이 자리를 채웁니다.
+ */
+const SUN_PREVIEW: Record<SunEvent, { time: string; minutesLeft: number; oreumName: string }> = {
+  sunrise: { time: "07:21", minutesLeft: 48, oreumName: "성산일출봉" },
+  sunset: { time: "17:24", minutesLeft: 72, oreumName: "새별오름" },
+};
+
+export function OreumHome({ forceStatus, sunPreview }: Props) {
   const { state, retry } = useOreums();
   const courses = useOreumCourses();
   const status = forceStatus ?? state.status;
@@ -38,6 +51,11 @@ export function OreumHome({ forceStatus }: Props) {
   const search = useOreumSearch(oreums);
   const rec = useRecommend(oreums);
   const mapRef = useRef<HTMLElement>(null);
+
+  // 해돋이 · 해넘이 안내 (지금은 ?preview 로만, 예시 값 + 실제 오름 자료)
+  const [sunClosed, setSunClosed] = useState(false);
+  const sunSample = sunPreview ? SUN_PREVIEW[sunPreview] : null;
+  const sunOreum = sunSample ? oreums.find((o) => o.name === sunSample.oreumName) : undefined;
 
   const selectedOreums = useMemo(
     () => (selected ? selected.ids.map((id) => oreums.find((o) => o.id === id)).filter((o): o is Oreum => !!o) : []),
@@ -77,6 +95,18 @@ export function OreumHome({ forceStatus }: Props) {
             {BRAND.recommend}
           </button>
         </section>
+
+        {/* 해돋이 · 해넘이 안내 말풍선 */}
+        {sunPreview && sunSample && sunOreum && !sunClosed && (
+          <SunGuide
+            kind={sunPreview}
+            time={sunSample.time}
+            minutesLeft={sunSample.minutesLeft}
+            oreum={sunOreum}
+            onOpen={(id) => openById(id)}
+            onClose={() => setSunClosed(true)}
+          />
+        )}
 
         {/* 지도 + 상세 (PC 에서는 상세가 지도 위 오른쪽에 겹쳐 뜹니다)
             상세 창의 위아래 기준이 지도 상자가 되도록, 지도 아래 안내 문구는 이 상자 밖에 둡니다 */}
