@@ -152,7 +152,8 @@ export function JejuMap({ oreums, selectedIds, highlightIds, onSelect, onBackgro
       aria-label="제주 오름 지도. 화살표 키로 옮기고 + − 키로 확대·축소해요."
       // 섬 전체일 때는 손가락으로 화면을 위아래로 넘길 수 있게, 확대했을 때는 지도가 손가락을 다 받습니다
       style={{ touchAction: zoomed ? "none" : "pan-y" }}
-      className={`felt-overlay relative aspect-[1000/620] w-full select-none overflow-hidden rounded-card bg-map-sea shadow-soft focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-green-700 ${
+      // isolate: 안쪽 층 번호(z)를 지도 상자 안에서만 쓰게 해, 맨 위 바느질 점선이 머리글·상세 창을 덮지 않게
+      className={`felt-overlay isolate relative aspect-[1000/620] w-full select-none overflow-hidden rounded-card bg-map-sea shadow-soft focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-green-700 ${
         zoomed ? "cursor-grab active:cursor-grabbing" : ""
       }`}
     >
@@ -354,9 +355,9 @@ export function JejuMap({ oreums, selectedIds, highlightIds, onSelect, onBackgro
           );
         })}
 
-        {/* 테두리 바느질 점선. 상자 자체의 outline 으로 그리면 확대했을 때 섬 그림(SVG)이 위를 덮어서,
-            그림 위 · 오름 아이콘 아래(z-[5]) 층에 따로 그립니다 */}
-        <div aria-hidden="true" className="stitch-soil pointer-events-none absolute inset-0 z-[5] rounded-card" />
+        {/* 테두리 바느질 점선은 지도 안에서 늘 맨 위(z-50): 확대해도 섬 그림 · 오름 아이콘 · 이름표가 덮지 않게.
+            누르기는 그대로 아래로 통과합니다 (pointer-events-none) */}
+        <div aria-hidden="true" className="stitch-soil pointer-events-none absolute inset-0 z-50 rounded-card" />
 
         {/* 내 위치 인형 (지도 창 안에 있을 때) */}
         {mePoint && isInView(view, mePoint) && <MyLocationMarker {...toViewPercent(view, mePoint)} behindLabels={regionMode} />}

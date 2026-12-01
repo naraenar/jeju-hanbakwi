@@ -6,7 +6,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Sparkles } from "lucide-react";
 import { BRAND } from "@/lib/brand";
-import { hasLocation, type Oreum } from "@/lib/oreum";
+import type { Oreum } from "@/lib/oreum";
 import { useOreumCourses } from "@/hooks/useOreumCourses";
 import { useOreums } from "@/hooks/useOreums";
 import { useOreumSearch } from "@/hooks/useOreumSearch";
@@ -44,7 +44,6 @@ export function OreumHome({ forceStatus }: Props) {
     [selected, oreums],
   );
   const highlightIds = useMemo(() => new Set(search.results.map((o) => o.id)), [search.results]);
-  const locatedCount = useMemo(() => oreums.filter(hasLocation).length, [oreums]);
 
   // Esc 로 열린 것 닫기 (추천 창이 먼저)
   useEffect(() => {
@@ -108,19 +107,12 @@ export function OreumHome({ forceStatus }: Props) {
             )}
           </div>
           {status === "ready" && (
+            // ODbL: 오름 위치 일부와 시·읍·면 경계가 OpenStreetMap 자료라 지도 바로 아래에 출처를 밝힙니다
             <p className="mt-2 text-center text-caption text-soil-600">
-              공공데이터 오름 {oreums.length}곳 중 지도에는 위치를 아는 {locatedCount}곳을 그렸어요. 나머지는 코스와 검색에서 볼 수 있어요.
-              <span className="block">
-                <span className="md:hidden">+ 버튼이나 두 손가락으로 확대하고, 끌어서 옮겨 보세요.</span>
-                <span className="hidden md:inline">+ 버튼이나 Ctrl + 휠로 확대하고, 끌어서 옮겨 보세요. 확대하면 붙어 있던 오름이 하나씩 나뉘어요.</span>
-              </span>
-              {/* ODbL: 오름 위치 일부와 시·읍·면 경계가 OpenStreetMap 자료라 지도 가까이에 출처를 밝힙니다 */}
-              <span className="block">
-                지도 자료{" "}
-                <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer" className="underline hover:text-soil-800">
-                  © OpenStreetMap contributors
-                </a>
-              </span>
+              지도 자료{" "}
+              <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer" className="underline hover:text-soil-800">
+                © OpenStreetMap contributors
+              </a>
             </p>
           )}
         </section>
