@@ -14,6 +14,7 @@ import {
   clusterDistance, isInView, MAX_SCALE, MIN_SCALE, REGION_MODE_MAX_SCALE, toViewBox, toViewPercent,
 } from "@/lib/map-view";
 import { groupByRegion, spreadLabels } from "@/lib/region-group";
+import { REGION_BORDERS, REGION_CENTERS } from "@/lib/jeju-regions";
 import { DIFFICULTY_LABEL, hasLocation, type Oreum } from "@/lib/oreum";
 import { difficultyBg, difficultyText } from "./ui";
 
@@ -46,7 +47,11 @@ export function JejuMap({ oreums, selectedIds, highlightIds, onSelect }: Props) 
   // 작은 화면에서는 이름표 글자를 줄이고, 그래도 겹치는 이름표는 조금씩 밀어 자리를 폅니다 (spreadLabels)
   const compactLabels = boxWidth > 0 && boxWidth < 520;
   const regionLabels = useMemo(() => {
-    const at = regions.map((region) => ({ region, ...toViewPercent(view, region) }));
+    // 이름표는 그 구역(행정 경계)의 가운데에. 구역 자료가 없으면 묶인 오름들의 가운데
+    const at = regions.map((region) => {
+      const center = REGION_CENTERS[region.name];
+      return { region, ...toViewPercent(view, center ? project(center[0], center[1]) : region) };
+    });
     if (!boxWidth) return at;
     const boxHeight = (boxWidth * MAP_HEIGHT) / MAP_WIDTH;
     const fontPx = compactLabels ? 11 : 13;
@@ -88,6 +93,10 @@ export function JejuMap({ oreums, selectedIds, highlightIds, onSelect }: Props) 
       highland: smoothClosedPath(shrink(coast, peak, 0.56)),
       highlandStitch: smoothClosedPath(shrink(coast, peak, 0.52)),
       udo: smoothClosedPath(UDO_COASTLINE.map(([lat, lng]) => project(lat, lng))),
+      // 시·읍·면 경계 (OpenStreetMap 행정 경계를 줄인 선, data/make_jeju_regions.py)
+      borders: REGION_BORDERS.map((line) =>
+        line.map(([lat, lng], i) => { const p = project(lat, lng); return `${i ? "L" : "M"}${p.x} ${p.y}`; }).join(" "),
+      ),
       peak,
     };
   }, []);
@@ -181,6 +190,17 @@ export function JejuMap({ oreums, selectedIds, highlightIds, onSelect }: Props) 
           <path d={shapes.stitch} fill="none" stroke="#fff" strokeWidth="3" strokeDasharray="8 8" strokeLinecap="round" />
           <path d={shapes.highland} fill="#B4E394" filter="url(#felt-edge)" />
           <path d={shapes.highlandStitch} fill="none" stroke="#fff" strokeWidth="2.5" strokeDasharray="7 7" strokeLinecap="round" opacity="0.9" />
+
+          {/* 시·읍·면 경계 점선. 그림 속 해안선은 대략의 모양이라 경계선이 바다로 삐져나가지 않게 섬 모양으로 잘라 냅니다.
+              non-scaling-stroke: 확대해도 선 굵기·점 간격이 그대로 */}
+          <clipPath id="island-clip">
+            <path d={shapes.island} />
+          </clipPath>
+          <g clipPath="url(#island-clip)" fill="none" stroke="#7E6444" strokeOpacity="0.55" strokeWidth="1.6" strokeDasharray="5 5" strokeLinecap="round" strokeLinejoin="round">
+            {shapes.borders.map((d, i) => (
+              <path key={i} d={d} vectorEffect="non-scaling-stroke" />
+            ))}
+          </g>
 
           {/* 한라산 */}
           <g filter="url(#felt-shadow)">
