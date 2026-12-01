@@ -114,8 +114,8 @@ export function JejuMap({ oreums, selectedIds, highlightIds, onSelect }: Props) 
             </g>
           </g>
 
-          {/* 작은 배 */}
-          <g transform="translate(110 520)" filter="url(#felt-shadow)">
+          {/* 작은 배 — 남서쪽 해안(모래 테두리 포함)에서 30단위쯤 떨어진 바다. 아래쪽은 범례 자리라 비워 둡니다 */}
+          <g transform="translate(25 478)" filter="url(#felt-shadow)">
             <path d="M0 18 L60 18 L50 32 L10 32 Z" fill="#FF9F6B" filter="url(#felt-edge)" />
             <path d="M28 18 L28 -14 L50 14 Z" fill="#fff" filter="url(#felt-edge)" />
             <path d="M6 24 L54 24" stroke="#fff" strokeWidth="2" strokeDasharray="4 4" />
@@ -156,17 +156,6 @@ export function JejuMap({ oreums, selectedIds, highlightIds, onSelect }: Props) 
             한라산
           </text>
 
-          {/* 작은 나무들 */}
-          <g fill="#3E8221" filter="url(#felt-edge)">
-            {[
-              [380, 380], [560, 260], [600, 400], [330, 250], [700, 360],
-            ].map(([x, y]) => (
-              <g key={`${x}-${y}`}>
-                <circle cx={x} cy={y} r="10" />
-                <rect x={x - 1.5} y={y + 6} width="3" height="10" fill="#7E6444" />
-              </g>
-            ))}
-          </g>
         </svg>
 
         {/* 오름 아이콘 버튼 — 화면에서 가까이 붙은 오름은 하나로 묶고 "+2" 처럼 개수를 적습니다 */}
