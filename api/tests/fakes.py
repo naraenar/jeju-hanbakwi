@@ -38,9 +38,44 @@ SPOTS = [
 ]
 
 
+def make_oreum(oreum_id: str, name: str, area: str, difficulty: str, restricted: bool = False) -> dict:
+    """필드는 schemas.Oreum 과 같습니다."""
+    return {
+        "id": oreum_id,
+        "name": name,
+        "region": "제주시 구좌읍",
+        "area": area,
+        "address": f"제주특별자치도 {name}",
+        "lat": 33.47,
+        "lng": 126.82,
+        "elevation": 382.4,
+        "relative_height": 227.0,
+        "shape": "원형",
+        "minutes": 60,
+        "difficulty": difficulty,
+        "summary": f"{name} 한 줄 소개입니다.",
+        "description": f"{name} 소개 글입니다.",
+        "image_url": None,
+        "image_credit": None,
+        "image_source_url": None,
+        "parking": True,
+        "toilet": False,
+        "restricted": restricted,
+    }
+
+
+# 테스트 안에 직접 적은 오름 3곳 (일부러 가나다순이 아니게 넣습니다)
+OREUMS = [
+    make_oreum("darangshi", "다랑쉬오름", "동", "hard"),
+    make_oreum("geum", "금오름", "서", "easy"),
+    make_oreum("yongnuni", "용눈이오름", "동", "easy", restricted=True),
+]
+
+
 class FakeRepo:
     def __init__(self):
         self.spots = [dict(spot) for spot in SPOTS]
+        self.oreums = [dict(oreum) for oreum in OREUMS]
 
     def list_spots(self, page=1, size=20):
         start = (page - 1) * size
@@ -48,3 +83,9 @@ class FakeRepo:
 
     def get_spot(self, spot_id):
         return next((s for s in self.spots if s["id"] == spot_id), None)
+
+    def list_oreums(self):
+        return sorted(self.oreums, key=lambda o: o["name"])
+
+    def get_oreum(self, oreum_id):
+        return next((o for o in self.oreums if o["id"] == oreum_id), None)

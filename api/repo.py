@@ -6,6 +6,8 @@
 다른 파일이 기대하는 함수는 아래가 전부입니다. 가짜 DB 도 이 이름과 모양만 맞추면 됩니다.
   list_spots(page, size) → (목록, 전체 개수)
   get_spot(spot_id) → 한 곳 또는 None
+  list_oreums() → 오름 전체 목록 (이름 가나다순)
+  get_oreum(oreum_id) → 한 곳 또는 None
 """
 
 from functools import lru_cache
@@ -37,6 +39,21 @@ class SupabaseRepo:
 
     def get_spot(self, spot_id: int):
         result = self.db.table("spots").select("*").eq("id", spot_id).limit(1).execute()
+        return result.data[0] if result.data else None
+
+    # ---------- 오름 (오롬) ----------
+    # 오름은 20~수백 곳이라 쪽을 나누지 않고 한 번에 돌려줍니다. (화면이 지도에 모두 그립니다)
+    _OREUM_COLUMNS = (
+        "id, name, region, area, address, lat, lng, elevation, relative_height, shape, minutes, difficulty,"
+        " summary, description, image_url, image_credit, image_source_url, parking, toilet, restricted"
+    )
+
+    def list_oreums(self):
+        result = self.db.table("oreums").select(self._OREUM_COLUMNS).order("name").execute()
+        return result.data
+
+    def get_oreum(self, oreum_id: str):
+        result = self.db.table("oreums").select(self._OREUM_COLUMNS).eq("id", oreum_id).limit(1).execute()
         return result.data[0] if result.data else None
 
 

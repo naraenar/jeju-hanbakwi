@@ -53,6 +53,42 @@
 - `time`: 오전 · 점심 · 오후 · 저녁
 - `date`, `weather` 는 `null` 일 수 있습니다.
 
+### Oreum (오름) — 오롬
+
+```json
+{
+  "id": "darangshi",
+  "name": "다랑쉬오름",
+  "region": "제주시 구좌읍",
+  "area": "동",
+  "address": "제주특별자치도 제주시 구좌읍 세화리 산6",
+  "lat": 33.475208,
+  "lng": 126.819862,
+  "elevation": 382.4,
+  "relative_height": 227.0,
+  "shape": "원형",
+  "minutes": 60,
+  "difficulty": "hard",
+  "summary": "오름의 여왕, 깊고 둥근 분화구",
+  "description": "긴 소개 글",
+  "image_url": null,
+  "image_credit": null,
+  "image_source_url": null,
+  "parking": true,
+  "toilet": true,
+  "restricted": false
+}
+```
+
+- `id` 는 영문 글자입니다(숫자가 아님). 상세 주소에 그대로 씁니다: `/oreums/darangshi`
+- `area`: 동 · 서 · 남 · 북 · 중산간
+- `elevation`(표고)은 바다 수면에서 정상까지, `relative_height`(비고)는 기슭에서 정상까지 실제로 오르는 높이(m)입니다.
+- `shape`: 공공데이터의 형태 (말굽형 · 원추형 · 원형 · 복합형, 괄호 안에 방향 등이 붙기도 함)
+- `minutes` 는 왕복 탐방 시간(분), `difficulty`: `easy`(쉬움) · `normal`(보통) · `hard`(어려움)
+- `restricted` 가 `true` 이면 휴식년(출입 금지)입니다.
+- `image_url`, `image_credit`, `image_source_url` 은 Spot 과 같은 규칙입니다(`null` 이면 대체 그림).
+- 표고·비고·형태·주소는 공공데이터 [제주특별자치도_오름현황](https://www.data.go.kr/data/15043497/fileData.do)에서 옵니다. 출처는 `data/public/README.md`.
+
 ## 주소 목록
 
 | 방법 | 주소 | 로그인 | 설명 |
@@ -62,6 +98,8 @@
 | GET | `/meta` | - | 화면에서 쓰는 선택지 |
 | GET | `/spots` | - | 관광지 목록 |
 | GET | `/spots/{id}` | - | 관광지 한 곳 (없으면 404) |
+| GET | `/oreums` | - | 오름 전체 목록 (이름 가나다순) |
+| GET | `/oreums/{id}` | - | 오름 한 곳 (없으면 404) |
 | GET | `/weather` | - | 제주시·서귀포시 오늘부터 4일 날씨 |
 | POST | `/agent/plan` | - | AI 일정 짜기 |
 | GET | `/me` | 필요 | 로그인한 사용자 |
