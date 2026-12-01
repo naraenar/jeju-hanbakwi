@@ -200,7 +200,11 @@ export function JejuMap({ oreums, selectedIds, highlightIds, onSelect }: Props) 
               onClick={() => onSelect(ids)}
               aria-label={label}
               aria-pressed={selected}
-              className="group absolute z-10 flex h-11 w-11 -translate-x-1/2 -translate-y-[85%] items-end justify-center focus-visible:outline-none"
+              // 말풍선은 버튼 안에 있어 버튼의 층(z)을 넘지 못합니다. 그래서 마우스를 올리거나 키보드로 고른 버튼은
+              // 맨 앞(z-30: 확대 버튼보다 위), 선택·검색 결과로 말풍선이 늘 떠 있는 버튼은 다른 아이콘보다 위(z-[15])로 올립니다.
+              className={`group absolute flex h-11 w-11 -translate-x-1/2 -translate-y-[85%] items-end justify-center hover:z-30 focus-visible:z-30 focus-visible:outline-none ${
+                selected || highlighted ? "z-[15]" : "z-10"
+              }`}
               style={{ left: `${at.left}%`, top: `${at.top}%` }}
             >
               <span
@@ -216,9 +220,10 @@ export function JejuMap({ oreums, selectedIds, highlightIds, onSelect }: Props) 
                   first.restricted && <Lock size={11} strokeWidth={2.75} aria-hidden="true" />
                 )}
               </span>
-              {/* 이름 말풍선: 마우스를 올리거나, 선택했거나, 검색 결과일 때 */}
+              {/* 이름 말풍선: 마우스를 올리거나, 선택했거나, 검색 결과일 때.
+                  버튼(44px)의 위가 아니라 아이콘(24px) 바로 위에 붙입니다: 아래에서 28px = 아이콘 높이 + 틈 4px */}
               <span
-                className={`felt-pop pointer-events-none absolute bottom-full mb-1 whitespace-nowrap rounded-pill bg-white px-2.5 py-1 font-display text-caption text-soil-900 ${
+                className={`felt-pop pointer-events-none absolute bottom-7 whitespace-nowrap rounded-pill bg-white px-2.5 py-1 font-display text-caption text-soil-900 ${
                   selected || highlighted ? "block" : "hidden group-hover:block group-focus-visible:block"
                 }`}
               >
