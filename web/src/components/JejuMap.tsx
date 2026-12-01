@@ -74,7 +74,7 @@ export function JejuMap({ oreums, selectedIds, highlightIds, onSelect }: Props) 
       aria-label="제주 오름 지도. 화살표 키로 옮기고 + − 키로 확대·축소해요."
       // 섬 전체일 때는 손가락으로 화면을 위아래로 넘길 수 있게, 확대했을 때는 지도가 손가락을 다 받습니다
       style={{ touchAction: zoomed ? "none" : "pan-y" }}
-      className={`felt-overlay stitch-soil relative aspect-[1000/620] w-full select-none overflow-hidden rounded-card bg-map-sea shadow-soft focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-green-700 ${
+      className={`felt-overlay relative aspect-[1000/620] w-full select-none overflow-hidden rounded-card bg-map-sea shadow-soft focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-green-700 ${
         zoomed ? "cursor-grab active:cursor-grabbing" : ""
       }`}
     >
@@ -232,6 +232,10 @@ export function JejuMap({ oreums, selectedIds, highlightIds, onSelect }: Props) 
             </button>
           );
         })}
+
+        {/* 테두리 바느질 점선. 상자 자체의 outline 으로 그리면 확대했을 때 섬 그림(SVG)이 위를 덮어서,
+            그림 위 · 오름 아이콘 아래(z-[5]) 층에 따로 그립니다 */}
+        <div aria-hidden="true" className="stitch-soil pointer-events-none absolute inset-0 z-[5] rounded-card" />
 
         {/* 지금 화면에 보이는 오름 수 */}
         <p className="felt pointer-events-none absolute left-3 top-3 z-20 rounded-pill bg-white/90 px-3 py-1 font-display text-caption text-soil-800" aria-live="polite">
