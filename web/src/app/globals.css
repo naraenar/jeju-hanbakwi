@@ -43,6 +43,12 @@
   --color-map-sea: #ddf3fa;
   --color-map-wave: #bfe6f3;
   --color-map-sand: #f6ebd2;
+  /* 내 위치 그림 (감귤 모자를 쓴 사람) */
+  --color-tangerine: #ff9a2e;
+  --color-tangerine-light: #ffc27a;
+  --color-skin: #f7d7b8;
+  --color-cheek: #f6a7a0;
+  --color-sky: #7cc4e4;
 
   --color-error: #d9534f;
 
@@ -163,6 +169,13 @@ body {
 @keyframes marker-ring {
   from { transform: scale(0.9); opacity: 1; }
   to { transform: scale(1.35); opacity: 0; }
+}
+
+/* 내 위치: 발밑에서 감귤빛 고리가 천천히 퍼집니다 */
+.me-ring {
+  border: 2px solid var(--color-tangerine);
+  border-radius: 999px;
+  animation: marker-ring 1.8s ease-out infinite;
 }
 
 /* 상세 패널·시트가 부드럽게 나오기 */

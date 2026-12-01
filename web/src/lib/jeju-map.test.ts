@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  COASTLINE, HALLASAN, inset, isInsidePolygon, MAP_HEIGHT, MAP_WIDTH, project, smoothClosedPath, toPercent, UDO_COASTLINE,
+  COASTLINE, HALLASAN, inset, isInsidePolygon, isOnMap, MAP_HEIGHT, MAP_WIDTH, project, smoothClosedPath, toPercent, UDO_COASTLINE,
 } from "./jeju-map";
 
 // 공공데이터 오름 가운데 동서남북 끝에 있는 오름들 (위도, 경도)
@@ -105,5 +105,19 @@ describe("inset (바느질 선)", () => {
     for (const p of inner) expect(isInsidePolygon(p, coast)).toBe(true);
     expect(Math.min(...gaps)).toBeGreaterThan(6);
     expect(Math.max(...gaps)).toBeLessThan(12);
+  });
+});
+
+describe("isOnMap (내 위치를 지도에 그릴지)", () => {
+  it("제주 시내 · 성산 · 우도 · 모슬포는 지도 안", () => {
+    expect(isOnMap(33.4996, 126.5312)).toBe(true); // 제주시청 근처
+    expect(isOnMap(33.4581, 126.9426)).toBe(true); // 성산일출봉
+    expect(isOnMap(33.5, 126.96)).toBe(true); // 우도
+    expect(isOnMap(33.2165, 126.2517)).toBe(true); // 모슬포
+  });
+  it("서울 · 부산 · 마라도 남쪽 바다는 지도 밖", () => {
+    expect(isOnMap(37.5665, 126.978)).toBe(false);
+    expect(isOnMap(35.1796, 129.0756)).toBe(false);
+    expect(isOnMap(32.9, 126.27)).toBe(false);
   });
 });

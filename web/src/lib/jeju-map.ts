@@ -68,6 +68,12 @@ export function isInsidePolygon(point: Point, polygon: Point[]): boolean {
   return inside;
 }
 
+/** 이 위치가 지도 그림 안에 들어오는지 (내 위치가 제주 밖이면 그리지 않고 안내만) */
+export function isOnMap(lat: number, lng: number): boolean {
+  const p = project(lat, lng);
+  return p.x >= 0 && p.x <= MAP_WIDTH && p.y >= 0 && p.y <= MAP_HEIGHT;
+}
+
 /** 한라산 꼭대기 */
 export const HALLASAN = { lat: 33.3617, lng: 126.5292 };
 

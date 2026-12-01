@@ -6,8 +6,9 @@
 // 확대·이동(hooks/useMapView): SVG 는 보이는 창을 viewBox 로 그리고, 아이콘은 창 안에 있는 오름만 올립니다.
 // 묶음: 섬 전체일 때는 시·읍·면 단위(이름표), 확대하면 화면 거리로 가까운 오름끼리 — 더 키우면 하나씩 따로 보입니다.
 import { useEffect, useMemo } from "react";
-import { Lock, Maximize2, Minus, Plus } from "lucide-react";
+import { LocateFixed, Lock, Maximize2, Minus, Plus } from "lucide-react";
 import { useMapView } from "@/hooks/useMapView";
+import { useMyLocation } from "@/hooks/useMyLocation";
 import { clusterPoints } from "@/lib/cluster";
 import { COASTLINE, HALLASAN, inset, MAP_HEIGHT, MAP_WIDTH, project, shrink, smoothClosedPath, UDO_COASTLINE } from "@/lib/jeju-map";
 import {
@@ -16,7 +17,15 @@ import {
 import { groupByRegion, spreadLabels } from "@/lib/region-group";
 import { REGION_BORDERS, REGION_CENTERS } from "@/lib/jeju-regions";
 import { DIFFICULTY_LABEL, hasLocation, type Oreum } from "@/lib/oreum";
+import { MyLocationMarker } from "./MyLocationMarker";
 import { difficultyBg, difficultyText } from "./ui";
+
+/** 내 위치를 찾지 못했을 때 지도 위에 잠깐 보여 줄 말 */
+const MY_LOCATION_NOTE: Record<string, string> = {
+  outside: "지금은 제주 밖에 있어서 지도에 그리지 못했어요.",
+  denied: "위치 권한을 허용하면 내 위치가 보여요.",
+  unavailable: "내 위치를 찾지 못했어요. 잠시 뒤 다시 눌러 주세요.",
+};
 
 type Props = {
   /** 오름 전체 — 위경도가 있는 오름만 아이콘으로 그립니다 */
@@ -105,6 +114,17 @@ export function JejuMap({ oreums, selectedIds, highlightIds, onSelect, onBackgro
   }, []);
 
   const { peak } = shapes;
+
+  // 내 위치: 찾으면 감귤 모자 인형을 그리고 그쪽으로 지도를 옮깁니다 (섬 전체일 때는 확대해서)
+  const me = useMyLocation();
+  const mePoint = me.state.status === "ok" ? project(me.state.lat, me.state.lng) : null;
+  const meKey = mePoint ? `${mePoint.x},${mePoint.y}` : "";
+  useEffect(() => {
+    if (mePoint) reveal(mePoint);
+    // 새 위치를 찾았을 때만 (지도를 움직일 때마다 되돌리지 않게)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [meKey, reveal]);
+  const meNote = MY_LOCATION_NOTE[me.state.status];
   // "우도" 글자는 섬 위쪽(북쪽 끝 위)에 — 섬 안에는 망동산 아이콘이 있어서
   const udoLabel = project(UDO_COASTLINE[0][0] + 0.009, UDO_COASTLINE[0][1]);
   const zoomed = view.scale > MIN_SCALE;
@@ -323,10 +343,29 @@ export function JejuMap({ oreums, selectedIds, highlightIds, onSelect, onBackgro
             그림 위 · 오름 아이콘 아래(z-[5]) 층에 따로 그립니다 */}
         <div aria-hidden="true" className="stitch-soil pointer-events-none absolute inset-0 z-[5] rounded-card" />
 
-        {/* 지금 화면에 보이는 오름 수 */}
-        <p className="felt pointer-events-none absolute left-3 top-3 z-20 rounded-pill bg-white/90 px-3 py-1 font-display text-caption text-soil-800" aria-live="polite">
-          {zoomed ? `이 화면의 오름 ${visible.length}곳` : `지도 위 오름 ${visible.length}곳`}
-        </p>
+        {/* 내 위치 인형 (지도 창 안에 있을 때) */}
+        {mePoint && isInView(view, mePoint) && <MyLocationMarker {...toViewPercent(view, mePoint)} />}
+
+        {/* 왼쪽 위: 지금 화면의 오름 수 · 내 위치 버튼 · (못 찾았을 때) 안내 */}
+        <div className="absolute left-3 right-16 top-3 z-20 flex flex-wrap items-center gap-1.5 md:right-auto">
+          <p className="felt pointer-events-none rounded-pill bg-white/90 px-3 py-1 font-display text-caption text-soil-800" aria-live="polite">
+            {zoomed ? `이 화면의 오름 ${visible.length}곳` : `지도 위 오름 ${visible.length}곳`}
+          </p>
+          <button
+            type="button"
+            onClick={me.locate}
+            disabled={me.state.status === "locating"}
+            className="felt flex items-center gap-1 rounded-pill bg-white/90 px-3 py-1 font-display text-caption text-soil-800 transition-colors hover:bg-green-100 disabled:opacity-60"
+          >
+            <LocateFixed size={14} strokeWidth={2.5} className="text-tangerine" aria-hidden="true" />
+            {me.state.status === "locating" ? "찾는 중…" : "내 위치"}
+          </button>
+          {meNote && (
+            <p role="status" className="felt pointer-events-none rounded-pill bg-white/95 px-3 py-1 text-caption text-soil-700">
+              {meNote}
+            </p>
+          )}
+        </div>
 
         {/* 확대 · 축소 · 처음 크기
             휴대폰: 오른쪽 아래 바다 (오른쪽 위에는 우도가 있어 가림)
