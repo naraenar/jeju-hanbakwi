@@ -8,13 +8,13 @@ export function DifficultyBadge({ oreum }: { oreum: Pick<Oreum, "difficulty" | "
     return (
       <span className="inline-flex items-center gap-1 rounded-pill bg-restricted px-2.5 py-0.5 font-display text-caption text-soil-900">
         <Lock size={12} strokeWidth={2.5} aria-hidden="true" />
-        휴식년
+        <span className="optical-center">휴식년</span>
       </span>
     );
   }
   return (
-    <span className={`inline-block rounded-pill px-2.5 py-0.5 font-display text-caption ${difficultyBg[oreum.difficulty]} ${difficultyText[oreum.difficulty]}`}>
-      {DIFFICULTY_LABEL[oreum.difficulty]}
+    <span className={`inline-block shrink-0 whitespace-nowrap rounded-pill px-2.5 py-0.5 font-display text-caption ${difficultyBg[oreum.difficulty]} ${difficultyText[oreum.difficulty]}`}>
+      <span className="optical-center">{DIFFICULTY_LABEL[oreum.difficulty]}</span>
     </span>
   );
 }

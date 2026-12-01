@@ -89,7 +89,7 @@ function OreumInfo({ oreum, reason, compact = false, index, titleId }: InfoProps
       {oreum.restricted && (
         <p className="mb-3 flex items-center gap-2 rounded-pill bg-restricted px-4 py-2 font-display text-caption text-soil-900">
           <Lock size={14} strokeWidth={2.5} aria-hidden="true" />
-          지금은 휴식년이라 들어갈 수 없어요
+          <span className="optical-center">지금은 휴식년이라 들어갈 수 없어요</span>
         </p>
       )}
 
@@ -99,13 +99,13 @@ function OreumInfo({ oreum, reason, compact = false, index, titleId }: InfoProps
             <OreumArt oreum={oreum} className="size-16 rounded-photo" />
             {index && (
               <span className="felt stitch stitch-sm absolute -left-2 -top-2 flex size-7 items-center justify-center rounded-full bg-green-500 font-display text-caption text-soil-900">
-                {index}
+                <span className="optical-center">{index}</span>
               </span>
             )}
           </span>
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <Heading className="font-display text-card-title text-soil-900">{oreum.name}</Heading>
+              <Heading className="optical-center font-display text-card-title text-soil-900">{oreum.name}</Heading>
               <DifficultyBadge oreum={oreum} />
             </div>
             <p className="text-caption text-soil-600">{oreum.region}</p>
@@ -128,7 +128,7 @@ function OreumInfo({ oreum, reason, compact = false, index, titleId }: InfoProps
             </p>
           )}
           <div className="mt-4 flex items-center gap-2">
-            <Heading id={titleId} className="font-display text-title text-soil-900">
+            <Heading id={titleId} className="optical-center min-w-0 font-display text-title text-soil-900">
               {oreum.name}
             </Heading>
             <DifficultyBadge oreum={oreum} />
@@ -151,12 +151,13 @@ function OreumInfo({ oreum, reason, compact = false, index, titleId }: InfoProps
           { label: "왕복 거리", value: `${oreum.trailKm}km`, icon: Footprints },
           { label: "왕복 시간", value: `${oreum.minutes}분`, icon: Clock },
         ].map(({ label, value, icon: Icon }) => (
-          <div key={label} className={`felt rounded-[18px] px-2 ${compact ? "bg-white py-2" : "bg-soil-100 py-3"}`}>
-            <dt className="flex items-center justify-center gap-1 text-caption text-soil-600">
-              <Icon size={13} strokeWidth={2.25} aria-hidden="true" />
+          <div key={label} className={`felt rounded-[18px] px-1 ${compact ? "bg-white py-2" : "bg-soil-100 py-3"}`}>
+            {/* 좁은 칸이라 이름표가 두 줄로 넘어가지 않게 한 줄로 (아이콘·간격을 조금 줄임) */}
+            <dt className={`flex items-center justify-center gap-0.5 whitespace-nowrap text-soil-600 ${compact ? "text-[12px] leading-4" : "text-caption"}`}>
+              <Icon size={12} strokeWidth={2.25} className="shrink-0" aria-hidden="true" />
               {label}
             </dt>
-            <dd className={`mt-1 font-display tabular-nums text-soil-900 ${compact ? "text-card-title" : "text-number"}`}>{value}</dd>
+            <dd className={`optical-center mt-1 font-display tabular-nums text-soil-900 ${compact ? "text-card-title" : "text-number"}`}>{value}</dd>
           </div>
         ))}
       </dl>
@@ -181,18 +182,19 @@ function OreumInfo({ oreum, reason, compact = false, index, titleId }: InfoProps
         </p>
       )}
 
-      <ul className="mt-3 flex flex-wrap gap-2 text-caption text-soil-700">
+      {/* 묶음의 작은 카드에서는 두 칩이 한 줄에 들어가게 여백·글자를 줄입니다 */}
+      <ul className={`mt-3 flex flex-wrap text-soil-700 ${compact ? "gap-1.5 text-[12px] leading-4" : "gap-2 text-caption"}`}>
         {[
           { label: "주차장", value: oreum.parking, icon: Car },
           { label: "화장실", value: oreum.toilet, icon: Toilet },
         ].map(({ label, value, icon: Icon }) => (
           <li
             key={label}
-            className={`flex items-center gap-1 rounded-pill px-3 py-1 ${
+            className={`flex items-center gap-1 whitespace-nowrap rounded-pill py-1 ${compact ? "px-2" : "px-3"} ${
               value === null ? "bg-soil-100 text-soil-600" : value ? "bg-green-100" : "bg-soil-100 line-through"
             }`}
           >
-            <Icon size={14} strokeWidth={2.25} aria-hidden="true" />
+            <Icon size={compact ? 13 : 14} strokeWidth={2.25} className="shrink-0" aria-hidden="true" />
             {label} {facilityText(value)}
           </li>
         ))}
@@ -204,8 +206,8 @@ function OreumInfo({ oreum, reason, compact = false, index, titleId }: InfoProps
         rel="noreferrer"
         className={compact ? `${secondaryButton} mt-3 w-full` : `${primaryButton} mt-5 w-full`}
       >
-        <Navigation size={compact ? 16 : 18} strokeWidth={2.25} aria-hidden="true" />
-        {compact ? `${oreum.name} 길찾기` : "길찾기"}
+        <Navigation size={compact ? 16 : 18} strokeWidth={2.25} className="shrink-0" aria-hidden="true" />
+        <span className="optical-center truncate">{compact ? `${oreum.name} 길찾기` : "길찾기"}</span>
       </a>
     </>
   );
