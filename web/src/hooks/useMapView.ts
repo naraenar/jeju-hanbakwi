@@ -8,7 +8,8 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type PointerEvent } from "react";
 import type { Point } from "@/lib/jeju-map";
 import {
-  centerOn, fractionToMap, FULL_VIEW, isInView, panBy, viewSize, zoomAt, zoomCenter, ZOOM_STEP, type MapView,
+  centerOn, clampView, fitView, FOCUS_SCALE, fractionToMap, FULL_VIEW, isInView, panBy, REGION_MODE_MAX_SCALE, viewSize, zoomAt,
+  zoomCenter, ZOOM_STEP, type MapView,
 } from "@/lib/map-view";
 
 /** 이만큼(px) 움직여야 "끌기"로 봅니다. 그보다 작으면 아이콘 누르기 */
@@ -162,8 +163,20 @@ export function useMapView() {
   const zoomIn = useCallback(() => setView((v) => zoomCenter(v, ZOOM_STEP)), []);
   const zoomOut = useCallback(() => setView((v) => zoomCenter(v, 1 / ZOOM_STEP)), []);
   const reset = useCallback(() => setView(FULL_VIEW), []);
-  /** 목록·검색에서 고른 오름이 창 밖에 있으면 배율은 두고 그 오름을 가운데로 */
-  const reveal = useCallback((point: Point) => setView((v) => (isInView(v, point) ? v : centerOn(v, point))), []);
+  /**
+   * 목록·검색에서 고른 오름을 지도에서 보이게: 섬 전체(시·읍·면 묶음)일 때는 그 오름 쪽으로 확대하고,
+   * 이미 확대했으면 배율은 두고 창 밖일 때만 가운데로 옮깁니다.
+   */
+  const reveal = useCallback(
+    (point: Point) =>
+      setView((v) => {
+        if (v.scale < REGION_MODE_MAX_SCALE) return centerOn(clampView({ ...v, scale: FOCUS_SCALE }), point);
+        return isInView(v, point) ? v : centerOn(v, point);
+      }),
+    [],
+  );
+  /** 시·읍·면 묶음을 누르면 그 지역의 오름이 모두 들어오게 확대 */
+  const fitTo = useCallback((points: Point[]) => setView(fitView(points)), []);
 
   return {
     boxRef,
@@ -173,6 +186,7 @@ export function useMapView() {
     zoomOut,
     reset,
     reveal,
+    fitTo,
     handlers: {
       onPointerDown,
       onPointerMove,

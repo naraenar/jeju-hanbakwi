@@ -71,6 +71,24 @@ export function toViewPercent(view: MapView, point: Point): { left: number; top:
   return { left: ((point.x - view.x) / w) * 100, top: ((point.y - view.y) / h) * 100 };
 }
 
+/** 이 배율보다 작으면(섬 전체에 가까우면) 오름을 시·읍·면으로 묶어 이름과 함께 보여 줍니다 */
+export const REGION_MODE_MAX_SCALE = 1.5;
+/** 시·읍·면 묶음을 눌렀을 때 오름이 하나뿐이거나, 목록에서 고른 오름으로 갈 때의 배율 */
+export const FOCUS_SCALE = 4;
+
+/** 점들이 모두 들어오는 창 (시·읍·면 묶음을 누르면 그 지역으로). 가장자리에 padding 비율만큼 여유를 둡니다 */
+export function fitView(points: Point[], padding = 0.15): MapView {
+  if (points.length === 0) return FULL_VIEW;
+  const xs = points.map((p) => p.x);
+  const ys = points.map((p) => p.y);
+  const [minX, maxX, minY, maxY] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+  const w = (maxX - minX) * (1 + 2 * padding);
+  const h = (maxY - minY) * (1 + 2 * padding);
+  // 점이 하나이거나 아주 좁게 모여 있으면 FOCUS_SCALE 로
+  const scale = w < 1 && h < 1 ? FOCUS_SCALE : Math.min(MAP_WIDTH / Math.max(w, 1), MAP_HEIGHT / Math.max(h, 1), FOCUS_SCALE * 2);
+  return centerOn(clampView({ x: 0, y: 0, scale }), { x: (minX + maxX) / 2, y: (minY + maxY) / 2 });
+}
+
 /** 지금 창 안에 있는 점인지 (창 밖 오름은 그리지 않습니다) */
 export function isInView(view: MapView, point: Point): boolean {
   const { w, h } = viewSize(view.scale);

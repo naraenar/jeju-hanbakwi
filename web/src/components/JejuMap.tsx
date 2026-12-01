@@ -4,13 +4,16 @@
 // 섬·한라산·구름·물결은 SVG 로 그리고, 오름 아이콘은 그 위에 HTML 버튼으로 올립니다(누르기·키보드 이동이 쉬워서).
 // 펠트 느낌: ① 가장자리를 살짝 일그러뜨리는 SVG 필터(손으로 오린 듯) ② 흰 점선 바느질 ③ 위에 얹는 펠트 결(.felt-overlay)
 // 확대·이동(hooks/useMapView): SVG 는 보이는 창을 viewBox 로 그리고, 아이콘은 창 안에 있는 오름만 올립니다.
-// 묶음은 화면 거리로 정해서, 확대하면 가까이 붙은 오름도 하나씩 따로 보입니다.
+// 묶음: 섬 전체일 때는 시·읍·면 단위(이름표), 확대하면 화면 거리로 가까운 오름끼리 — 더 키우면 하나씩 따로 보입니다.
 import { useEffect, useMemo } from "react";
 import { Lock, Maximize2, Minus, Plus } from "lucide-react";
 import { useMapView } from "@/hooks/useMapView";
 import { clusterPoints } from "@/lib/cluster";
-import { COASTLINE, HALLASAN, project, shrink, smoothClosedPath, UDO_COASTLINE } from "@/lib/jeju-map";
-import { clusterDistance, isInView, MAX_SCALE, MIN_SCALE, toViewBox, toViewPercent } from "@/lib/map-view";
+import { COASTLINE, HALLASAN, MAP_HEIGHT, MAP_WIDTH, project, shrink, smoothClosedPath, UDO_COASTLINE } from "@/lib/jeju-map";
+import {
+  clusterDistance, isInView, MAX_SCALE, MIN_SCALE, REGION_MODE_MAX_SCALE, toViewBox, toViewPercent,
+} from "@/lib/map-view";
+import { groupByRegion, spreadLabels } from "@/lib/region-group";
 import { DIFFICULTY_LABEL, hasLocation, type Oreum } from "@/lib/oreum";
 import { difficultyBg, difficultyText } from "./ui";
 
@@ -26,18 +29,43 @@ type Props = {
 };
 
 export function JejuMap({ oreums, selectedIds, highlightIds, onSelect }: Props) {
-  const { boxRef, view, boxWidth, zoomIn, zoomOut, reset, reveal, handlers } = useMapView();
+  const { boxRef, view, boxWidth, zoomIn, zoomOut, reset, reveal, fitTo, handlers } = useMapView();
 
   // 위치가 없는 오름은 지도에 그리지 않습니다 (검색·코스에서는 보입니다)
   const located = useMemo(
     () => oreums.filter(hasLocation).map((oreum) => ({ oreum, point: project(oreum.lat, oreum.lng) })),
     [oreums],
   );
-  // 지금 창 안의 오름만, 화면에서 아이콘이 겹칠 만큼 가까운 것끼리 묶기 (lib/cluster.ts · lib/map-view.ts)
   const visible = useMemo(() => located.filter((l) => isInView(view, l.point)), [located, view]);
+  // 섬 전체(에 가까울) 때는 시·읍·면 이름표로 묶고 (lib/region-group.ts)
+  const regionMode = view.scale < REGION_MODE_MAX_SCALE;
+  const regions = useMemo(
+    () => (regionMode ? groupByRegion(visible, (l) => l.oreum.region, (l) => l.point) : []),
+    [regionMode, visible],
+  );
+  // 작은 화면에서는 이름표 글자를 줄이고, 그래도 겹치는 이름표는 조금씩 밀어 자리를 폅니다 (spreadLabels)
+  const compactLabels = boxWidth > 0 && boxWidth < 520;
+  const regionLabels = useMemo(() => {
+    const at = regions.map((region) => ({ region, ...toViewPercent(view, region) }));
+    if (!boxWidth) return at;
+    const boxHeight = (boxWidth * MAP_HEIGHT) / MAP_WIDTH;
+    const fontPx = compactLabels ? 11 : 13;
+    // 이름표 크기 어림: 글자 수 × 글자 크기 + 개수 칸 + 안쪽 여백
+    const boxes = at.map(({ region, left, top }) => ({
+      x: (left / 100) * boxWidth,
+      y: (top / 100) * boxHeight,
+      w: region.name.length * fontPx + String(region.items.length).length * fontPx * 0.62 + 30,
+      h: fontPx * 1.5 + 10,
+    }));
+    // 아래쪽 범례(바닥에서 약 44px) 자리는 비워 둡니다
+    const spread = spreadLabels(boxes, { w: boxWidth, h: boxHeight - 46 });
+    return at.map((a, i) => ({ ...a, left: (spread[i].x / boxWidth) * 100, top: (spread[i].y / boxHeight) * 100 }));
+  }, [regions, view, boxWidth, compactLabels]);
+
+  // 확대했을 때는 창 안의 오름만, 화면에서 아이콘이 겹칠 만큼 가까운 것끼리 묶기 (lib/cluster.ts · lib/map-view.ts)
   const clusters = useMemo(
-    () => clusterPoints(visible, (l) => l.point, clusterDistance(view, boxWidth || 1000)),
-    [visible, view, boxWidth],
+    () => (regionMode ? [] : clusterPoints(visible, (l) => l.point, clusterDistance(view, boxWidth || 1000))),
+    [regionMode, visible, view, boxWidth],
   );
 
   // 목록·검색·코스에서 고른 오름이 창 밖에 있으면 그 오름이 보이게 옮깁니다
@@ -138,9 +166,12 @@ export function JejuMap({ oreums, selectedIds, highlightIds, onSelect }: Props) 
             <path d={shapes.udo} fill="#F6EBD2" stroke="#F6EBD2" strokeWidth="10" strokeLinejoin="round" filter="url(#felt-edge-small)" />
           </g>
           <path d={shapes.udo} fill="#D5F0C2" filter="url(#felt-edge-small)" />
-          <text x={udoLabel.x} y={udoLabel.y} textAnchor="middle" fontFamily="var(--font-jua), sans-serif" fontSize="13" fill="#5F4A32">
-            우도
-          </text>
+          {/* 섬 전체일 때는 "우도면" 이름표가 있어 그림 글자는 감춥니다 */}
+          {!regionMode && (
+            <text x={udoLabel.x} y={udoLabel.y} textAnchor="middle" fontFamily="var(--font-jua), sans-serif" fontSize="13" fill="#5F4A32">
+              우도
+            </text>
+          )}
 
           {/* 섬: 모래 테두리 → 낮은 땅 → 바느질 → 중산간 → 한라산 */}
           <g filter="url(#felt-shadow)">
@@ -179,7 +210,29 @@ export function JejuMap({ oreums, selectedIds, highlightIds, onSelect }: Props) 
 
         </svg>
 
-        {/* 오름 아이콘 버튼 — 화면에서 가까이 붙은 오름은 하나로 묶고 "+2" 처럼 개수를 적습니다 */}
+        {/* 시·읍·면 이름표 (섬 전체일 때) — 누르면 그 지역의 오름이 모두 보이게 확대합니다 */}
+        {regionLabels.map(({ region, left, top }) => {
+          const matched = region.items.filter((l) => highlightIds.has(l.oreum.id)).length;
+          return (
+            <button
+              key={region.name}
+              type="button"
+              onClick={() => fitTo(region.items.map((l) => l.point))}
+              aria-label={`${region.name} 오름 ${region.items.length}곳${matched ? `, 검색 결과 ${matched}곳` : ""} — 눌러서 확대`}
+              className={`felt absolute flex -translate-x-1/2 -translate-y-1/2 items-center gap-1 whitespace-nowrap rounded-pill bg-white/95 py-1 pl-2.5 pr-1 font-display text-soil-900 ${
+                compactLabels ? "text-[11px] leading-tight" : "text-caption"
+              } shadow-soft transition-transform hover:z-30 hover:scale-105 focus-visible:z-30 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-green-700 ${
+                matched ? "z-[15] oreum-marker-highlight" : "z-10"
+              }`}
+              style={{ left: `${left}%`, top: `${top}%` }}
+            >
+              {region.name}
+              <span className="rounded-pill bg-green-100 px-1.5 tabular-nums text-green-800">{region.items.length}</span>
+            </button>
+          );
+        })}
+
+        {/* 오름 아이콘 버튼 (확대했을 때) — 화면에서 가까이 붙은 오름은 하나로 묶고 "+2" 처럼 개수를 적습니다 */}
         {clusters.map((group) => {
           const cluster = { ...group, items: group.items.map((l) => l.oreum) };
           const ids = cluster.items.map((o) => o.id);
