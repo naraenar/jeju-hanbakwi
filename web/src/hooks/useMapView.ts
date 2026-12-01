@@ -19,7 +19,8 @@ const KEY_PAN_RATIO = 0.15;
 
 type Pinch = { dist: number; mid: { x: number; y: number } };
 
-export function useMapView() {
+/** onBackgroundClick: 지도의 빈 곳을 눌렀을 때 (끌기 직후의 누름, 아이콘·버튼 누름은 빼고) */
+export function useMapView(onBackgroundClick?: () => void) {
   const boxRef = useRef<HTMLDivElement>(null);
   const [view, setView] = useState<MapView>(FULL_VIEW);
   const [boxWidth, setBoxWidth] = useState(0);
@@ -127,12 +128,18 @@ export function useMapView() {
     }
   }
 
-  /** 끌기 직후에 따라오는 누름(click)은 버립니다 — 아이콘 위에서 끌기를 시작해도 상세가 열리지 않게 */
+  /**
+   * 끌기 직후에 따라오는 누름(click)은 버립니다 — 아이콘 위에서 끌기를 시작해도 상세가 열리지 않게.
+   * 끌기가 아닌 누름이 빈 곳(아이콘·버튼 밖)이면 onBackgroundClick.
+   */
   function onClickCapture(e: MouseEvent<HTMLDivElement>) {
-    if (!moved.current) return;
-    e.preventDefault();
-    e.stopPropagation();
-    moved.current = false;
+    if (moved.current) {
+      e.preventDefault();
+      e.stopPropagation();
+      moved.current = false;
+      return;
+    }
+    if (!(e.target as HTMLElement).closest("button")) onBackgroundClick?.();
   }
 
   /** 빈 곳을 두 번 누르면 그 자리를 두 배로 */

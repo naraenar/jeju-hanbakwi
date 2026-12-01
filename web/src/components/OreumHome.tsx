@@ -79,37 +79,42 @@ export function OreumHome({ forceStatus }: Props) {
           </button>
         </section>
 
-        {/* 지도 + 상세 (PC 에서는 상세가 지도 위 오른쪽에 겹쳐 뜹니다) */}
-        <section ref={mapRef} aria-label="제주 오름 지도" className="relative scroll-mt-24">
-          {status === "loading" ? (
-            <MapLoading />
-          ) : status === "error" ? (
-            <LoadError message={state.status === "error" ? state.message : "오름을 불러오지 못했어요."} onRetry={retry} tall />
-          ) : (
-            <>
+        {/* 지도 + 상세 (PC 에서는 상세가 지도 위 오른쪽에 겹쳐 뜹니다)
+            상세 창의 위아래 기준이 지도 상자가 되도록, 지도 아래 안내 문구는 이 상자 밖에 둡니다 */}
+        <section ref={mapRef} aria-label="제주 오름 지도" className="scroll-mt-24">
+          <div className="relative">
+            {status === "loading" ? (
+              <MapLoading />
+            ) : status === "error" ? (
+              <LoadError message={state.status === "error" ? state.message : "오름을 불러오지 못했어요."} onRetry={retry} tall />
+            ) : (
               <JejuMap
                 oreums={oreums}
                 selectedIds={selected?.ids ?? []}
                 highlightIds={highlightIds}
                 // 같은 아이콘을 다시 누르면 닫힘
                 onSelect={(ids) => setSelected(selected?.ids.join() === ids.join() ? null : { ids })}
+                // 지도의 빈 곳을 누르면 상세 닫기
+                onBackgroundClick={() => setSelected(null)}
               />
-              <p className="mt-2 text-center text-caption text-soil-600">
-                공공데이터 오름 {oreums.length}곳 중 지도에는 위치를 아는 {locatedCount}곳을 그렸어요. 나머지는 코스와 검색에서 볼 수 있어요.
-                <span className="block">
-                  <span className="md:hidden">+ 버튼이나 두 손가락으로 확대하고, 끌어서 옮겨 보세요.</span>
-                  <span className="hidden md:inline">+ 버튼이나 Ctrl + 휠로 확대하고, 끌어서 옮겨 보세요. 확대하면 붙어 있던 오름이 하나씩 나뉘어요.</span>
-                </span>
-              </p>
-            </>
-          )}
-          {selectedOreums.length > 0 && (
-            <OreumDetail
-              key={selectedOreums.map((o) => o.id).join("+")}
-              oreums={selectedOreums}
-              reason={selected?.reason}
-              onClose={() => setSelected(null)}
-            />
+            )}
+            {selectedOreums.length > 0 && (
+              <OreumDetail
+                key={selectedOreums.map((o) => o.id).join("+")}
+                oreums={selectedOreums}
+                reason={selected?.reason}
+                onClose={() => setSelected(null)}
+              />
+            )}
+          </div>
+          {status === "ready" && (
+            <p className="mt-2 text-center text-caption text-soil-600">
+              공공데이터 오름 {oreums.length}곳 중 지도에는 위치를 아는 {locatedCount}곳을 그렸어요. 나머지는 코스와 검색에서 볼 수 있어요.
+              <span className="block">
+                <span className="md:hidden">+ 버튼이나 두 손가락으로 확대하고, 끌어서 옮겨 보세요.</span>
+                <span className="hidden md:inline">+ 버튼이나 Ctrl + 휠로 확대하고, 끌어서 옮겨 보세요. 확대하면 붙어 있던 오름이 하나씩 나뉘어요.</span>
+              </span>
+            </p>
           )}
         </section>
 

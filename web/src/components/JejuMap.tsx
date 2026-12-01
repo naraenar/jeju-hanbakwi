@@ -27,10 +27,12 @@ type Props = {
   highlightIds: Set<number>;
   /** 아이콘을 누르면 그 아이콘에 든 오름 id 들 (하나 또는 여럿) */
   onSelect: (ids: number[]) => void;
+  /** 지도의 빈 곳(아이콘·버튼이 아닌 곳)을 눌렀을 때 — 열린 상세 닫기 */
+  onBackgroundClick?: () => void;
 };
 
-export function JejuMap({ oreums, selectedIds, highlightIds, onSelect }: Props) {
-  const { boxRef, view, boxWidth, zoomIn, zoomOut, reset, reveal, fitTo, handlers } = useMapView();
+export function JejuMap({ oreums, selectedIds, highlightIds, onSelect, onBackgroundClick }: Props) {
+  const { boxRef, view, boxWidth, zoomIn, zoomOut, reset, reveal, fitTo, handlers } = useMapView(onBackgroundClick);
 
   // 위치가 없는 오름은 지도에 그리지 않습니다 (검색·코스에서는 보입니다)
   const located = useMemo(
