@@ -14,6 +14,7 @@
 | 추천 오름 누르면 지도 상세, 닫기 누르면 카드 사라짐, `?preview` 없으면 안 보임 | — | ✅ |
 | 색 토큰 sunrise-sky · sunrise-sun · sunset-sky · sunset-sun (design.md · globals.css), 문구는 brand.ts | — | ✅ |
 | `.optical-center` 를 components 층으로 (hidden · sm:inline 이 이기게) | — | ✅ 휴대폰에서 "지도에서 보기" 숨김 |
+| 글꼴을 로고와 같은 주아(Jua) 하나로 통일 — 본문 고운돋움을 빼고 불러오지도 않음 | — | ✅ 화면의 모든 글자 Jua, 375px 에서 상세 한 줄 정렬 · 이름표 겹침 0 그대로 |
 | 실제 해돋이 · 해넘이 시각, 지금 시각과 비교, 가까운 오름 고르기 (서버) | ⏳ 다음 단계 | ⏳ |
 
 ## 오롬 — 지도 확대·이동 (2026-12-01, `my-jeju` 브랜치)

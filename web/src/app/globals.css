@@ -83,10 +83,10 @@
   --shadow-soft: 0 6px 20px rgba(47, 36, 24, 0.08);
   --shadow-pop: 0 10px 30px rgba(47, 36, 24, 0.14);
 
-  /* 글꼴: 제목은 동글동글한 주아, 본문은 부드러운 고운돋움 (불러오지 못하면 시스템 글꼴) */
-  /* --font-jua, --font-gowun 은 layout.tsx 의 next/font 가 만들어 줍니다 */
-  --font-display: var(--font-jua), var(--font-gowun), system-ui, sans-serif;
-  --font-sans: var(--font-gowun), system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif;
+  /* 글꼴: 로고와 같은 주아 하나로 통일 (불러오지 못하면 시스템 글꼴) */
+  /* --font-jua 는 layout.tsx 의 next/font 가 만들어 줍니다. 로고와 같은 주아 하나로 제목 · 본문을 통일합니다 */
+  --font-display: var(--font-jua), system-ui, "Malgun Gothic", sans-serif;
+  --font-sans: var(--font-jua), system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif;
 }
 
 /*
