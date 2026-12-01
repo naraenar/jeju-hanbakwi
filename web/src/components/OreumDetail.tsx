@@ -168,17 +168,9 @@ function OreumInfo({ oreum, reason, compact = false, index, titleId }: InfoProps
       {oreum.summary && <p className={`font-display text-card-title text-soil-900 ${compact ? "mt-3" : "mt-4"}`}>{oreum.summary}</p>}
       {/* 한 줄 소개가 없으면 안내 문구와 붙지 않게 소개 글 위를 띄웁니다 */}
       {!compact && <p className={`text-body text-soil-700 ${oreum.summary ? "mt-1" : "mt-3"}`}>{oreum.description}</p>}
+      {/* 직접 넣은 대략의 위치일 때만 안내 (OpenStreetMap 출처는 지도 바로 아래에 한 번) */}
       {!compact && locationNote(oreum.locationSource) && (
-        <p className="mt-1 text-caption text-soil-500">
-          {oreum.locationSource === "osm" ? (
-            // ODbL: OpenStreetMap 자료를 쓰면 출처와 저작권 안내 쪽을 밝힙니다
-            <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer" className="underline">
-              {locationNote(oreum.locationSource)}
-            </a>
-          ) : (
-            locationNote(oreum.locationSource)
-          )}
-        </p>
+        <p className="mt-1 text-caption text-soil-500">{locationNote(oreum.locationSource)}</p>
       )}
 
       {/* 묶음의 작은 카드에서는 두 칩이 한 줄에 들어가게 여백·글자를 줄입니다 */}

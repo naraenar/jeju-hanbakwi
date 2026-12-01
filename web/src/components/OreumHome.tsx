@@ -114,6 +114,13 @@ export function OreumHome({ forceStatus }: Props) {
                 <span className="md:hidden">+ 버튼이나 두 손가락으로 확대하고, 끌어서 옮겨 보세요.</span>
                 <span className="hidden md:inline">+ 버튼이나 Ctrl + 휠로 확대하고, 끌어서 옮겨 보세요. 확대하면 붙어 있던 오름이 하나씩 나뉘어요.</span>
               </span>
+              {/* ODbL: 오름 위치 일부와 시·읍·면 경계가 OpenStreetMap 자료라 지도 가까이에 출처를 밝힙니다 */}
+              <span className="block">
+                지도 자료{" "}
+                <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer" className="underline hover:text-soil-800">
+                  © OpenStreetMap contributors
+                </a>
+              </span>
             </p>
           )}
         </section>

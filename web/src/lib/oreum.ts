@@ -58,9 +58,11 @@ export type Oreum = {
 
 export type LocationSource = "public" | "osm" | "manual";
 
-/** 상세 화면에 적는 위치 출처. 공공데이터 위치는 따로 적지 않습니다(바닥글에 이미 있음) */
+/**
+ * 상세 화면에 적는 위치 안내. 직접 넣은 대략의 위치만 알려 줍니다.
+ * (OpenStreetMap 출처는 오름마다 적지 않고 지도 바로 아래에 한 번 — OreumHome.tsx)
+ */
 export function locationNote(source: LocationSource | null): string | null {
-  if (source === "osm") return "지도 위치 © OpenStreetMap contributors";
   if (source === "manual") return "지도 위치는 대략의 위치예요";
   return null;
 }

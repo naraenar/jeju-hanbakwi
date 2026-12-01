@@ -120,9 +120,11 @@ describe("보여 주기 도움 함수", () => {
 });
 
 describe("locationNote", () => {
-  it("OpenStreetMap 위치에는 출처를, 직접 넣은 위치에는 대략이라고 적는다", () => {
-    expect(locationNote("osm")).toBe("지도 위치 © OpenStreetMap contributors");
+  it("직접 넣은 위치에는 대략이라고 적는다", () => {
     expect(locationNote("manual")).toBe("지도 위치는 대략의 위치예요");
+  });
+  it("OpenStreetMap 위치는 상세에 따로 적지 않는다 (출처는 지도 아래에 한 번)", () => {
+    expect(locationNote("osm")).toBeNull();
   });
   it("공공데이터 위치나 위치 없음에는 따로 적지 않는다", () => {
     expect(locationNote("public")).toBeNull();
