@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  COASTLINE, HALLASAN, isInsidePolygon, MAP_HEIGHT, MAP_WIDTH, project, smoothClosedPath, toPercent, UDO_COASTLINE,
+  COASTLINE, HALLASAN, inset, isInsidePolygon, MAP_HEIGHT, MAP_WIDTH, project, smoothClosedPath, toPercent, UDO_COASTLINE,
 } from "./jeju-map";
 
 // 공공데이터 오름 가운데 동서남북 끝에 있는 오름들 (위도, 경도)
@@ -73,5 +73,37 @@ describe("우도", () => {
 
   it("성산일출봉은 본섬 그림 안", () => {
     expect(isInsidePolygon(project(33.4593257, 126.9397981), mainland)).toBe(true);
+  });
+});
+
+describe("inset (바느질 선)", () => {
+  // 점에서 다각형 테두리까지 가장 짧은 거리
+  const distanceToEdge = (p: { x: number; y: number }, poly: { x: number; y: number }[]) =>
+    Math.min(
+      ...poly.map((a, i) => {
+        const b = poly[(i + 1) % poly.length];
+        const t = Math.max(0, Math.min(1, ((p.x - a.x) * (b.x - a.x) + (p.y - a.y) * (b.y - a.y)) / ((b.x - a.x) ** 2 + (b.y - a.y) ** 2)));
+        return Math.hypot(p.x - (a.x + t * (b.x - a.x)), p.y - (a.y + t * (b.y - a.y)));
+      }),
+    );
+
+  it("네모를 10만큼 들이면 각 변에서 10씩 안쪽", () => {
+    const square = [{ x: 0, y: 0 }, { x: 100, y: 0 }, { x: 100, y: 100 }, { x: 0, y: 100 }];
+    const inner = inset(square, 10).map((p) => ({ x: Math.round(p.x), y: Math.round(p.y) }));
+    expect(inner).toEqual([{ x: 10, y: 10 }, { x: 90, y: 10 }, { x: 90, y: 90 }, { x: 10, y: 90 }]);
+  });
+
+  it("도는 방향이 반대여도 안쪽으로", () => {
+    const square = [{ x: 0, y: 0 }, { x: 0, y: 100 }, { x: 100, y: 100 }, { x: 100, y: 0 }];
+    for (const p of inset(square, 10)) expect(isInsidePolygon(p, square)).toBe(true);
+  });
+
+  it("제주 해안선: 모든 점이 섬 안이고, 해안에서 거의 같은 간격(한라산 기준으로 줄이던 때와 달리)", () => {
+    const coast = COASTLINE.map(([lat, lng]) => project(lat, lng));
+    const inner = inset(coast, 9);
+    const gaps = inner.map((p) => distanceToEdge(p, coast));
+    for (const p of inner) expect(isInsidePolygon(p, coast)).toBe(true);
+    expect(Math.min(...gaps)).toBeGreaterThan(6);
+    expect(Math.max(...gaps)).toBeLessThan(12);
   });
 });

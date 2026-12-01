@@ -93,7 +93,42 @@ export function smoothClosedPath(points: Point[]): string {
   return `${d} Z`;
 }
 
-/** 점들을 가운데 쪽으로 줄이기 (안쪽 바느질 선, 중산간 땅을 그릴 때) */
+/**
+ * 닫힌 도형의 테두리를 어디서나 같은 거리(distance)만큼 안쪽으로 들인 점들 (바느질 선).
+ * shrink() 는 한 점을 기준으로 줄여서, 기준점(한라산)에서 먼 쪽일수록 테두리와 많이 벌어집니다.
+ * 각 꼭짓점을 양옆 변의 안쪽 방향(법선)의 가운데로 옮기고, 뾰족한 곳에서 너무 멀리 가지 않게 제한합니다.
+ */
+export function inset(points: Point[], distance: number): Point[] {
+  const n = points.length;
+  if (n < 3) return points;
+  // 화면 좌표(y 가 아래로)에서 넓이의 부호로 도는 방향을 알아내, 법선이 늘 안쪽을 향하게 합니다
+  let area = 0;
+  for (let i = 0; i < n; i++) {
+    const a = points[i];
+    const b = points[(i + 1) % n];
+    area += a.x * b.y - b.x * a.y;
+  }
+  const side = area > 0 ? 1 : -1;
+  const normal = (a: Point, b: Point) => {
+    const dx = b.x - a.x;
+    const dy = b.y - a.y;
+    const len = Math.hypot(dx, dy) || 1;
+    return { x: (-dy / len) * side, y: (dx / len) * side };
+  };
+  return points.map((p, i) => {
+    const n1 = normal(points[(i - 1 + n) % n], p);
+    const n2 = normal(p, points[(i + 1) % n]);
+    const bx = n1.x + n2.x;
+    const by = n1.y + n2.y;
+    const len = Math.hypot(bx, by) || 1;
+    // 두 변 모두에서 distance 만큼 떨어지려면 꺾인 정도만큼 더 가야 합니다 (최대 2배)
+    const cos = Math.max(0.5, (bx * n1.x + by * n1.y) / len);
+    const k = distance / cos / len;
+    return { x: p.x + bx * k, y: p.y + by * k };
+  });
+}
+
+/** 점들을 가운데 쪽으로 줄이기 (중산간 땅을 그릴 때) */
 export function shrink(points: Point[], center: Point, ratio: number): Point[] {
   return points.map((p) => ({ x: center.x + (p.x - center.x) * ratio, y: center.y + (p.y - center.y) * ratio }));
 }

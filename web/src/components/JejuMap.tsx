@@ -9,7 +9,7 @@ import { useEffect, useMemo } from "react";
 import { Lock, Maximize2, Minus, Plus } from "lucide-react";
 import { useMapView } from "@/hooks/useMapView";
 import { clusterPoints } from "@/lib/cluster";
-import { COASTLINE, HALLASAN, MAP_HEIGHT, MAP_WIDTH, project, shrink, smoothClosedPath, UDO_COASTLINE } from "@/lib/jeju-map";
+import { COASTLINE, HALLASAN, inset, MAP_HEIGHT, MAP_WIDTH, project, shrink, smoothClosedPath, UDO_COASTLINE } from "@/lib/jeju-map";
 import {
   clusterDistance, isInView, MAX_SCALE, MIN_SCALE, REGION_MODE_MAX_SCALE, toViewBox, toViewPercent,
 } from "@/lib/map-view";
@@ -89,9 +89,10 @@ export function JejuMap({ oreums, selectedIds, highlightIds, onSelect }: Props) 
     const peak = project(HALLASAN.lat, HALLASAN.lng);
     return {
       island: smoothClosedPath(coast),
-      stitch: smoothClosedPath(shrink(coast, peak, 0.955)),
+      // 바느질 선: 해안에서 어디서나 같은 간격(9단위)으로 안쪽에
+      stitch: smoothClosedPath(inset(coast, 9)),
       highland: smoothClosedPath(shrink(coast, peak, 0.56)),
-      highlandStitch: smoothClosedPath(shrink(coast, peak, 0.52)),
+      highlandStitch: smoothClosedPath(inset(shrink(coast, peak, 0.56), 7)),
       udo: smoothClosedPath(UDO_COASTLINE.map(([lat, lng]) => project(lat, lng))),
       // 시·읍·면 경계 (OpenStreetMap 행정 경계를 줄인 선, data/make_jeju_regions.py)
       borders: REGION_BORDERS.map((line) =>
