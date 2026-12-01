@@ -18,7 +18,7 @@
 | 서버 `/health` · `/oreums` · `/oreums/86` · `/oreum-courses` · `/spots` | ✅ 로컬과 같은 값 (동쪽·어려움 5곳, 코스 200·128·40, 다랑쉬 60분) |
 | 서버 CORS (웹 주소에서 부를 때) | ✅ `access-control-allow-origin` 에 웹 주소 |
 | 웹 화면 (배포 주소) | ✅ 오름 368곳 중 116곳 지도, 3단계 탭 → 다랑쉬 상세, "애월" 검색 50곳, 콘솔 오류 없음 |
-| GitHub 푸시로 자동 배포 | ⏳ 프로젝트를 저장소에 연결하고 Root Directory 를 맞췄지만, 푸시로 다시 배포되는 것은 아직 보지 않음 |
+| GitHub 푸시로 자동 배포 | ✅ `my-jeju` 푸시 → 서버·웹 미리보기(Preview) 빌드 Ready / ⏳ 환경변수는 Production 에만 넣어 미리보기 주소는 DB·서버에 붙지 않음, 운영(Production) 자동 배포는 `main` 에 합칠 때 |
 | 구글 로그인 (`NEXT_PUBLIC_SUPABASE_*`) | ⏳ 오롬 화면에는 로그인이 없어 넣지 않음 |
 | `/status` | ⏳ 이 단계의 서버에는 주소가 없음 (404) — docs/deploy.md 의 표는 이후 단계 기준 |
 
