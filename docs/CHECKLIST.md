@@ -8,17 +8,18 @@
 |---|---|---|
 | DB | Supabase 클라우드 프로젝트 | SQL Editor 에서 `001` → `002` → `003` → `seed_step2.sql` → `seed_oreums.sql` 실행 |
 | 서버 | https://jeju-oreum-api.vercel.app | Vercel 프로젝트 `jeju-oreum-api` (Root Directory `api`), 환경변수 `SUPABASE_URL` · `SUPABASE_SERVICE_ROLE_KEY` · `ALLOWED_ORIGINS` |
-| 웹 | https://my-jeju-test.vercel.app | 기존 Vercel 프로젝트 `my-jeju-test` (Root Directory `web`), 환경변수 `NEXT_PUBLIC_API_URL` |
+| 웹 | https://jeju-oreum-web.vercel.app | Vercel 프로젝트 `jeju-oreum-web` (예전 이름 `my-jeju-test`, Root Directory `web`), 환경변수 `NEXT_PUBLIC_API_URL`. 예전 주소 `my-jeju-test.vercel.app` 은 새 주소로 넘어감(308) |
 
 비밀 키는 내 PC 의 `api/.env.production`(git 에 안 올라감)에서 읽어 Vercel 환경변수로만 넘겼습니다.
 두 프로젝트 모두 Root Directory 가 하위 폴더라 CLI 배포는 **저장소 맨 위에서** 합니다. 맨 위 `.vercelignore` 가 `.env*` · `.venv` · `node_modules` 를 빼고, 올라간 파일 목록에 `.env` 는 예시 파일뿐인 것을 확인했습니다.
-(처음에 웹을 새 프로젝트 `jeju-oreum-web` 에 올렸다가 `my-jeju-test` 로 옮기고 지웠습니다)
+(처음에 웹을 새 프로젝트에 올렸다가 지우고 기존 `my-jeju-test` 로 옮겼습니다. 그 뒤 프로젝트 이름을 `jeju-oreum-web` 으로 바꿨는데, Vercel 은 이름을 바꿔도 주소를 바꾸지 않아 Settings → Domains 에 새 주소를 따로 붙였습니다)
 
 | 확인한 것 | 결과 |
 |---|---|
 | Supabase 에 데이터 | ✅ 비밀 키로 `oreums` 368 · `spots` 12 |
 | 서버 `/health` · `/oreums` · `/oreums/86` · `/oreum-courses` · `/spots` | ✅ 로컬과 같은 값 (동쪽·어려움 5곳, 코스 200·128·40, 다랑쉬 60분) |
-| 서버 CORS (웹 주소에서 부를 때) | ✅ `my-jeju-test.vercel.app` 은 허용, 지운 `jeju-oreum-web` 주소는 허용 안 함 |
+| 서버 CORS (웹 주소에서 부를 때) | ✅ `ALLOWED_ORIGINS` 를 `jeju-oreum-web.vercel.app` 으로 바꿔 다시 배포, 그 주소만 허용 |
+| 예전 주소 | ✅ `my-jeju-test.vercel.app` → 308 → 새 주소에서 368곳 · 코스 200·128·40 표시 |
 | 웹 화면 (배포 주소) | ✅ 오름 368곳 중 116곳 지도, 코스 200·128·40, "다랑쉬" 검색 2곳, 콘솔 오류 없음 (같은 빌드로 먼저 올린 주소에서 3단계 탭 → 다랑쉬 상세, "애월" 50곳도 확인) |
 | GitHub 푸시로 자동 배포 | ✅ `my-jeju` 푸시 → 서버·웹 미리보기(Preview) 빌드 Ready / ⏳ 환경변수는 Production 에만 넣어 미리보기 주소는 DB·서버에 붙지 않음, 운영(Production) 자동 배포는 `main` 에 합칠 때 |
 | 구글 로그인 (`NEXT_PUBLIC_SUPABASE_*`) | ⏳ 오롬 화면에는 로그인이 없어 넣지 않음 |
