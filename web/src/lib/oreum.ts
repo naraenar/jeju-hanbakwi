@@ -84,12 +84,6 @@ export type CourseLevel = {
   areas: { area: Area; oreums: CourseOreum[] }[];
 };
 
-/** 면적(㎡)을 읽기 쉽게: 1만㎡ 이상은 "80.0만㎡", 그보다 작으면 "8,000㎡" */
-export function formatArea(areaM2: number): string {
-  if (areaM2 >= 10000) return `${(areaM2 / 10000).toFixed(1)}만㎡`;
-  return `${Math.round(areaM2).toLocaleString("ko-KR")}㎡`;
-}
-
 /** 지도 필터 버튼: 쉬움 · 보통 · 어려움 · 휴식년 (여러 개를 함께 고름). 지도 아이콘 색(난이도, 휴식년은 흙빛)과 같은 뜻 */
 export type MapFilter = Difficulty | "restricted";
 export const MAP_FILTERS: MapFilter[] = ["easy", "normal", "hard", "restricted"];

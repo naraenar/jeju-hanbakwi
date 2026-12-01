@@ -2,7 +2,7 @@
 // PC(768px 이상): 지도 오른쪽 위에 겹쳐 뜨는 패널 / 휴대폰: 아래에서 올라오는 시트 + 뒤 어둡게
 // 묶음 아이콘("+2")을 누르면 그 자리의 오름들이 차례로 함께 나옵니다.
 import { Car, Clock, Footprints, Lock, Mountain, Navigation, Sparkles, Toilet, X } from "lucide-react";
-import { facilityText, formatArea, locationNote, type Oreum } from "@/lib/oreum";
+import { facilityText, locationNote, type Oreum } from "@/lib/oreum";
 import { DifficultyBadge } from "./DifficultyBadge";
 import { OreumArt } from "./OreumArt";
 import { primaryButton, secondaryButton } from "./ui";
@@ -133,7 +133,8 @@ function OreumInfo({ oreum, reason, compact = false, index, titleId }: InfoProps
             </Heading>
             <DifficultyBadge oreum={oreum} />
           </div>
-          <p className="text-caption text-soil-600">{oreum.region}</p>
+          {/* 소재지(지번 주소)는 이름 바로 아래에 */}
+          <p className="mt-0.5 text-caption text-soil-600">{oreum.address || oreum.region}</p>
         </>
       )}
 
@@ -161,14 +162,12 @@ function OreumInfo({ oreum, reason, compact = false, index, titleId }: InfoProps
           </div>
         ))}
       </dl>
-      <p className="mt-2 text-caption text-soil-600">
-        표고 {oreum.elevation}m · {oreum.shape} · 넓이 {formatArea(oreum.areaM2)}
-        {!compact && <span className="block">난이도·거리·시간은 높이와 넓이로 어림한 값이라 실제 길과 다를 수 있어요.</span>}
-      </p>
+      {/* 어림값 안내는 한 줄로 (좁으면 끝을 … 으로) */}
+      {!compact && <p className="mt-2 truncate text-caption text-soil-600">거리·시간은 높이와 넓이로 어림한 값이에요.</p>}
 
       {oreum.summary && <p className={`font-display text-card-title text-soil-900 ${compact ? "mt-3" : "mt-4"}`}>{oreum.summary}</p>}
-      {!compact && <p className="mt-1 text-body text-soil-700">{oreum.description}</p>}
-      {!compact && <p className="mt-1 text-caption text-soil-500">{oreum.address}</p>}
+      {/* 한 줄 소개가 없으면 안내 문구와 붙지 않게 소개 글 위를 띄웁니다 */}
+      {!compact && <p className={`text-body text-soil-700 ${oreum.summary ? "mt-1" : "mt-3"}`}>{oreum.description}</p>}
       {!compact && locationNote(oreum.locationSource) && (
         <p className="mt-1 text-caption text-soil-500">
           {oreum.locationSource === "osm" ? (

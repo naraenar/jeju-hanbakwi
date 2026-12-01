@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  allowedDifficulties, facilityText, formatArea, hasLocation, idealDifficulty, locationNote, DEFAULT_MAP_FILTERS, MAP_FILTER_LABEL, MAP_FILTERS, mapFilterPrefix, matchesMapFilter, normalize, toggleMapFilter, recommendOreums, searchOreums,
+  allowedDifficulties, facilityText, hasLocation, idealDifficulty, locationNote, DEFAULT_MAP_FILTERS, MAP_FILTER_LABEL, MAP_FILTERS, mapFilterPrefix, matchesMapFilter, normalize, toggleMapFilter, recommendOreums, searchOreums,
   type Answers, type Oreum,
 } from "./oreum";
 
@@ -107,11 +107,6 @@ describe("recommendOreums", () => {
 });
 
 describe("보여 주기 도움 함수", () => {
-  it("넓이는 1만㎡ 이상이면 만㎡ 단위", () => {
-    expect(formatArea(800463)).toBe("80.0만㎡");
-    expect(formatArea(8000)).toBe("8,000㎡");
-  });
-
   it("편의 시설은 모르면 '정보 없음'", () => {
     expect(facilityText(true)).toBe("있음");
     expect(facilityText(false)).toBe("없음");
