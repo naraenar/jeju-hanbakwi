@@ -73,8 +73,8 @@ export function JejuMap({ oreums, selectedIds, highlightIds, onSelect, onBackgro
       w: region.name.length * fontPx + String(region.items.length).length * fontPx * 0.62 + 30,
       h: fontPx * 1.5 + 10,
     }));
-    // 아래쪽 범례(바닥에서 약 44px) 자리는 비워 둡니다
-    const spread = spreadLabels(boxes, { w: boxWidth, h: boxHeight - 46 });
+    // 아래쪽 범례(바닥에서 약 48px) 자리는 비워 둡니다
+    const spread = spreadLabels(boxes, { w: boxWidth, h: boxHeight - 50 });
     return at.map((a, i) => ({ ...a, left: (spread[i].x / boxWidth) * 100, top: (spread[i].y / boxHeight) * 100 }));
   }, [regions, view, boxWidth, compactLabels]);
 
@@ -346,8 +346,10 @@ export function JejuMap({ oreums, selectedIds, highlightIds, onSelect, onBackgro
         {/* 내 위치 인형 (지도 창 안에 있을 때) */}
         {mePoint && isInView(view, mePoint) && <MyLocationMarker {...toViewPercent(view, mePoint)} behindLabels={regionMode} />}
 
+        {/* 가장자리 요소(오름 수 · 내 위치 · 범례 · 확대 버튼)는 테두리에서 16px 안쪽:
+            바느질 점선(테두리 8px 안쪽, 2px)과 6px 띄웁니다 */}
         {/* 왼쪽 위: 지금 화면의 오름 수 · 내 위치 버튼 · (못 찾았을 때) 안내 */}
-        <div className="absolute left-3 right-16 top-3 z-20 flex flex-wrap items-center gap-1.5 md:right-auto">
+        <div className="absolute left-4 right-16 top-4 z-20 flex flex-wrap items-center gap-1.5 md:right-auto">
           <p className="felt pointer-events-none rounded-pill bg-white/90 px-3 py-1 font-display text-caption text-soil-800" aria-live="polite">
             {zoomed ? `이 화면의 오름 ${visible.length}곳` : `지도 위 오름 ${visible.length}곳`}
           </p>
@@ -370,7 +372,7 @@ export function JejuMap({ oreums, selectedIds, highlightIds, onSelect, onBackgro
         {/* 확대 · 축소 · 처음 크기 — 오른쪽 아래 바다 (오른쪽 위에는 우도가 있어 가림)
             PC 에서 상세 창(오른쪽, 폭 360px)이 열려 있으면 그 왼쪽 옆으로 비켜납니다 */}
         <div
-          className={`absolute bottom-3 right-3 z-20 flex flex-col gap-1.5 transition-[right] duration-200 ${
+          className={`absolute bottom-4 right-4 z-20 flex flex-col gap-1.5 transition-[right] duration-200 ${
             selectedIds.length > 0 ? "md:right-[392px]" : ""
           }`}
         >
@@ -395,7 +397,7 @@ export function JejuMap({ oreums, selectedIds, highlightIds, onSelect, onBackgro
         </div>
 
         {/* 범례 */}
-        <ul className="felt absolute bottom-3 left-3 z-10 flex gap-3 rounded-pill bg-white/90 px-3 py-1.5 font-display text-caption text-soil-800" aria-label="아이콘 색 뜻">
+        <ul className="felt absolute bottom-4 left-4 z-10 flex gap-3 rounded-pill bg-white/90 px-3 py-1.5 font-display text-caption text-soil-800" aria-label="아이콘 색 뜻">
           {(["easy", "normal", "hard"] as const).map((d) => (
             <li key={d} className="flex items-center gap-1">
               <span className={`inline-block h-2.5 w-3.5 rounded-t-full ${difficultyBg[d]}`} aria-hidden="true" />
