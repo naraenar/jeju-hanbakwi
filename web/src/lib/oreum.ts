@@ -90,6 +90,18 @@ export function formatArea(areaM2: number): string {
   return `${Math.round(areaM2).toLocaleString("ko-KR")}㎡`;
 }
 
+/** 지도 필터: 전체 · 난이도 하나 · 휴식년. 지도 아이콘 색(난이도, 휴식년은 흙빛)과 같은 뜻 */
+export type MapFilter = "all" | Difficulty | "restricted";
+export const MAP_FILTERS: MapFilter[] = ["all", "easy", "normal", "hard", "restricted"];
+export const MAP_FILTER_LABEL: Record<MapFilter, string> = { all: "전체", ...DIFFICULTY_LABEL, restricted: "휴식년" };
+
+/** 이 오름이 지도 필터에 맞는지. 휴식년 오름은 흙빛 아이콘이라 난이도 필터에서는 빼고 '휴식년'에서만 보입니다 */
+export function matchesMapFilter(oreum: Pick<Oreum, "difficulty" | "restricted">, filter: MapFilter): boolean {
+  if (filter === "all") return true;
+  if (filter === "restricted") return oreum.restricted;
+  return !oreum.restricted && oreum.difficulty === filter;
+}
+
 /** 편의 시설 글자: 있음 · 없음 · 정보 없음(공공데이터에 값이 없을 때) */
 export function facilityText(value: boolean | null): string {
   if (value === null) return "정보 없음";

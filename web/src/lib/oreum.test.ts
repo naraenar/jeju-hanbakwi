@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  allowedDifficulties, facilityText, formatArea, hasLocation, idealDifficulty, locationNote, normalize, recommendOreums, searchOreums,
+  allowedDifficulties, facilityText, formatArea, hasLocation, idealDifficulty, locationNote, MAP_FILTER_LABEL, MAP_FILTERS, matchesMapFilter, normalize, recommendOreums, searchOreums,
   type Answers, type Oreum,
 } from "./oreum";
 
@@ -132,5 +132,27 @@ describe("locationNote", () => {
   it("공공데이터 위치나 위치 없음에는 따로 적지 않는다", () => {
     expect(locationNote("public")).toBeNull();
     expect(locationNote(null)).toBeNull();
+  });
+});
+
+describe("matchesMapFilter (지도 필터)", () => {
+  const easy = { difficulty: "easy" as const, restricted: false };
+  const hard = { difficulty: "hard" as const, restricted: false };
+  const restEasy = { difficulty: "easy" as const, restricted: true };
+
+  it("전체는 모두", () => {
+    for (const o of [easy, hard, restEasy]) expect(matchesMapFilter(o, "all")).toBe(true);
+  });
+  it("난이도는 그 난이도만, 휴식년 오름은 빼고", () => {
+    expect(matchesMapFilter(easy, "easy")).toBe(true);
+    expect(matchesMapFilter(hard, "easy")).toBe(false);
+    expect(matchesMapFilter(restEasy, "easy")).toBe(false);
+  });
+  it("휴식년은 휴식년 오름만", () => {
+    expect(matchesMapFilter(restEasy, "restricted")).toBe(true);
+    expect(matchesMapFilter(easy, "restricted")).toBe(false);
+  });
+  it("버튼 이름", () => {
+    expect(MAP_FILTERS.map((f) => MAP_FILTER_LABEL[f])).toEqual(["전체", "쉬움", "보통", "어려움", "휴식년"]);
   });
 });

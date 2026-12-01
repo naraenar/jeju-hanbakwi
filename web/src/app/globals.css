@@ -110,6 +110,15 @@ body {
     inset 0 2px 0 rgb(255 255 255 / 0.55),
     var(--shadow-soft);
 }
+/* 꾹 눌린 양모펠트 (고른 필터): 보풀 결 위에 위쪽 안 그림자로 움푹, 아래 가장자리는 살짝 밝게 */
+.felt-pressed {
+  background-color: var(--color-green-200);
+  background-image: var(--felt-grain);
+  box-shadow:
+    inset 0 2px 4px rgb(47 36 24 / 0.28),
+    inset 0 1px 1px rgb(47 36 24 / 0.18),
+    inset 0 -1px 1px rgb(255 255 255 / 0.6);
+}
 .felt-pop {
   background-image: var(--felt-grain);
   box-shadow:

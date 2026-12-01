@@ -5,7 +5,7 @@
 // 펠트 느낌: ① 가장자리를 살짝 일그러뜨리는 SVG 필터(손으로 오린 듯) ② 흰 점선 바느질 ③ 위에 얹는 펠트 결(.felt-overlay)
 // 확대·이동(hooks/useMapView): SVG 는 보이는 창을 viewBox 로 그리고, 아이콘은 창 안에 있는 오름만 올립니다.
 // 묶음: 섬 전체일 때는 시·읍·면 단위(이름표), 확대하면 화면 거리로 가까운 오름끼리 — 더 키우면 하나씩 따로 보입니다.
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { LocateFixed, Lock, Maximize2, Minus, Plus } from "lucide-react";
 import { useMapView } from "@/hooks/useMapView";
 import { useMyLocation } from "@/hooks/useMyLocation";
@@ -16,7 +16,7 @@ import {
 } from "@/lib/map-view";
 import { groupByRegion, spreadLabels } from "@/lib/region-group";
 import { REGION_BORDERS, REGION_CENTERS } from "@/lib/jeju-regions";
-import { DIFFICULTY_LABEL, hasLocation, type Oreum } from "@/lib/oreum";
+import { DIFFICULTY_LABEL, hasLocation, MAP_FILTER_LABEL, MAP_FILTERS, matchesMapFilter, type MapFilter, type Oreum } from "@/lib/oreum";
 import { MyLocationMarker } from "./MyLocationMarker";
 import { difficultyBg, difficultyText } from "./ui";
 
@@ -48,7 +48,13 @@ export function JejuMap({ oreums, selectedIds, highlightIds, onSelect, onBackgro
     () => oreums.filter(hasLocation).map((oreum) => ({ oreum, point: project(oreum.lat, oreum.lng) })),
     [oreums],
   );
-  const visible = useMemo(() => located.filter((l) => isInView(view, l.point)), [located, view]);
+  // 아래 필터 버튼(전체 · 쉬움 · 보통 · 어려움 · 휴식년). 목록에서 고른 오름은 필터와 상관없이 남겨 둡니다
+  const [filter, setFilter] = useState<MapFilter>("all");
+  const shown = useMemo(
+    () => located.filter((l) => matchesMapFilter(l.oreum, filter) || selectedIds.includes(l.oreum.id)),
+    [located, filter, selectedIds],
+  );
+  const visible = useMemo(() => shown.filter((l) => isInView(view, l.point)), [shown, view]);
   // 섬 전체(에 가까울) 때는 시·읍·면 이름표로 묶고 (lib/region-group.ts)
   const regionMode = view.scale < REGION_MODE_MAX_SCALE;
   const regions = useMemo(
@@ -73,8 +79,13 @@ export function JejuMap({ oreums, selectedIds, highlightIds, onSelect, onBackgro
       w: region.name.length * fontPx + String(region.items.length).length * fontPx * 0.62 + 30,
       h: fontPx * 1.5 + 10,
     }));
-    // 아래쪽 범례(바닥에서 약 48px) 자리는 비워 둡니다
-    const spread = spreadLabels(boxes, { w: boxWidth, h: boxHeight - 50 });
+    // 위쪽 오름 수 · 내 위치 줄(약 48px)과 아래쪽 필터 줄(약 48px) 자리는 비워 둡니다
+    const TOP = 46;
+    const BOTTOM = 50;
+    const spread = spreadLabels(
+      boxes.map((b) => ({ ...b, y: b.y - TOP })),
+      { w: boxWidth, h: boxHeight - TOP - BOTTOM },
+    ).map((b) => ({ ...b, y: b.y + TOP }));
     return at.map((a, i) => ({ ...a, left: (spread[i].x / boxWidth) * 100, top: (spread[i].y / boxHeight) * 100 }));
   }, [regions, view, boxWidth, compactLabels]);
 
@@ -351,7 +362,7 @@ export function JejuMap({ oreums, selectedIds, highlightIds, onSelect, onBackgro
         {/* 왼쪽 위: 지금 화면의 오름 수 · 내 위치 버튼 · (못 찾았을 때) 안내 */}
         <div className="absolute left-4 right-16 top-4 z-20 flex flex-wrap items-center gap-1.5 md:right-auto">
           <p className="felt pointer-events-none rounded-pill bg-white/90 px-3 py-1 font-display text-caption text-soil-800" aria-live="polite">
-            {zoomed ? `이 화면의 오름 ${visible.length}곳` : `지도 위 오름 ${visible.length}곳`}
+            {`${zoomed ? "이 화면의" : "지도 위"} ${filter === "all" ? "" : `${MAP_FILTER_LABEL[filter]} `}오름 ${visible.length}곳`}
           </p>
           <button
             type="button"
@@ -396,19 +407,34 @@ export function JejuMap({ oreums, selectedIds, highlightIds, onSelect, onBackgro
           ))}
         </div>
 
-        {/* 범례 */}
-        <ul className="felt absolute bottom-4 left-4 z-10 flex gap-3 rounded-pill bg-white/90 px-3 py-1.5 font-display text-caption text-soil-800" aria-label="아이콘 색 뜻">
-          {(["easy", "normal", "hard"] as const).map((d) => (
-            <li key={d} className="flex items-center gap-1">
-              <span className={`inline-block h-2.5 w-3.5 rounded-t-full ${difficultyBg[d]}`} aria-hidden="true" />
-              {DIFFICULTY_LABEL[d]}
-            </li>
+        {/* 아이콘 색 설명이자 필터 버튼: 누르면 그 난이도(또는 휴식년) 오름만 지도에 남깁니다 */}
+        <div
+          role="radiogroup"
+          aria-label="지도 오름 거르기"
+          // 휴대폰: 글자를 줄이고, 오른쪽 아래 지도 버튼(44px)을 넘지 않게 끝을 막습니다(넘치면 옆으로 밀어 봄)
+          className="felt no-scrollbar absolute bottom-4 left-4 z-10 flex w-max max-w-[calc(100%-88px)] gap-0.5 overflow-x-auto rounded-pill bg-white/90 p-1 font-display text-[11px] leading-tight text-soil-800 md:max-w-none md:text-caption"
+        >
+          {MAP_FILTERS.map((f) => (
+            <button
+              key={f}
+              type="button"
+              role="radio"
+              aria-checked={filter === f}
+              onClick={() => setFilter(f)}
+              className={`flex shrink-0 items-center gap-1 rounded-pill px-1.5 py-0.5 transition-colors md:px-2 ${
+                // 고른 필터: 꾹 눌린 양모펠트 (globals.css .felt-pressed)
+                filter === f ? "felt-pressed translate-y-px text-green-900" : "hover:bg-soil-100"
+              }`}
+            >
+              {f === "restricted" ? (
+                <Lock size={11} strokeWidth={2.75} aria-hidden="true" />
+              ) : f !== "all" ? (
+                <span className={`inline-block h-2.5 w-3.5 rounded-t-full ${difficultyBg[f]}`} aria-hidden="true" />
+              ) : null}
+              {MAP_FILTER_LABEL[f]}
+            </button>
           ))}
-          <li className="flex items-center gap-1">
-            <Lock size={11} strokeWidth={2.75} aria-hidden="true" />
-            휴식년
-          </li>
-        </ul>
+        </div>
     </div>
   );
 }
