@@ -16,6 +16,7 @@ export type OreumResponse = {
   address: string;
   lat: number | null;
   lng: number | null;
+  location_source: "public" | "osm" | "manual" | null;
   elevation: number;
   relative_height: number;
   area_m2: number;
@@ -65,6 +66,7 @@ export function toOreum(r: OreumResponse): Oreum {
     address: r.address,
     lat: r.lat,
     lng: r.lng,
+    locationSource: r.location_source,
     elevation: r.elevation,
     relativeHeight: r.relative_height,
     areaM2: r.area_m2,

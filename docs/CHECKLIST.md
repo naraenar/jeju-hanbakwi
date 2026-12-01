@@ -14,9 +14,10 @@
 | OSM 위치가 주소의 행정시·읍면과 맞는지 | — | ✅ 137곳 모두 해당 읍면 범위 (경계 근처 7곳 따로 봄) |
 | DB 칸 `location_source` (`004_oreum_location_source.sql`), 서버 응답에 포함 | ✅ `test_oreums.py` | ✅ 로컬 Docker DB, `/oreums/214` 새별오름 `osm` |
 | 직접 넣었던 6곳 중 3곳(새별오름 · 어승생 · 사라봉)을 OSM 위치로 바꿈 | ✅ | ✅ 원래 값과 수백 m 안 |
-| 웹에 OSM 출처 표시 | — | ⏳ 다음 커밋 |
+| 웹: 지도 250곳 | ✅ 기존 지도 테스트 | ✅ 로컬에서 아이콘 66개에 250곳, 지도 밖으로 나간 아이콘 0 |
+| 웹: OSM 위치 오름 상세에 "지도 위치 © OpenStreetMap contributors" (저작권 안내 링크), 바닥글 출처 | ✅ `locationNote` · `toOreum` | ✅ 감은이오름 상세, 바닥글 |
 
-서버 테스트 **24건 통과**.
+서버 테스트 **24건**, 웹 테스트 **31건** 통과, `npm run lint` · `npx tsc --noEmit` · `npm run build` 통과.
 
 ## 오롬 — 배포: Supabase + Vercel (2026-12-01, `my-jeju` 브랜치)
 

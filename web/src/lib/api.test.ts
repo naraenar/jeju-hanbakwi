@@ -4,7 +4,7 @@ import { fetchOreumCourses, fetchOreums, toOreum, type OreumResponse } from "./a
 const DARANGSHI: OreumResponse = {
   id: 86, name: "다랑쉬", city: "제주시", region: "제주시 구좌읍", area: "동",
   address: "제주특별자치도 제주시 구좌읍 세화리 산6", lat: 33.475208, lng: 126.819862,
-  elevation: 382.4, relative_height: 227, area_m2: 800463, shape: "원형",
+  location_source: "osm", elevation: 382.4, relative_height: 227, area_m2: 800463, shape: "원형",
   summary: "오름의 여왕", description: "긴 소개", image_url: null, image_credit: null, image_source_url: null,
   parking: null, toilet: null, restricted: false, difficulty: "hard", trail_km: 1.7, minutes: 60,
 };
@@ -18,6 +18,7 @@ describe("toOreum", () => {
     expect(o.areaM2).toBe(800463);
     expect(o.trailKm).toBe(1.7);
     expect(o.imageUrl).toBeNull();
+    expect(o.locationSource).toBe("osm");
     // 모르는 값(null)은 그대로 null — 화면이 "정보 없음"으로 보여 줍니다
     expect(o.parking).toBeNull();
   });

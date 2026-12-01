@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  allowedDifficulties, facilityText, formatArea, hasLocation, idealDifficulty, normalize, recommendOreums, searchOreums,
+  allowedDifficulties, facilityText, formatArea, hasLocation, idealDifficulty, locationNote, normalize, recommendOreums, searchOreums,
   type Answers, type Oreum,
 } from "./oreum";
 
@@ -9,7 +9,7 @@ let nextId = 1;
 function oreum(key: string, over: Partial<Oreum> = {}): Oreum & { key: string } {
   return {
     key, id: nextId++, name: `${key}오름`, city: "제주시", region: "제주시 애월읍", area: "서",
-    address: "제주특별자치도 제주시 애월읍", lat: 33.4, lng: 126.5,
+    address: "제주특별자치도 제주시 애월읍", lat: 33.4, lng: 126.5, locationSource: "public",
     elevation: 300, relativeHeight: 100, areaM2: 300000, shape: "원형", difficulty: "easy", trailKm: 1, minutes: 40,
     summary: "", description: "", imageUrl: null, imageCredit: null, imageSourceUrl: null,
     parking: true, toilet: true, restricted: false, ...over,
@@ -121,5 +121,16 @@ describe("보여 주기 도움 함수", () => {
   it("위경도가 없으면 지도에 그릴 수 없다", () => {
     expect(hasLocation(oreum("있음"))).toBe(true);
     expect(hasLocation(oreum("없음", { lat: null, lng: null }))).toBe(false);
+  });
+});
+
+describe("locationNote", () => {
+  it("OpenStreetMap 위치에는 출처를, 직접 넣은 위치에는 대략이라고 적는다", () => {
+    expect(locationNote("osm")).toBe("지도 위치 © OpenStreetMap contributors");
+    expect(locationNote("manual")).toBe("지도 위치는 대략의 위치예요");
+  });
+  it("공공데이터 위치나 위치 없음에는 따로 적지 않는다", () => {
+    expect(locationNote("public")).toBeNull();
+    expect(locationNote(null)).toBeNull();
   });
 });

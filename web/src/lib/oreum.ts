@@ -26,9 +26,11 @@ export type Oreum = {
   area: Area;
   /** 소재지 (지번 주소) */
   address: string;
-  /** 위도·경도 — 공공데이터에 없으면 null 이고 지도에 그리지 않습니다 */
+  /** 위도·경도 — 어디에도 없으면 null 이고 지도에 그리지 않습니다 */
   lat: number | null;
   lng: number | null;
+  /** 위치를 어디서 가져왔나 (docs/api.md). osm 이면 화면에 OpenStreetMap 출처를 보여 줍니다 */
+  locationSource: LocationSource | null;
   /** 표고(m): 바다 수면에서 정상까지 */
   elevation: number;
   /** 비고(m): 기슭에서 정상까지 — 실제로 오르는 높이 */
@@ -53,6 +55,15 @@ export type Oreum = {
   /** 휴식년(출입 금지) */
   restricted: boolean;
 };
+
+export type LocationSource = "public" | "osm" | "manual";
+
+/** 상세 화면에 적는 위치 출처. 공공데이터 위치는 따로 적지 않습니다(바닥글에 이미 있음) */
+export function locationNote(source: LocationSource | null): string | null {
+  if (source === "osm") return "지도 위치 © OpenStreetMap contributors";
+  if (source === "manual") return "지도 위치는 대략의 위치예요";
+  return null;
+}
 
 /** 지도에 그릴 수 있는(위경도가 있는) 오름 */
 export type LocatedOreum = Oreum & { lat: number; lng: number };

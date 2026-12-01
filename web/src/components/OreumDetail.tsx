@@ -2,7 +2,7 @@
 // PC(768px 이상): 지도 오른쪽 위에 겹쳐 뜨는 패널 / 휴대폰: 아래에서 올라오는 시트 + 뒤 어둡게
 // 묶음 아이콘("+2")을 누르면 그 자리의 오름들이 차례로 함께 나옵니다.
 import { Car, Clock, Footprints, Lock, Mountain, Navigation, Sparkles, Toilet, X } from "lucide-react";
-import { facilityText, formatArea, type Oreum } from "@/lib/oreum";
+import { facilityText, formatArea, locationNote, type Oreum } from "@/lib/oreum";
 import { DifficultyBadge } from "./DifficultyBadge";
 import { OreumArt } from "./OreumArt";
 import { primaryButton, secondaryButton } from "./ui";
@@ -168,6 +168,18 @@ function OreumInfo({ oreum, reason, compact = false, index, titleId }: InfoProps
       {oreum.summary && <p className={`font-display text-card-title text-soil-900 ${compact ? "mt-3" : "mt-4"}`}>{oreum.summary}</p>}
       {!compact && <p className="mt-1 text-body text-soil-700">{oreum.description}</p>}
       {!compact && <p className="mt-1 text-caption text-soil-500">{oreum.address}</p>}
+      {!compact && locationNote(oreum.locationSource) && (
+        <p className="mt-1 text-caption text-soil-500">
+          {oreum.locationSource === "osm" ? (
+            // ODbL: OpenStreetMap 자료를 쓰면 출처와 저작권 안내 쪽을 밝힙니다
+            <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer" className="underline">
+              {locationNote(oreum.locationSource)}
+            </a>
+          ) : (
+            locationNote(oreum.locationSource)
+          )}
+        </p>
+      )}
 
       <ul className="mt-3 flex flex-wrap gap-2 text-caption text-soil-700">
         {[
