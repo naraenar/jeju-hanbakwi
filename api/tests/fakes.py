@@ -38,37 +38,40 @@ SPOTS = [
 ]
 
 
-def make_oreum(oreum_id: str, name: str, area: str, difficulty: str, restricted: bool = False) -> dict:
-    """필드는 schemas.Oreum 과 같습니다."""
+def make_oreum(oreum_id: int, name: str, area: str, relative_height: float, area_m2: float, elevation: float,
+               lat: float | None = 33.47, region: str = "제주시 구좌읍") -> dict:
+    """필드는 DB 의 oreums 칸과 같습니다. (난이도 · 거리 · 시간은 서버가 계산하므로 넣지 않습니다)"""
     return {
         "id": oreum_id,
         "name": name,
-        "region": "제주시 구좌읍",
+        "city": region.split()[0],
+        "region": region,
         "area": area,
-        "address": f"제주특별자치도 {name}",
-        "lat": 33.47,
-        "lng": 126.82,
-        "elevation": 382.4,
-        "relative_height": 227.0,
+        "address": f"제주특별자치도 {region}",
+        "lat": lat,
+        "lng": None if lat is None else 126.82,
+        "elevation": elevation,
+        "relative_height": relative_height,
+        "area_m2": area_m2,
         "shape": "원형",
-        "minutes": 60,
-        "difficulty": difficulty,
-        "summary": f"{name} 한 줄 소개입니다.",
+        "summary": "",
         "description": f"{name} 소개 글입니다.",
         "image_url": None,
         "image_credit": None,
         "image_source_url": None,
-        "parking": True,
-        "toilet": False,
-        "restricted": restricted,
+        "parking": None,
+        "toilet": None,
+        "restricted": False,
     }
 
 
-# 테스트 안에 직접 적은 오름 3곳 (일부러 가나다순이 아니게 넣습니다)
+# 테스트 안에 직접 적은 오름 5곳. 비고 · 면적 · 표고는 공공데이터의 실제 값입니다. (일부러 가나다순이 아니게 넣습니다)
 OREUMS = [
-    make_oreum("darangshi", "다랑쉬오름", "동", "hard"),
-    make_oreum("geum", "금오름", "서", "easy"),
-    make_oreum("yongnuni", "용눈이오름", "동", "easy", restricted=True),
+    make_oreum(86, "다랑쉬", "동", 227, 800463, 382.4),                                        # 어려움
+    make_oreum(30, "금오름", "서", 178, 613966, 427.5, region="제주시 한림읍"),                  # 어려움
+    make_oreum(224, "용눈이오름", "동", 88, 404264, 247.8, region="제주시 구좌읍"),               # 쉬움
+    make_oreum(214, "새별오름", "서", 119, 522216, 519.3, region="제주시 애월읍"),                # 보통
+    make_oreum(265, "알오름", "동", 51, 128000, 145.9, lat=None, region="서귀포시 성산읍"),        # 쉬움, 위치 모름
 ]
 
 
@@ -85,7 +88,7 @@ class FakeRepo:
         return next((s for s in self.spots if s["id"] == spot_id), None)
 
     def list_oreums(self):
-        return sorted(self.oreums, key=lambda o: o["name"])
+        return sorted(self.oreums, key=lambda o: o["id"])   # 진짜 repo 처럼 연번 순 (이름 정렬은 서버 일)
 
     def get_oreum(self, oreum_id):
         return next((o for o in self.oreums if o["id"] == oreum_id), None)

@@ -36,30 +36,61 @@ class Meta(BaseModel):
 
 
 class Oreum(BaseModel):
-    """오롬의 오름 한 곳. 칸 이름은 supabase/migrations/003_oreums.sql 과 같습니다."""
+    """오롬의 오름 한 곳. DB(003_oreums.sql)의 칸 + 서버가 계산한 difficulty · trail_km · minutes"""
 
-    id: str
+    id: int                               # 공공데이터 오름현황의 연번
     name: str
-    region: str
+    city: str                             # 제주시 · 서귀포시
+    region: str                           # 시 + 읍·면·동
     area: str                             # 동 · 서 · 남 · 북 · 중산간
     address: str = ""
-    lat: float
-    lng: float
+    lat: float | None = None              # 없으면 지도에 그리지 않습니다
+    lng: float | None = None
     elevation: float                      # 표고(m)
     relative_height: float                # 비고(m) — 실제로 오르는 높이
+    area_m2: float                        # 면적(㎡)
     shape: str = ""                       # 말굽형 · 원추형 · 원형 · 복합형
-    minutes: int                          # 왕복 탐방 시간(분)
-    difficulty: Literal["easy", "normal", "hard"]
     summary: str = ""
     description: str = ""
     image_url: str | None = None
     image_credit: str | None = None
     image_source_url: str | None = None
-    parking: bool = False
-    toilet: bool = False
+    parking: bool | None = None           # 모르면 null
+    toilet: bool | None = None
     restricted: bool = False              # 휴식년(출입 금지)
+    # 서버가 계산한 값 (services/oreum_grade.py — 어림값)
+    difficulty: Literal["easy", "normal", "hard"]
+    trail_km: float                       # 왕복 탐방 거리(km)
+    minutes: int                          # 왕복 탐방 시간(분)
 
 
 class OreumList(BaseModel):
     items: list[Oreum]
     total: int
+
+
+class CourseOreum(BaseModel):
+    id: int
+    name: str
+    region: str
+    relative_height: float
+    trail_km: float
+    minutes: int
+    has_location: bool
+
+
+class CourseArea(BaseModel):
+    area: str
+    oreums: list[CourseOreum]
+
+
+class CourseLevel(BaseModel):
+    difficulty: Literal["easy", "normal", "hard"]
+    label: str                            # 쉬움 · 보통 · 어려움
+    guide: str                            # 이 단계가 어떤 오름인지
+    total: int
+    areas: list[CourseArea]
+
+
+class CourseList(BaseModel):
+    levels: list[CourseLevel]

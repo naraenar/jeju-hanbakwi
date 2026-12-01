@@ -5,6 +5,7 @@
 
 구조 (자세한 설명은 docs/architecture.md)
   routers/   주소 — 요청을 받아 넘기고 결과를 돌려주기만 합니다
+  services/  일 — 계산 · 거르기 · 묶기
   repo.py    DB — 다른 파일은 DB 를 직접 만지지 않고 여기 함수만 부릅니다
   deps.py    주소들이 함께 쓰는 "주입할 것"
 """
@@ -30,4 +31,4 @@ app.add_middleware(
 # 주소 묶음을 끼웁니다. 새 주소 묶음을 만들면 여기에 한 줄 더합니다.
 app.include_router(system.router)   # /health
 app.include_router(spots.router)    # /meta, /spots
-app.include_router(oreums.router)   # /oreums
+app.include_router(oreums.router)   # /oreums, /oreum-courses

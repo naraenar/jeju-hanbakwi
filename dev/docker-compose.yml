@@ -20,7 +20,7 @@ services:
       - ./00_supabase_stub.sql:/docker-entrypoint-initdb.d/00_supabase_stub.sql:ro
       - ../supabase/migrations/001_init.sql:/docker-entrypoint-initdb.d/01_init.sql:ro
       - ../supabase/migrations/002_image_credit.sql:/docker-entrypoint-initdb.d/02_image_credit.sql:ro
-      # 오롬: 오름 테이블과 공공데이터로 만든 오름 20곳 (DB 를 처음 만들 때 자동으로 들어갑니다)
+      # 오롬: 오름 테이블과 공공데이터 오름 368곳 (DB 를 처음 만들 때 자동으로 들어갑니다)
       - ../supabase/migrations/003_oreums.sql:/docker-entrypoint-initdb.d/03_oreums.sql:ro
       - ../supabase/seed_oreums.sql:/docker-entrypoint-initdb.d/04_seed_oreums.sql:ro
     healthcheck:

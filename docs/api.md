@@ -57,8 +57,9 @@
 
 ```json
 {
-  "id": "darangshi",
-  "name": "다랑쉬오름",
+  "id": 86,
+  "name": "다랑쉬",
+  "city": "제주시",
   "region": "제주시 구좌읍",
   "area": "동",
   "address": "제주특별자치도 제주시 구좌읍 세화리 산6",
@@ -66,28 +67,39 @@
   "lng": 126.819862,
   "elevation": 382.4,
   "relative_height": 227.0,
+  "area_m2": 800463.0,
   "shape": "원형",
-  "minutes": 60,
-  "difficulty": "hard",
   "summary": "오름의 여왕, 깊고 둥근 분화구",
   "description": "긴 소개 글",
   "image_url": null,
   "image_credit": null,
   "image_source_url": null,
-  "parking": true,
-  "toilet": true,
-  "restricted": false
+  "parking": null,
+  "toilet": null,
+  "restricted": false,
+  "difficulty": "hard",
+  "trail_km": 1.7,
+  "minutes": 60
 }
 ```
 
-- `id` 는 영문 글자입니다(숫자가 아님). 상세 주소에 그대로 씁니다: `/oreums/darangshi`
-- `area`: 동 · 서 · 남 · 북 · 중산간
-- `elevation`(표고)은 바다 수면에서 정상까지, `relative_height`(비고)는 기슭에서 정상까지 실제로 오르는 높이(m)입니다.
-- `shape`: 공공데이터의 형태 (말굽형 · 원추형 · 원형 · 복합형, 괄호 안에 방향 등이 붙기도 함)
-- `minutes` 는 왕복 탐방 시간(분), `difficulty`: `easy`(쉬움) · `normal`(보통) · `hard`(어려움)
+- 공공데이터 [제주특별자치도_오름현황](https://www.data.go.kr/data/15043497/fileData.do)의 오름 **368곳 모두**가 들어 있습니다. 출처는 `data/public/README.md`.
+- `id` 는 오름현황의 연번(숫자)입니다. 같은 이름의 오름이 여러 곳(예: 알오름 3곳) 있어서 이름을 id 로 쓰지 않습니다.
+- `lat`, `lng` 는 `null` 일 수 있습니다(공공데이터에 위치가 있는 곳은 116곳). `null` 이면 지도에 그리지 않고 목록·검색에만 보여 줍니다.
+- `area`: 동 · 서 · 남 · 북 · 중산간 — 읍·면으로 정하고, 표고 600m 이상은 중산간입니다.
+- `elevation`(표고)은 바다 수면에서 정상까지, `relative_height`(비고)는 기슭에서 정상까지 실제로 오르는 높이(m), `area_m2` 는 면적(㎡)입니다.
+- `shape`: 말굽형 · 원추형 · 원형 · 복합형 (괄호 안에 방향 등이 붙기도 함)
+- `parking`, `toilet` 은 모르면 `null` 입니다(서귀포시 자료에 있는 곳만 값이 있음). 화면은 "정보 없음"으로 보여 줍니다.
 - `restricted` 가 `true` 이면 휴식년(출입 금지)입니다.
+- `summary` 는 빈 글자일 수 있습니다(유명한 몇 곳에만 한 줄 소개가 있음).
 - `image_url`, `image_credit`, `image_source_url` 은 Spot 과 같은 규칙입니다(`null` 이면 대체 그림).
-- 표고·비고·형태·주소는 공공데이터 [제주특별자치도_오름현황](https://www.data.go.kr/data/15043497/fileData.do)에서 옵니다. 출처는 `data/public/README.md`.
+- **`difficulty` · `trail_km` · `minutes` 는 서버가 비고 · 면적 · 표고로 계산한 어림값**입니다. 화면에 "어림"이라고 함께 보여 줍니다.
+  - `difficulty`: `easy`(쉬움) · `normal`(보통) · `hard`(어려움)
+    - 쉬움: 비고 80m 미만, 또는 비고 100m 미만이면서 완만함
+    - 어려움: 비고 250m 이상, 또는 비고 150m 이상이면서 가파름
+    - 보통: 그 밖 / 표고 800m 이상이면 한 단계 올림
+  - `trail_km`: 왕복 탐방 거리(km), `minutes`: 왕복 탐방 시간(분, 5분 단위)
+  - 계산식은 `api/services/oreum_grade.py` 맨 위에 있습니다.
 
 ## 주소 목록
 
@@ -98,8 +110,9 @@
 | GET | `/meta` | - | 화면에서 쓰는 선택지 |
 | GET | `/spots` | - | 관광지 목록 |
 | GET | `/spots/{id}` | - | 관광지 한 곳 (없으면 404) |
-| GET | `/oreums` | - | 오름 전체 목록 (이름 가나다순) |
+| GET | `/oreums` | - | 오름 목록 (검색 · 쪽 · 난이도로 거르기) |
 | GET | `/oreums/{id}` | - | 오름 한 곳 (없으면 404) |
+| GET | `/oreum-courses` | - | 난이도별 등산 코스 (단계 → 쪽 → 오름) |
 | GET | `/weather` | - | 제주시·서귀포시 오늘부터 4일 날씨 |
 | POST | `/agent/plan` | - | AI 일정 짜기 |
 | GET | `/me` | 필요 | 로그인한 사용자 |
@@ -153,6 +166,50 @@
 ```json
 { "items": [ Spot, ... ], "total": 42, "page": 1, "size": 20 }
 ```
+
+### GET /oreums
+
+쿼리(모두 선택):
+
+| 이름 | 예 | 뜻 |
+|---|---|---|
+| `q` | `애월` | 이름 · 지역 · 주소에서 찾기 ('오름' 글자와 빈칸은 무시). 이름이 맞는 곳이 먼저 |
+| `area` | `동` | 동 · 서 · 남 · 북 · 중산간 |
+| `difficulty` | `easy` | easy · normal · hard |
+
+응답: 쪽을 나누지 않고 맞는 오름을 모두 돌려줍니다(검색어가 없으면 이름 가나다순).
+
+```json
+{ "items": [ Oreum, ... ], "total": 368 }
+```
+
+### GET /oreum-courses
+
+난이도별 등산 코스. 쉬움 → 보통 → 어려움 단계마다, 섬 안의 쪽(동 · 서 · 남 · 북 · 중산간 순)으로 나누고,
+쪽 안에서는 짧게 걸리는 오름부터 늘어놓습니다. "쉬운 단계부터 차례로 올라가 보기"용입니다.
+
+```json
+{
+  "levels": [
+    {
+      "difficulty": "easy",
+      "label": "쉬움",
+      "guide": "이 단계가 어떤 오름인지 설명",
+      "total": 200,
+      "areas": [
+        {
+          "area": "동",
+          "oreums": [
+            { "id": 3, "name": "가메옥", "region": "제주시 구좌읍", "relative_height": 28.0, "trail_km": 0.3, "minutes": 10, "has_location": false }
+          ]
+        }
+      ]
+    }
+  ]
+}
+```
+
+- 오름이 하나도 없는 쪽은 `areas` 에 나오지 않습니다. `has_location` 이 `false` 면 지도에 위치가 없는 오름입니다.
 
 ### GET /weather
 

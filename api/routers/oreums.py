@@ -1,22 +1,35 @@
-"""오름 주소: 목록, 상세. 누구나 볼 수 있습니다. (오롬)"""
+"""오름 주소: 목록(검색 · 거르기), 상세, 난이도별 코스. 누구나 볼 수 있습니다. (오롬)"""
 
-from fastapi import APIRouter, Depends, HTTPException
+from typing import Literal
+
+from fastapi import APIRouter, Depends, HTTPException, Query
 
 from repo import get_repo
-from schemas import Oreum, OreumList
+from schemas import CourseList, Oreum, OreumList
+from services import oreums as oreum_service
 
 router = APIRouter(tags=["오름"])
 
 
 @router.get("/oreums", response_model=OreumList)
-def list_oreums(repo=Depends(get_repo)):
-    items = repo.list_oreums()
+def list_oreums(
+    q: str = Query(default="", max_length=50),
+    area: Literal["동", "서", "남", "북", "중산간"] | None = None,
+    difficulty: Literal["easy", "normal", "hard"] | None = None,
+    repo=Depends(get_repo),
+):
+    items = oreum_service.list_oreums(repo, q=q, area=area, difficulty=difficulty)
     return {"items": items, "total": len(items)}
 
 
 @router.get("/oreums/{oreum_id}", response_model=Oreum)
-def get_oreum(oreum_id: str, repo=Depends(get_repo)):
-    oreum = repo.get_oreum(oreum_id)
+def get_oreum(oreum_id: int, repo=Depends(get_repo)):
+    oreum = oreum_service.get_oreum(repo, oreum_id)
     if oreum is None:
         raise HTTPException(status_code=404, detail="오름을 찾을 수 없습니다.")
     return oreum
+
+
+@router.get("/oreum-courses", response_model=CourseList)
+def oreum_courses(repo=Depends(get_repo)):
+    return {"levels": oreum_service.courses(repo)}
