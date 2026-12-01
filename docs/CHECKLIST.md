@@ -2,6 +2,26 @@
 
 마지막 갱신: 2026-12-01
 
+## 오롬 — 배포: Supabase + Vercel (2026-12-01, `my-jeju` 브랜치)
+
+| 층 | 주소 | 어떻게 올렸나 |
+|---|---|---|
+| DB | Supabase 클라우드 프로젝트 | SQL Editor 에서 `001` → `002` → `003` → `seed_step2.sql` → `seed_oreums.sql` 실행 |
+| 서버 | https://jeju-oreum-api.vercel.app | Vercel 프로젝트 `jeju-oreum-api` (Root Directory `api`), 환경변수 `SUPABASE_URL` · `SUPABASE_SERVICE_ROLE_KEY` · `ALLOWED_ORIGINS` |
+| 웹 | https://jeju-oreum-web.vercel.app | Vercel 프로젝트 `jeju-oreum-web` (Root Directory `web`), 환경변수 `NEXT_PUBLIC_API_URL` |
+
+비밀 키는 내 PC 의 `api/.env.production`(git 에 안 올라감)에서 읽어 Vercel 환경변수로만 넘겼습니다. `.vercelignore` 로 `.env*` · `.venv` 는 올리지 않습니다.
+
+| 확인한 것 | 결과 |
+|---|---|
+| Supabase 에 데이터 | ✅ 비밀 키로 `oreums` 368 · `spots` 12 |
+| 서버 `/health` · `/oreums` · `/oreums/86` · `/oreum-courses` · `/spots` | ✅ 로컬과 같은 값 (동쪽·어려움 5곳, 코스 200·128·40, 다랑쉬 60분) |
+| 서버 CORS (웹 주소에서 부를 때) | ✅ `access-control-allow-origin` 에 웹 주소 |
+| 웹 화면 (배포 주소) | ✅ 오름 368곳 중 116곳 지도, 3단계 탭 → 다랑쉬 상세, "애월" 검색 50곳, 콘솔 오류 없음 |
+| GitHub 푸시로 자동 배포 | ⏳ 프로젝트를 저장소에 연결하고 Root Directory 를 맞췄지만, 푸시로 다시 배포되는 것은 아직 보지 않음 |
+| 구글 로그인 (`NEXT_PUBLIC_SUPABASE_*`) | ⏳ 오롬 화면에는 로그인이 없어 넣지 않음 |
+| `/status` | ⏳ 이 단계의 서버에는 주소가 없음 (404) — docs/deploy.md 의 표는 이후 단계 기준 |
+
 ## 오롬 — 웹을 서버 데이터에 연결 (2026-12-01, `my-jeju` 브랜치)
 
 웹이 테스트 데이터(`sample-oreums.ts`, 지움) 대신 서버의 `/oreums` · `/oreum-courses` 를 부릅니다. (`app` → `hooks/useOreums`·`useOreumCourses` → `lib/api.ts`)

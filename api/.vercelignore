@@ -1,0 +1,9 @@
+# Vercel 에 올리지 않을 것: 비밀 값 파일, 내 PC 의 가상환경, 테스트와 캐시
+# (비밀 값은 Vercel 의 Environment Variables 에 따로 넣습니다)
+.env
+.env.*
+!.env.example
+.venv
+__pycache__
+.pytest_cache
+tests
