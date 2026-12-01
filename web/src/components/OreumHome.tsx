@@ -96,7 +96,10 @@ export function OreumHome({ forceStatus }: Props) {
               />
               <p className="mt-2 text-center text-caption text-soil-600">
                 공공데이터 오름 {oreums.length}곳 중 지도에는 위치를 아는 {locatedCount}곳을 그렸어요. 나머지는 코스와 검색에서 볼 수 있어요.
-                <span className="md:hidden"> 지도를 옆으로 밀어 보세요.</span>
+                <span className="block">
+                  <span className="md:hidden">+ 버튼이나 두 손가락으로 확대하고, 끌어서 옮겨 보세요.</span>
+                  <span className="hidden md:inline">+ 버튼이나 Ctrl + 휠로 확대하고, 끌어서 옮겨 보세요. 확대하면 붙어 있던 오름이 하나씩 나뉘어요.</span>
+                </span>
               </p>
             </>
           )}

@@ -3,10 +3,14 @@
 // 제주 지도 일러스트 + 오름 아이콘 버튼 (F1)
 // 섬·한라산·구름·물결은 SVG 로 그리고, 오름 아이콘은 그 위에 HTML 버튼으로 올립니다(누르기·키보드 이동이 쉬워서).
 // 펠트 느낌: ① 가장자리를 살짝 일그러뜨리는 SVG 필터(손으로 오린 듯) ② 흰 점선 바느질 ③ 위에 얹는 펠트 결(.felt-overlay)
-import { useEffect, useMemo, useRef } from "react";
-import { Lock } from "lucide-react";
+// 확대·이동(hooks/useMapView): SVG 는 보이는 창을 viewBox 로 그리고, 아이콘은 창 안에 있는 오름만 올립니다.
+// 묶음은 화면 거리로 정해서, 확대하면 가까이 붙은 오름도 하나씩 따로 보입니다.
+import { useEffect, useMemo } from "react";
+import { Lock, Maximize2, Minus, Plus } from "lucide-react";
+import { useMapView } from "@/hooks/useMapView";
 import { clusterPoints } from "@/lib/cluster";
-import { COASTLINE, HALLASAN, MAP_HEIGHT, MAP_WIDTH, project, shrink, smoothClosedPath, toPercent } from "@/lib/jeju-map";
+import { COASTLINE, HALLASAN, project, shrink, smoothClosedPath } from "@/lib/jeju-map";
+import { clusterDistance, isInView, MAX_SCALE, MIN_SCALE, toViewBox, toViewPercent } from "@/lib/map-view";
 import { DIFFICULTY_LABEL, hasLocation, type Oreum } from "@/lib/oreum";
 import { difficultyBg, difficultyText } from "./ui";
 
@@ -22,11 +26,29 @@ type Props = {
 };
 
 export function JejuMap({ oreums, selectedIds, highlightIds, onSelect }: Props) {
-  const scrollRef = useRef<HTMLDivElement>(null);
+  const { boxRef, view, boxWidth, zoomIn, zoomOut, reset, reveal, handlers } = useMapView();
 
-  // 아이콘이 겹칠 만큼 가까운 오름끼리 묶기 (lib/cluster.ts)
-  // 공공데이터에 위치가 없는 오름은 지도에 그리지 않습니다 (검색·코스에서는 보입니다)
-  const clusters = useMemo(() => clusterPoints(oreums.filter(hasLocation), (o) => project(o.lat, o.lng)), [oreums]);
+  // 위치가 없는 오름은 지도에 그리지 않습니다 (검색·코스에서는 보입니다)
+  const located = useMemo(
+    () => oreums.filter(hasLocation).map((oreum) => ({ oreum, point: project(oreum.lat, oreum.lng) })),
+    [oreums],
+  );
+  // 지금 창 안의 오름만, 화면에서 아이콘이 겹칠 만큼 가까운 것끼리 묶기 (lib/cluster.ts · lib/map-view.ts)
+  const visible = useMemo(() => located.filter((l) => isInView(view, l.point)), [located, view]);
+  const clusters = useMemo(
+    () => clusterPoints(visible, (l) => l.point, clusterDistance(view, boxWidth || 1000)),
+    [visible, view, boxWidth],
+  );
+
+  // 목록·검색·코스에서 고른 오름이 창 밖에 있으면 그 오름이 보이게 옮깁니다
+  const selectedKey = selectedIds.join("+");
+  useEffect(() => {
+    if (selectedIds.length !== 1) return;
+    const target = located.find((l) => l.oreum.id === selectedIds[0]);
+    if (target) reveal(target.point);
+    // 고른 오름이 바뀔 때만 (지도를 움직일 때마다 되돌리지 않게)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedKey, located, reveal]);
 
   // 지도 모양은 바뀌지 않으므로 한 번만 계산합니다
   const shapes = useMemo(() => {
@@ -41,18 +63,22 @@ export function JejuMap({ oreums, selectedIds, highlightIds, onSelect }: Props) 
     };
   }, []);
 
-  // 휴대폰에서는 지도가 화면보다 넓어 옆으로 밀어 봅니다. 처음엔 한라산(가운데)이 보이게.
-  useEffect(() => {
-    const el = scrollRef.current;
-    if (el && el.scrollWidth > el.clientWidth) el.scrollLeft = (el.scrollWidth - el.clientWidth) / 2;
-  }, []);
-
   const { peak } = shapes;
+  const zoomed = view.scale > MIN_SCALE;
 
   return (
-    <div ref={scrollRef} className="no-scrollbar -mx-4 overflow-x-auto px-4 pb-2 md:mx-0 md:overflow-visible md:px-0">
-      <div className="felt-overlay stitch-soil relative aspect-[1000/620] min-w-[760px] rounded-card bg-map-sea shadow-soft md:min-w-0">
-        <svg viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`} className="absolute inset-0 h-full w-full" role="img" aria-labelledby="map-title">
+    <div
+      ref={boxRef}
+      {...handlers}
+      tabIndex={0}
+      aria-label="제주 오름 지도. 화살표 키로 옮기고 + − 키로 확대·축소해요."
+      // 섬 전체일 때는 손가락으로 화면을 위아래로 넘길 수 있게, 확대했을 때는 지도가 손가락을 다 받습니다
+      style={{ touchAction: zoomed ? "none" : "pan-y" }}
+      className={`felt-overlay stitch-soil relative aspect-[1000/620] w-full select-none overflow-hidden rounded-card bg-map-sea shadow-soft focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-green-700 ${
+        zoomed ? "cursor-grab active:cursor-grabbing" : ""
+      }`}
+    >
+        <svg viewBox={toViewBox(view)} className="pointer-events-none absolute inset-0 h-full w-full" role="img" aria-labelledby="map-title">
           <title id="map-title">제주도 지도 그림. 오름 위치에 아이콘이 있어요.</title>
           <defs>
             {/* 가장자리를 살짝 울퉁불퉁하게 — 가위로 오린 펠트처럼 */}
@@ -143,10 +169,11 @@ export function JejuMap({ oreums, selectedIds, highlightIds, onSelect }: Props) 
           </g>
         </svg>
 
-        {/* 오름 아이콘 버튼 — 가까이 붙은 오름은 하나로 묶고 "+2" 처럼 개수를 적습니다 */}
-        {clusters.map((cluster) => {
+        {/* 오름 아이콘 버튼 — 화면에서 가까이 붙은 오름은 하나로 묶고 "+2" 처럼 개수를 적습니다 */}
+        {clusters.map((group) => {
+          const cluster = { ...group, items: group.items.map((l) => l.oreum) };
           const ids = cluster.items.map((o) => o.id);
-          const at = toPercent(cluster);
+          const at = toViewPercent(view, cluster);
           const first = cluster.items[0];
           const isGroup = cluster.items.length > 1;
           const selected = ids.some((id) => selectedIds.includes(id));
@@ -201,6 +228,33 @@ export function JejuMap({ oreums, selectedIds, highlightIds, onSelect }: Props) 
           );
         })}
 
+        {/* 지금 화면에 보이는 오름 수 */}
+        <p className="felt pointer-events-none absolute left-3 top-3 z-20 rounded-pill bg-white/90 px-3 py-1 font-display text-caption text-soil-800" aria-live="polite">
+          {zoomed ? `이 화면의 오름 ${visible.length}곳` : `지도 위 오름 ${visible.length}곳`}
+        </p>
+
+        {/* 확대 · 축소 · 처음 크기 — PC 에서는 상세 창이 오른쪽을 덮으므로 왼쪽(오름 수 아래)에 둡니다 */}
+        <div className="absolute right-3 top-3 z-20 flex flex-col gap-1.5 md:left-3 md:right-auto md:top-14">
+          {[
+            { label: "지도 확대", icon: Plus, onClick: zoomIn, disabled: view.scale >= MAX_SCALE },
+            { label: "지도 축소", icon: Minus, onClick: zoomOut, disabled: !zoomed },
+            // 섬 전체일 때는 필요 없어서 감춥니다 (휴대폰에서 지도가 작아 버튼 자리를 아낌)
+            ...(zoomed ? [{ label: "섬 전체 보기", icon: Maximize2, onClick: reset, disabled: false }] : []),
+          ].map(({ label, icon: Icon, onClick, disabled }) => (
+            <button
+              key={label}
+              type="button"
+              onClick={onClick}
+              disabled={disabled}
+              aria-label={label}
+              title={label}
+              className="felt flex h-11 w-11 items-center justify-center rounded-full bg-white text-soil-900 transition-colors hover:bg-green-100 disabled:opacity-40 disabled:hover:bg-white"
+            >
+              <Icon size={20} strokeWidth={2.5} aria-hidden="true" />
+            </button>
+          ))}
+        </div>
+
         {/* 범례 */}
         <ul className="felt absolute bottom-3 left-3 z-10 flex gap-3 rounded-pill bg-white/90 px-3 py-1.5 font-display text-caption text-soil-800" aria-label="아이콘 색 뜻">
           {(["easy", "normal", "hard"] as const).map((d) => (
@@ -214,7 +268,6 @@ export function JejuMap({ oreums, selectedIds, highlightIds, onSelect }: Props) 
             휴식년
           </li>
         </ul>
-      </div>
     </div>
   );
 }
