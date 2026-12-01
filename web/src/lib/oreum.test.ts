@@ -1,16 +1,21 @@
 import { describe, expect, it } from "vitest";
 import {
-  allowedDifficulties, idealDifficulty, normalize, recommendOreums, searchOreums,
+  allowedDifficulties, facilityText, formatArea, hasLocation, idealDifficulty, normalize, recommendOreums, searchOreums,
   type Answers, type Oreum,
 } from "./oreum";
 
-function oreum(id: string, over: Partial<Oreum> = {}): Oreum {
+// 테스트에서는 알아보기 쉽게 이름을 key 로 쓰고, id 는 차례로 붙입니다.
+let nextId = 1;
+function oreum(key: string, over: Partial<Oreum> = {}): Oreum & { key: string } {
   return {
-    id, name: `${id}오름`, region: "제주시 애월읍", area: "서", lat: 33.4, lng: 126.5,
-    elevation: 300, relativeHeight: 100, minutes: 40, difficulty: "easy", summary: "", description: "",
-    imageUrl: null, parking: true, toilet: true, restricted: false, ...over,
+    key, id: nextId++, name: `${key}오름`, city: "제주시", region: "제주시 애월읍", area: "서",
+    address: "제주특별자치도 제주시 애월읍", lat: 33.4, lng: 126.5,
+    elevation: 300, relativeHeight: 100, areaM2: 300000, shape: "원형", difficulty: "easy", trailKm: 1, minutes: 40,
+    summary: "", description: "", imageUrl: null, imageCredit: null, imageSourceUrl: null,
+    parking: true, toilet: true, restricted: false, ...over,
   };
 }
+const keys = (list: Oreum[]) => list.map((o) => (o as Oreum & { key: string }).key);
 
 describe("normalize", () => {
   it("띄어쓰기와 '오름'을 뺀다", () => {
@@ -28,13 +33,13 @@ describe("searchOreums", () => {
   ];
 
   it("이름 일부로 찾는다 ('오름' 붙여도 같다)", () => {
-    expect(searchOreums(list, "다랑").map((o) => o.id)).toEqual(["다랑쉬"]);
-    expect(searchOreums(list, "새별오름").map((o) => o.id)).toEqual(["새별"]);
+    expect(keys(searchOreums(list, "다랑"))).toEqual(["다랑쉬"]);
+    expect(keys(searchOreums(list, "새별오름"))).toEqual(["새별"]);
   });
 
   it("지역으로 찾고, 이름이 맞는 오름이 먼저 온다", () => {
-    expect(searchOreums(list, "성산").map((o) => o.id)).toEqual(["성산일출봉", "영주산"]);
-    expect(searchOreums(list, "애월").map((o) => o.id)).toEqual(["새별"]);
+    expect(keys(searchOreums(list, "성산"))).toEqual(["성산일출봉", "영주산"]);
+    expect(keys(searchOreums(list, "애월"))).toEqual(["새별"]);
   });
 
   it("빈 검색어나 '오름'만 쓰면 빈 목록", () => {
@@ -70,27 +75,27 @@ describe("recommendOreums", () => {
 
   it("피곤하고 체력이 약하면 쉬운 오름만, 짧은 순", () => {
     const r = recommendOreums(list, { ...base, condition: 0, fitness: 1 });
-    expect(r.map((x) => x.oreum.id)).toEqual(["쉬움짧음", "쉬움김"]);
+    expect(keys(r.map((x) => x.oreum))).toEqual(["쉬움짧음", "쉬움김"]);
   });
 
   it("보통 힘이면 보통 난이도가 먼저", () => {
     const r = recommendOreums(list, base);
-    expect(r[0].oreum.id).toBe("보통");
-    expect(r.map((x) => x.oreum.id)).not.toContain("어려움");
+    expect(keys([r[0].oreum])[0]).toBe("보통");
+    expect(keys(r.map((x) => x.oreum))).not.toContain("어려움");
   });
 
   it("힘이 넘치면 어려운 오름도 추천", () => {
-    expect(recommendOreums(list, { ...base, condition: 2, fitness: 2 })[0].oreum.id).toBe("어려움");
+    expect(keys([recommendOreums(list, { ...base, condition: 2, fitness: 2 })[0].oreum])[0]).toBe("어려움");
   });
 
   it("휴식년은 항상 빠진다", () => {
     const r = recommendOreums(list, { ...base, condition: 0, fitness: 0 });
-    expect(r.map((x) => x.oreum.id)).not.toContain("휴식년");
+    expect(keys(r.map((x) => x.oreum))).not.toContain("휴식년");
   });
 
   it("걸을 수 있는 시간과 지역으로 거른다", () => {
-    expect(recommendOreums(list, { ...base, walk: 30 }).map((x) => x.oreum.id)).toEqual(["쉬움짧음"]);
-    expect(recommendOreums(list, { ...base, condition: 2, fitness: 2, area: "동" }).map((x) => x.oreum.id)).toEqual(["어려움"]);
+    expect(keys(recommendOreums(list, { ...base, walk: 30 }).map((x) => x.oreum))).toEqual(["쉬움짧음"]);
+    expect(keys(recommendOreums(list, { ...base, condition: 2, fitness: 2, area: "동" }).map((x) => x.oreum))).toEqual(["어려움"]);
     expect(recommendOreums(list, { ...base, area: "서귀포시" })).toEqual([]);
   });
 
@@ -98,5 +103,23 @@ describe("recommendOreums", () => {
     const r = recommendOreums(list, { ...base, condition: 2, fitness: 2 });
     expect(r).toHaveLength(3);
     expect(r[0].reason).toContain("왕복 약 90분");
+  });
+});
+
+describe("보여 주기 도움 함수", () => {
+  it("넓이는 1만㎡ 이상이면 만㎡ 단위", () => {
+    expect(formatArea(800463)).toBe("80.0만㎡");
+    expect(formatArea(8000)).toBe("8,000㎡");
+  });
+
+  it("편의 시설은 모르면 '정보 없음'", () => {
+    expect(facilityText(true)).toBe("있음");
+    expect(facilityText(false)).toBe("없음");
+    expect(facilityText(null)).toBe("정보 없음");
+  });
+
+  it("위경도가 없으면 지도에 그릴 수 없다", () => {
+    expect(hasLocation(oreum("있음"))).toBe(true);
+    expect(hasLocation(oreum("없음", { lat: null, lng: null }))).toBe(false);
   });
 });

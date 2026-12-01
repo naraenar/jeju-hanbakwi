@@ -1,5 +1,5 @@
 // 오름 자료의 모양과, 검색·추천 규칙을 담은 순수 함수들. 화면 없이 테스트합니다(oreum.test.ts).
-// docs/spec.md 의 F3(검색) · F4(추천) 규칙을 그대로 옮겼습니다.
+// docs/spec.md 의 F3(검색) · F4(추천) 규칙을 그대로 옮겼습니다. 오름 자료는 서버(lib/api.ts)에서 받습니다.
 
 export type Difficulty = "easy" | "normal" | "hard";
 
@@ -16,28 +16,74 @@ const DIFFICULTY_RANK: Record<Difficulty, number> = { easy: 0, normal: 1, hard: 
 export type Area = "동" | "서" | "남" | "북" | "중산간";
 
 export type Oreum = {
-  id: string;
+  /** 공공데이터 오름현황의 연번 (같은 이름의 오름이 있어 이름 대신 씁니다) */
+  id: number;
   name: string;
+  /** 행정시: 제주시 · 서귀포시 */
+  city: string;
   /** "제주시 애월읍" 처럼 시 + 읍·면·동 */
   region: string;
   area: Area;
-  lat: number;
-  lng: number;
+  /** 소재지 (지번 주소) */
+  address: string;
+  /** 위도·경도 — 공공데이터에 없으면 null 이고 지도에 그리지 않습니다 */
+  lat: number | null;
+  lng: number | null;
   /** 표고(m): 바다 수면에서 정상까지 */
   elevation: number;
   /** 비고(m): 기슭에서 정상까지 — 실제로 오르는 높이 */
   relativeHeight: number;
-  /** 왕복 탐방 시간(분) */
-  minutes: number;
+  /** 면적(㎡) */
+  areaM2: number;
+  /** 형태: 말굽형 · 원추형 · 원형 · 복합형 */
+  shape: string;
+  /** 난이도 · 왕복 거리(km) · 왕복 시간(분) — 서버가 비고·면적·표고로 계산한 어림값 */
   difficulty: Difficulty;
+  trailKm: number;
+  minutes: number;
+  /** 한 줄 소개 (없으면 빈 글자) */
   summary: string;
   description: string;
   imageUrl: string | null;
-  parking: boolean;
-  toilet: boolean;
+  imageCredit: string | null;
+  imageSourceUrl: string | null;
+  /** 주차장 · 화장실 — 모르면 null */
+  parking: boolean | null;
+  toilet: boolean | null;
   /** 휴식년(출입 금지) */
   restricted: boolean;
 };
+
+/** 지도에 그릴 수 있는(위경도가 있는) 오름 */
+export type LocatedOreum = Oreum & { lat: number; lng: number };
+
+export function hasLocation(oreum: Oreum): oreum is LocatedOreum {
+  return oreum.lat !== null && oreum.lng !== null;
+}
+
+/** 난이도별 코스: 단계(쉬움→어려움) → 섬 안의 쪽 → 오름 (서버 GET /oreum-courses) */
+export type CourseOreum = Pick<Oreum, "id" | "name" | "region" | "relativeHeight" | "trailKm" | "minutes"> & {
+  hasLocation: boolean;
+};
+export type CourseLevel = {
+  difficulty: Difficulty;
+  label: string;
+  guide: string;
+  total: number;
+  areas: { area: Area; oreums: CourseOreum[] }[];
+};
+
+/** 면적(㎡)을 읽기 쉽게: 1만㎡ 이상은 "80.0만㎡", 그보다 작으면 "8,000㎡" */
+export function formatArea(areaM2: number): string {
+  if (areaM2 >= 10000) return `${(areaM2 / 10000).toFixed(1)}만㎡`;
+  return `${Math.round(areaM2).toLocaleString("ko-KR")}㎡`;
+}
+
+/** 편의 시설 글자: 있음 · 없음 · 정보 없음(공공데이터에 값이 없을 때) */
+export function facilityText(value: boolean | null): string {
+  if (value === null) return "정보 없음";
+  return value ? "있음" : "없음";
+}
 
 // ── 검색 (F3) ─────────────────────────────────────────────
 

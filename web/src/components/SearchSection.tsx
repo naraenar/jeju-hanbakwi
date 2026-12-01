@@ -1,24 +1,27 @@
 // 오름 검색바 + 결과 목록 (F3). 상태는 hooks/useOreumSearch 가 갖고, 여기서는 그리기만 합니다.
-import { CircleExclamationPoint, Clock, RotateCcw, Search, X } from "lucide-react";
+import { Clock, MapPinOff, Search, X } from "lucide-react";
 import { BRAND } from "@/lib/brand";
 import type { Oreum } from "@/lib/oreum";
 import type { useOreumSearch } from "@/hooks/useOreumSearch";
 import { DifficultyBadge } from "./DifficultyBadge";
+import { LoadError } from "./LoadStates";
 import { OreumArt } from "./OreumArt";
 import { OreumMark } from "./OreumLogo";
-import { chip, secondaryButton } from "./ui";
+import { chip } from "./ui";
 
 const EXAMPLES = ["애월", "성산", "새별"];
 
 type Props = {
   search: ReturnType<typeof useOreumSearch>;
   onOpen: (oreum: Oreum) => void;
-  /** 화면 확인용: 불러오는 중·오류 모습 (주소 끝 ?preview=loading / error) */
-  forceStatus?: "loading" | "error";
+  /** 서버에서 오름을 받는 상태 (주소 끝 ?preview=loading / error 로 억지로 볼 수도 있음) */
+  status: "loading" | "ready" | "error";
+  onRetry: () => void;
 };
 
-export function SearchSection({ search, onOpen, forceStatus }: Props) {
-  const showList = search.submitted !== null || forceStatus;
+export function SearchSection({ search, onOpen, status, onRetry }: Props) {
+  // 검색어를 넣었을 때만 목록 자리를 그립니다. (불러오는 중 · 오류도 검색했을 때만 — 지도에서 이미 알려 줍니다)
+  const showList = search.submitted !== null;
 
   return (
     <section aria-label="오름 검색" className="mx-auto max-w-[760px] space-y-4">
@@ -54,7 +57,7 @@ export function SearchSection({ search, onOpen, forceStatus }: Props) {
 
       {showList && (
         <div aria-live="polite">
-          {forceStatus === "loading" ? (
+          {status === "loading" ? (
             <ul aria-label="오름을 불러오는 중" aria-busy="true" className="space-y-3">
               {[0, 1, 2].map((i) => (
                 <li key={i} className="felt flex animate-pulse items-center gap-4 rounded-card bg-white p-3">
@@ -66,15 +69,8 @@ export function SearchSection({ search, onOpen, forceStatus }: Props) {
                 </li>
               ))}
             </ul>
-          ) : forceStatus === "error" ? (
-            <div role="alert" className="felt flex flex-col items-center gap-3 rounded-card bg-white p-8 text-center">
-              <CircleExclamationPoint size={32} strokeWidth={2.25} className="text-error" aria-hidden="true" />
-              <p className="font-display text-card-title text-soil-900">잠시 오름을 불러오지 못했어요</p>
-              <button type="button" className={secondaryButton}>
-                <RotateCcw size={16} strokeWidth={2.25} aria-hidden="true" />
-                다시 시도
-              </button>
-            </div>
+          ) : status === "error" ? (
+            <LoadError message="서버가 켜져 있는지 확인한 뒤 다시 시도해 주세요." onRetry={onRetry} />
           ) : search.results.length === 0 ? (
             <div className="felt stitch-soil flex flex-col items-center gap-3 rounded-card bg-soil-100 p-8 text-center">
               <OreumMark size={56} />
@@ -103,7 +99,14 @@ export function SearchSection({ search, onOpen, forceStatus }: Props) {
                       <OreumArt oreum={oreum} className="size-16 shrink-0 rounded-photo" />
                       <span className="min-w-0 flex-1">
                         <span className="block truncate font-display text-card-title text-soil-900">{oreum.name}</span>
-                        <span className="block text-caption text-soil-600">{oreum.region}</span>
+                        <span className="flex items-center gap-1 text-caption text-soil-600">
+                          {oreum.region}
+                          {oreum.lat === null && (
+                            <span className="inline-flex items-center gap-0.5 text-soil-500">
+                              · <MapPinOff size={12} strokeWidth={2.25} aria-hidden="true" /> 지도 위치 없음
+                            </span>
+                          )}
+                        </span>
                       </span>
                       <span className="flex shrink-0 flex-col items-end gap-1">
                         <DifficultyBadge oreum={oreum} />

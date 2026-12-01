@@ -7,24 +7,26 @@ import { useEffect, useMemo, useRef } from "react";
 import { Lock } from "lucide-react";
 import { clusterPoints } from "@/lib/cluster";
 import { COASTLINE, HALLASAN, MAP_HEIGHT, MAP_WIDTH, project, shrink, smoothClosedPath, toPercent } from "@/lib/jeju-map";
-import { DIFFICULTY_LABEL, type Oreum } from "@/lib/oreum";
+import { DIFFICULTY_LABEL, hasLocation, type Oreum } from "@/lib/oreum";
 import { difficultyBg, difficultyText } from "./ui";
 
 type Props = {
+  /** 오름 전체 — 위경도가 있는 오름만 아이콘으로 그립니다 */
   oreums: Oreum[];
   /** 지금 상세가 열린 오름들 (묶음 아이콘을 누르면 여러 개) */
-  selectedIds: string[];
+  selectedIds: number[];
   /** 검색 결과에 든 오름 — 아이콘에 흙빛 고리 */
-  highlightIds: Set<string>;
+  highlightIds: Set<number>;
   /** 아이콘을 누르면 그 아이콘에 든 오름 id 들 (하나 또는 여럿) */
-  onSelect: (ids: string[]) => void;
+  onSelect: (ids: number[]) => void;
 };
 
 export function JejuMap({ oreums, selectedIds, highlightIds, onSelect }: Props) {
   const scrollRef = useRef<HTMLDivElement>(null);
 
   // 아이콘이 겹칠 만큼 가까운 오름끼리 묶기 (lib/cluster.ts)
-  const clusters = useMemo(() => clusterPoints(oreums, (o) => project(o.lat, o.lng)), [oreums]);
+  // 공공데이터에 위치가 없는 오름은 지도에 그리지 않습니다 (검색·코스에서는 보입니다)
+  const clusters = useMemo(() => clusterPoints(oreums.filter(hasLocation), (o) => project(o.lat, o.lng)), [oreums]);
 
   // 지도 모양은 바뀌지 않으므로 한 번만 계산합니다
   const shapes = useMemo(() => {

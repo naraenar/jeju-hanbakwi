@@ -1,8 +1,8 @@
 // 오름 상세 정보 (F2)
 // PC(768px 이상): 지도 오른쪽 위에 겹쳐 뜨는 패널 / 휴대폰: 아래에서 올라오는 시트 + 뒤 어둡게
 // 묶음 아이콘("+2")을 누르면 그 자리의 오름들이 차례로 함께 나옵니다.
-import { Car, Clock, Lock, Mountain, Navigation, Sparkles, Toilet, X } from "lucide-react";
-import type { Oreum } from "@/lib/oreum";
+import { Car, Clock, Footprints, Lock, Mountain, Navigation, Sparkles, Toilet, X } from "lucide-react";
+import { facilityText, formatArea, type Oreum } from "@/lib/oreum";
 import { DifficultyBadge } from "./DifficultyBadge";
 import { OreumArt } from "./OreumArt";
 import { primaryButton, secondaryButton } from "./ui";
@@ -15,9 +15,12 @@ type Props = {
   onClose: () => void;
 };
 
-/** 지도 앱 길찾기 주소 (카카오맵 — 이름과 좌표로 찾기) */
+/** 지도 앱 길찾기 주소 (카카오맵). 좌표가 있으면 좌표로, 없으면 지역 + 이름으로 찾기 */
 function directionsUrl(oreum: Oreum) {
-  return `https://map.kakao.com/link/to/${encodeURIComponent(oreum.name)},${oreum.lat},${oreum.lng}`;
+  if (oreum.lat !== null && oreum.lng !== null) {
+    return `https://map.kakao.com/link/to/${encodeURIComponent(oreum.name)},${oreum.lat},${oreum.lng}`;
+  }
+  return `https://map.kakao.com/?q=${encodeURIComponent(`${oreum.region} ${oreum.name}`)}`;
 }
 
 export function OreumDetail({ oreums, reason, onClose }: Props) {
@@ -111,6 +114,19 @@ function OreumInfo({ oreum, reason, compact = false, index, titleId }: InfoProps
       ) : (
         <>
           <OreumArt oreum={oreum} className="stitch-soil aspect-[16/10] w-full rounded-photo" />
+          {/* 공개 라이선스 사진은 출처를 꼭 보여 줍니다 (docs/api.md) */}
+          {oreum.imageCredit && (
+            <p className="mt-1 text-right text-caption text-soil-500">
+              사진:{" "}
+              {oreum.imageSourceUrl ? (
+                <a href={oreum.imageSourceUrl} target="_blank" rel="noreferrer" className="underline">
+                  {oreum.imageCredit}
+                </a>
+              ) : (
+                oreum.imageCredit
+              )}
+            </p>
+          )}
           <div className="mt-4 flex items-center gap-2">
             <Heading id={titleId} className="font-display text-title text-soil-900">
               {oreum.name}
@@ -128,12 +144,12 @@ function OreumInfo({ oreum, reason, compact = false, index, titleId }: InfoProps
         </p>
       )}
 
-      {/* 숫자 세 칸: 표고(바다에서 정상까지) · 비고(기슭에서 정상까지 = 실제로 오르는 높이) · 탐방 시간 */}
+      {/* 숫자 세 칸: 비고(기슭에서 정상까지 = 실제로 오르는 높이) · 왕복 거리 · 왕복 시간 */}
       <dl className={`grid grid-cols-3 gap-2 text-center ${compact ? "mt-3" : "mt-4"}`}>
         {[
-          { label: "표고", value: `${oreum.elevation}m`, icon: Mountain },
-          { label: "비고", value: `${oreum.relativeHeight}m`, icon: Mountain },
-          { label: "왕복", value: `${oreum.minutes}분`, icon: Clock },
+          { label: "오르는 높이", value: `${oreum.relativeHeight}m`, icon: Mountain },
+          { label: "왕복 거리", value: `${oreum.trailKm}km`, icon: Footprints },
+          { label: "왕복 시간", value: `${oreum.minutes}분`, icon: Clock },
         ].map(({ label, value, icon: Icon }) => (
           <div key={label} className={`felt rounded-[18px] px-2 ${compact ? "bg-white py-2" : "bg-soil-100 py-3"}`}>
             <dt className="flex items-center justify-center gap-1 text-caption text-soil-600">
@@ -144,19 +160,30 @@ function OreumInfo({ oreum, reason, compact = false, index, titleId }: InfoProps
           </div>
         ))}
       </dl>
+      <p className="mt-2 text-caption text-soil-600">
+        표고 {oreum.elevation}m · {oreum.shape} · 넓이 {formatArea(oreum.areaM2)}
+        {!compact && <span className="block">난이도·거리·시간은 높이와 넓이로 어림한 값이라 실제 길과 다를 수 있어요.</span>}
+      </p>
 
-      <p className={`font-display text-card-title text-soil-900 ${compact ? "mt-3" : "mt-4"}`}>{oreum.summary}</p>
+      {oreum.summary && <p className={`font-display text-card-title text-soil-900 ${compact ? "mt-3" : "mt-4"}`}>{oreum.summary}</p>}
       {!compact && <p className="mt-1 text-body text-soil-700">{oreum.description}</p>}
+      {!compact && <p className="mt-1 text-caption text-soil-500">{oreum.address}</p>}
 
       <ul className="mt-3 flex flex-wrap gap-2 text-caption text-soil-700">
-        <li className={`flex items-center gap-1 rounded-pill px-3 py-1 ${oreum.parking ? "bg-green-100" : "bg-soil-100 line-through"}`}>
-          <Car size={14} strokeWidth={2.25} aria-hidden="true" />
-          주차장 {oreum.parking ? "있음" : "없음"}
-        </li>
-        <li className={`flex items-center gap-1 rounded-pill px-3 py-1 ${oreum.toilet ? "bg-green-100" : "bg-soil-100 line-through"}`}>
-          <Toilet size={14} strokeWidth={2.25} aria-hidden="true" />
-          화장실 {oreum.toilet ? "있음" : "없음"}
-        </li>
+        {[
+          { label: "주차장", value: oreum.parking, icon: Car },
+          { label: "화장실", value: oreum.toilet, icon: Toilet },
+        ].map(({ label, value, icon: Icon }) => (
+          <li
+            key={label}
+            className={`flex items-center gap-1 rounded-pill px-3 py-1 ${
+              value === null ? "bg-soil-100 text-soil-600" : value ? "bg-green-100" : "bg-soil-100 line-through"
+            }`}
+          >
+            <Icon size={14} strokeWidth={2.25} aria-hidden="true" />
+            {label} {facilityText(value)}
+          </li>
+        ))}
       </ul>
 
       <a

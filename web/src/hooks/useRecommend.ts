@@ -1,7 +1,7 @@
 "use client";
 
 // 추천 질문 단계와 답, 결과 (F4)
-// 지금은 화면에서 규칙(lib/oreum.ts 의 recommendOreums)으로 고릅니다. 3단계에서 서버(/oreums/recommend)로 바꿉니다.
+// 서버에서 받은 오름을 화면의 규칙(lib/oreum.ts 의 recommendOreums)으로 고릅니다.
 import { useState } from "react";
 import { recommendOreums, type Answers, type Oreum, type Recommendation } from "@/lib/oreum";
 

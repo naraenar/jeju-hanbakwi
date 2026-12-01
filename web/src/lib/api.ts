@@ -1,0 +1,126 @@
+// 우리 서버(api)를 부르는 곳. 화면 파일은 fetch 를 직접 부르지 않고 여기 함수만 씁니다.
+// 서버는 snake_case(relative_height), 화면은 camelCase(relativeHeight)라서 여기서 이름을 바꿉니다.
+// 주소와 응답 모양은 docs/api.md 의 Oreum · /oreum-courses 와 같습니다.
+import type { Area, CourseLevel, Difficulty, Oreum } from "./oreum";
+
+/** 서버 주소. web/.env.local 의 NEXT_PUBLIC_API_URL (없으면 로컬 서버) */
+export const API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").replace(/\/+$/, "");
+
+/** 서버가 돌려주는 오름 한 곳 (docs/api.md 의 Oreum) */
+export type OreumResponse = {
+  id: number;
+  name: string;
+  city: string;
+  region: string;
+  area: Area;
+  address: string;
+  lat: number | null;
+  lng: number | null;
+  elevation: number;
+  relative_height: number;
+  area_m2: number;
+  shape: string;
+  summary: string;
+  description: string;
+  image_url: string | null;
+  image_credit: string | null;
+  image_source_url: string | null;
+  parking: boolean | null;
+  toilet: boolean | null;
+  restricted: boolean;
+  difficulty: Difficulty;
+  trail_km: number;
+  minutes: number;
+};
+
+type CourseResponse = {
+  levels: {
+    difficulty: Difficulty;
+    label: string;
+    guide: string;
+    total: number;
+    areas: {
+      area: Area;
+      oreums: {
+        id: number;
+        name: string;
+        region: string;
+        relative_height: number;
+        trail_km: number;
+        minutes: number;
+        has_location: boolean;
+      }[];
+    }[];
+  }[];
+};
+
+/** 서버의 오름 → 화면의 오름 */
+export function toOreum(r: OreumResponse): Oreum {
+  return {
+    id: r.id,
+    name: r.name,
+    city: r.city,
+    region: r.region,
+    area: r.area,
+    address: r.address,
+    lat: r.lat,
+    lng: r.lng,
+    elevation: r.elevation,
+    relativeHeight: r.relative_height,
+    areaM2: r.area_m2,
+    shape: r.shape,
+    difficulty: r.difficulty,
+    trailKm: r.trail_km,
+    minutes: r.minutes,
+    summary: r.summary,
+    description: r.description,
+    imageUrl: r.image_url,
+    imageCredit: r.image_credit,
+    imageSourceUrl: r.image_source_url,
+    parking: r.parking,
+    toilet: r.toilet,
+    restricted: r.restricted,
+  };
+}
+
+/** 서버의 코스 → 화면의 코스 */
+export function toCourses(r: CourseResponse): CourseLevel[] {
+  return r.levels.map((level) => ({
+    ...level,
+    areas: level.areas.map((a) => ({
+      area: a.area,
+      oreums: a.oreums.map((o) => ({
+        id: o.id,
+        name: o.name,
+        region: o.region,
+        relativeHeight: o.relative_height,
+        trailKm: o.trail_km,
+        minutes: o.minutes,
+        hasLocation: o.has_location,
+      })),
+    })),
+  }));
+}
+
+/** 서버를 부르고 JSON 을 받습니다. 서버가 꺼져 있거나 오류면 화면에 보여 줄 한국어 오류를 던집니다. */
+async function getJson<T>(path: string): Promise<T> {
+  let res: Response;
+  try {
+    res = await fetch(`${API_URL}${path}`, { cache: "no-store" });
+  } catch {
+    throw new Error("서버에 연결하지 못했어요. 서버가 켜져 있는지 확인해 주세요.");
+  }
+  if (!res.ok) throw new Error(`서버가 오류를 돌려줬어요 (${res.status}).`);
+  return (await res.json()) as T;
+}
+
+/** 오름 전체 (GET /oreums) */
+export async function fetchOreums(): Promise<Oreum[]> {
+  const body = await getJson<{ items: OreumResponse[] }>("/oreums");
+  return body.items.map(toOreum);
+}
+
+/** 난이도별 코스 (GET /oreum-courses) */
+export async function fetchOreumCourses(): Promise<CourseLevel[]> {
+  return toCourses(await getJson<CourseResponse>("/oreum-courses"));
+}

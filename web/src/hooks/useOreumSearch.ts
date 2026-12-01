@@ -1,7 +1,7 @@
 "use client";
 
 // 검색바와 결과 목록의 상태 (F3)
-// 지금은 테스트 데이터를 거르기만 합니다. 3단계에서 서버(/oreums/search)를 부르도록 바꿉니다.
+// 서버에서 받은 오름 전체를 화면에서 거릅니다. (서버의 GET /oreums?q= 와 같은 규칙)
 import { useState } from "react";
 import { searchOreums, type Oreum } from "@/lib/oreum";
 
