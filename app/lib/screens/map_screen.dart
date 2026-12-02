@@ -1,4 +1,4 @@
-// 지도 탭: "오늘은 어느 오롬?" → 제주 지도(오름 아이콘) → 출처 안내.
+// 지도 탭: "오늘은 어느 오롬?" → 추천받기 → 제주 지도(오름 아이콘) → 출처 안내.
 // 웹 첫 페이지의 위쪽 절반(대표 메시지 + 지도)과 바닥글입니다.
 
 import 'package:material_ui/material_ui.dart';
@@ -11,6 +11,7 @@ import '../controllers/search_controller.dart';
 import '../theme.dart';
 import '../widgets/jeju_map.dart';
 import '../widgets/oreum_art.dart';
+import '../widgets/recommend_sheet.dart';
 import '../widgets/state_views.dart';
 
 class MapScreen extends StatelessWidget {
@@ -19,12 +20,19 @@ class MapScreen extends StatelessWidget {
   final JejuMapController map;
   final OreumSearchController search;
 
+  Future<void> _recommend(BuildContext context) async {
+    final shell = AppScope.of(context).shell;
+    final picked = await showRecommendSheet(context, oreums: oreums.oreums);
+    if (picked != null) shell.open([picked.oreum.id], reason: picked.reason);
+  }
+
   @override
   Widget build(BuildContext context) {
     final shell = AppScope.of(context).shell;
     return ListenableBuilder(
       listenable: Listenable.merge([oreums, map, search, shell]),
       builder: (context, _) {
+        final ready = !oreums.loading && oreums.error == null;
         return SingleChildScrollView(
           // 확대했을 때는 지도가 손가락을 다 받도록 페이지를 멈춥니다 (웹의 touch-action: none)
           physics: map.zoomed ? const NeverScrollableScrollPhysics() : null,
@@ -38,6 +46,14 @@ class MapScreen extends StatelessWidget {
                 Text(Brand.greeting, textAlign: TextAlign.center, style: displayText(AppText.displaySm)),
                 const SizedBox(height: 8),
                 Text(Brand.description, textAlign: TextAlign.center, style: bodyText(AppText.body)),
+                const SizedBox(height: 14),
+                Center(
+                  child: FilledButton.icon(
+                    onPressed: ready ? () => _recommend(context) : null,
+                    icon: const Icon(Icons.auto_awesome, size: 18),
+                    label: const Text(Brand.recommend),
+                  ),
+                ),
                 const SizedBox(height: 24),
                 if (oreums.loading)
                   const MapLoading()
