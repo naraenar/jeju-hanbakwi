@@ -17,6 +17,7 @@ import '../theme.dart';
 import '../widgets/felt_paint.dart';
 import '../widgets/oreum_art.dart';
 import '../widgets/oreum_detail.dart';
+import 'course_screen.dart';
 import 'map_screen.dart';
 
 class HomeShell extends StatefulWidget {
@@ -84,7 +85,21 @@ class _HomeShellState extends State<HomeShell> {
           // 아래쪽 바느질 선
           bottom: const PreferredSize(preferredSize: Size.fromHeight(2), child: _DashedLine()),
         ),
-        body: MapScreen(oreums: oreums, map: _map, search: _search),
+        body: IndexedStack(
+          index: _shell.tab,
+          children: [
+            MapScreen(oreums: oreums, map: _map, search: _search),
+            CourseScreen(oreums: oreums),
+          ],
+        ),
+        bottomNavigationBar: NavigationBar(
+          selectedIndex: _shell.tab,
+          onDestinationSelected: _shell.goTab,
+          destinations: const [
+            NavigationDestination(icon: Icon(Icons.map_outlined), selectedIcon: Icon(Icons.map), label: '지도'),
+            NavigationDestination(icon: Icon(Icons.terrain_outlined), selectedIcon: Icon(Icons.terrain), label: '코스'),
+          ],
+        ),
       ),
     );
   }
