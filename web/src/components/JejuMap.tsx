@@ -417,7 +417,7 @@ export function JejuMap({ oreums, selectedIds, highlightIds, onSelect, onBackgro
           )}
         </div>
 
-        {/* 확대 · 축소 · 처음 크기 + 맨 아래 지도 자료 출처 — 오른쪽 아래 바다 (오른쪽 위에는 우도가 있어 가림)
+        {/* 확대 · 축소 · 처음 크기 — 오른쪽 아래 바다 (오른쪽 위에는 우도가 있어 가림). 지도 자료 출처는 지도 상자 밖 아래(OreumHome)
             PC 에서 상세 창(오른쪽, 폭 360px)이 열려 있으면 그 왼쪽 옆으로 함께 비켜납니다 */}
         <div
           className={`absolute bottom-4 right-4 z-20 flex flex-col items-end gap-1.5 transition-[right] duration-200 ${
@@ -443,14 +443,6 @@ export function JejuMap({ oreums, selectedIds, highlightIds, onSelect, onBackgro
               <Icon size={20} strokeWidth={2.5} aria-hidden="true" />
             </button>
           ))}
-          {/* ODbL: 오름 위치 일부와 시·읍·면 경계가 OpenStreetMap 자료라 지도 안에 출처를 밝힙니다.
-              휴대폰은 자리가 좁아 짧은 표기("© OpenStreetMap", 저작권 안내 링크)로 */}
-          <p data-label-obstacle className="mt-0.5 whitespace-nowrap rounded-pill bg-white/85 px-2 py-0.5 text-[10px] leading-tight text-soil-700">
-            <span className="hidden md:inline">지도 자료 </span>
-            <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer" className="underline hover:text-soil-900">
-              © OpenStreetMap<span className="hidden md:inline"> contributors</span>
-            </a>
-          </p>
         </div>
 
         {/* 아이콘 색 설명이자 필터 버튼: 누를 때마다 그 난이도(또는 휴식년)를 켜고 끕니다. 여러 개를 함께 켤 수 있어요 */}

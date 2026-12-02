@@ -168,7 +168,7 @@ function OreumInfo({ oreum, reason, compact = false, index, titleId }: InfoProps
       {oreum.summary && <p className={`font-display text-card-title text-soil-900 ${compact ? "mt-3" : "mt-4"}`}>{oreum.summary}</p>}
       {/* 한 줄 소개가 없으면 안내 문구와 붙지 않게 소개 글 위를 띄웁니다 */}
       {!compact && <p className={`text-body text-soil-700 ${oreum.summary ? "mt-1" : "mt-3"}`}>{oreum.description}</p>}
-      {/* 직접 넣은 대략의 위치일 때만 안내 (OpenStreetMap 출처는 지도 오른쪽 아래에 한 번) */}
+      {/* 직접 넣은 대략의 위치일 때만 안내 (OpenStreetMap 출처는 지도 상자 아래 오른쪽에 한 번) */}
       {!compact && locationNote(oreum.locationSource) && (
         <p className="mt-1 text-caption text-soil-500">{locationNote(oreum.locationSource)}</p>
       )}

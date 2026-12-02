@@ -60,7 +60,7 @@ export type LocationSource = "public" | "osm" | "manual";
 
 /**
  * 상세 화면에 적는 위치 안내. 직접 넣은 대략의 위치만 알려 줍니다.
- * (OpenStreetMap 출처는 오름마다 적지 않고 지도 오른쪽 아래에 한 번 — JejuMap.tsx)
+ * (OpenStreetMap 출처는 오름마다 적지 않고 지도 상자 아래 오른쪽에 한 번 — OreumHome.tsx)
  */
 export function locationNote(source: LocationSource | null): string | null {
   if (source === "manual") return "지도 위치는 대략의 위치예요";

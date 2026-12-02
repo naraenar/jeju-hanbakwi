@@ -84,7 +84,7 @@ export function SunSpots({ plan, time, weather, tempC, weatherLabel, spots, alte
   return (
     <section
       aria-labelledby={headingId}
-      className={`felt stitch relative overflow-hidden rounded-card p-4 md:p-6 ${SKY_BG[plan.sky][clear ? "clear" : "bad"]}`}
+      className={`felt relative overflow-hidden rounded-card p-4 md:p-6 ${SKY_BG[plan.sky][clear ? "clear" : "bad"]}`}
     >
       <FeltSky bands={skyBands(plan.sky, clear)} />
       <SkyDecor sky={plan.sky} weather={weather} />
@@ -183,6 +183,12 @@ export function SunSpots({ plan, time, weather, tempC, weatherLabel, spots, alte
           </p>
         </>
       )}
+      {/* 카드 테두리 바느질 점선: 하늘 그림(FeltSky)에 가리지 않게 맨 위 층에 따로 그립니다 (지도 테두리와 같은 방식).
+          어두운 하늘에는 흰 실, 밝은 회색 하늘(흐린 낮)에는 흙빛 실 */}
+      <div
+        aria-hidden="true"
+        className={`pointer-events-none absolute inset-0 z-10 rounded-card ${plan.sky === "sunset" && !clear ? "stitch-soil" : "stitch"}`}
+      />
     </section>
   );
 }

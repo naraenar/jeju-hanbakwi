@@ -123,7 +123,7 @@ describe("locationNote", () => {
   it("직접 넣은 위치에는 대략이라고 적는다", () => {
     expect(locationNote("manual")).toBe("지도 위치는 대략의 위치예요");
   });
-  it("OpenStreetMap 위치는 상세에 따로 적지 않는다 (출처는 지도 안에 한 번)", () => {
+  it("OpenStreetMap 위치는 상세에 따로 적지 않는다 (출처는 지도 아래에 한 번)", () => {
     expect(locationNote("osm")).toBeNull();
   });
   it("공공데이터 위치나 위치 없음에는 따로 적지 않는다", () => {

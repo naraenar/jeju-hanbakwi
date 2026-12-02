@@ -146,6 +146,15 @@ export function OreumHome({ forceStatus, sunPreview, spotsPreview, nowClock = "1
               />
             )}
           </div>
+          {/* ODbL: 오름 위치 일부와 시·읍·면 경계가 OpenStreetMap 자료라 지도 상자 바로 아래 오른쪽에 출처를 밝힙니다 */}
+          {status === "ready" && (
+            <p className="pt-1 text-right text-caption text-soil-600">
+              지도 자료{" "}
+              <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer" className="underline hover:text-soil-900">
+                © OpenStreetMap contributors
+              </a>
+            </p>
+          )}
         </section>
 
         {/* 일출 · 일몰 명소 추천 (지도 아래). 오름 자료를 받은 뒤에 보여 줍니다.
