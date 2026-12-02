@@ -19,6 +19,7 @@ import '../widgets/oreum_art.dart';
 import '../widgets/oreum_detail.dart';
 import 'course_screen.dart';
 import 'map_screen.dart';
+import 'search_screen.dart';
 
 class HomeShell extends StatefulWidget {
   const HomeShell({super.key});
@@ -90,6 +91,7 @@ class _HomeShellState extends State<HomeShell> {
           children: [
             MapScreen(oreums: oreums, map: _map, search: _search),
             CourseScreen(oreums: oreums),
+            SearchScreen(oreums: oreums, search: _search),
           ],
         ),
         bottomNavigationBar: NavigationBar(
@@ -98,6 +100,7 @@ class _HomeShellState extends State<HomeShell> {
           destinations: const [
             NavigationDestination(icon: Icon(Icons.map_outlined), selectedIcon: Icon(Icons.map), label: '지도'),
             NavigationDestination(icon: Icon(Icons.terrain_outlined), selectedIcon: Icon(Icons.terrain), label: '코스'),
+            NavigationDestination(icon: Icon(Icons.search), label: '검색'),
           ],
         ),
       ),
