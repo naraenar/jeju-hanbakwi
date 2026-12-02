@@ -1,0 +1,59 @@
+import 'package:material_ui/material_ui.dart';
+
+import 'api/api_client.dart';
+
+/// 하단 탭 이동과, 어떤 오름의 상세를 열지 들고 있는 작은 컨트롤러.
+/// 코스 · 검색 탭에서 오름을 고르면 지도 탭으로 옮겨 그 오름 상세를 엽니다 (웹에서 지도 쪽으로 스크롤하는 것과 같음).
+class ShellController extends ChangeNotifier {
+  int tab = 0;
+
+  /// 상세가 열린 오름 id 들. 묶음 아이콘을 누르면 여럿, 목록 · 추천 · 코스에서 고르면 하나. 비어 있으면 닫힘
+  List<int> selectedIds = const [];
+
+  /// 추천에서 열었을 때 보여 줄 추천 이유
+  String? reason;
+
+  /// 상세를 열어 달라는 요청 번호. 같은 오름을 다시 골라도 새 요청으로 알 수 있게 올립니다.
+  int openRequest = 0;
+
+  void goTab(int index) {
+    if (tab == index) return;
+    tab = index;
+    notifyListeners();
+  }
+
+  /// 오름 상세 열기 (지도 탭으로 옮김)
+  void open(List<int> ids, {String? reason}) {
+    selectedIds = ids;
+    this.reason = reason;
+    tab = 0;
+    openRequest++;
+    notifyListeners();
+  }
+
+  void close() {
+    if (selectedIds.isEmpty) return;
+    selectedIds = const [];
+    reason = null;
+    notifyListeners();
+  }
+}
+
+/// 화면 어디서든 api 와 탭 컨트롤러를 꺼내 쓰게 해 주는 통로.
+/// (provider 같은 패키지 없이 Flutter 기본 InheritedWidget 만 씁니다.)
+class AppScope extends InheritedWidget {
+  const AppScope({super.key, required this.api, required this.shell, required super.child});
+
+  final ApiClient api;
+  final ShellController shell;
+
+  static AppScope of(BuildContext context) {
+    final scope = context.dependOnInheritedWidgetOfExactType<AppScope>();
+    assert(scope != null, 'AppScope 가 위젯 트리에 없어요.');
+    return scope!;
+  }
+
+  // 안에 든 객체들은 바뀌지 않으므로 다시 그릴 필요가 없습니다.
+  @override
+  bool updateShouldNotify(AppScope oldWidget) => false;
+}

@@ -1,0 +1,280 @@
+// 오름 상세 정보 (F2). 웹의 components/OreumDetail.tsx 와 같은 내용을 아래에서 올라오는 시트로 보여 줍니다.
+// 묶음 아이콘("+2")을 누르면 그 자리의 오름들이 차례로 함께 나옵니다.
+
+import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+import '../models/oreum.dart';
+import '../oreum_rules.dart';
+import '../theme.dart';
+import 'difficulty_badge.dart';
+import 'felt_paint.dart';
+import 'oreum_art.dart';
+
+/// 아래에서 올라오는 상세 시트를 엽니다. 닫히면(끌어내리기 · 바깥 누르기) Future 가 끝납니다.
+Future<void> showOreumDetail(BuildContext context, {required List<Oreum> oreums, String? reason}) {
+  return showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    builder: (context) => DraggableScrollableSheet(
+      expand: false,
+      initialChildSize: 0.72,
+      minChildSize: 0.3,
+      maxChildSize: 0.95,
+      builder: (context, scroll) => OreumDetail(oreums: oreums, reason: reason, scrollController: scroll),
+    ),
+  );
+}
+
+class OreumDetail extends StatelessWidget {
+  const OreumDetail({super.key, required this.oreums, this.reason, this.scrollController});
+
+  /// 보여 줄 오름 (하나 또는 묶음 아이콘의 여럿)
+  final List<Oreum> oreums;
+
+  /// 추천에서 열었을 때 보여 줄 추천 이유
+  final String? reason;
+  final ScrollController? scrollController;
+
+  @override
+  Widget build(BuildContext context) {
+    final many = oreums.length > 1;
+    return ListView(
+      controller: scrollController,
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 28),
+      children: many
+          ? [
+              Text('이 근처 오름 ${oreums.length}곳', style: displayText(AppText.title)),
+              Text('가까이 모여 있어 한 아이콘으로 묶었어요.', style: bodyText(AppText.caption, color: AppColors.soil600)),
+              const SizedBox(height: 14),
+              for (var i = 0; i < oreums.length; i++) ...[
+                FeltCard(color: AppColors.cream, stitch: true, child: OreumInfo(oreum: oreums[i], compact: true, index: i + 1)),
+                const SizedBox(height: 14),
+              ],
+            ]
+          : [OreumInfo(oreum: oreums.first, reason: reason)],
+    );
+  }
+}
+
+/// 오름 하나의 정보. 상세 하나일 때는 크게, 묶음일 때는 작게 씁니다.
+class OreumInfo extends StatelessWidget {
+  const OreumInfo({super.key, required this.oreum, this.reason, this.compact = false, this.index});
+  final Oreum oreum;
+  final String? reason;
+  final bool compact;
+  final int? index;
+
+  @override
+  Widget build(BuildContext context) {
+    final note = locationNote(oreum.locationSource);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (oreum.restricted) ...[
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            decoration: BoxDecoration(color: AppColors.restricted, borderRadius: BorderRadius.circular(AppRadius.pill)),
+            child: Row(children: [
+              const Icon(Icons.lock, size: 14, color: AppColors.soil900),
+              const SizedBox(width: 8),
+              Text('지금은 휴식년이라 들어갈 수 없어요', style: displayText(AppText.caption)),
+            ]),
+          ),
+          const SizedBox(height: 12),
+        ],
+        if (compact) _compactHead() else ..._fullHead(),
+        if (reason != null) ...[
+          const SizedBox(height: 12),
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(color: AppColors.green100, borderRadius: BorderRadius.circular(AppRadius.inner)),
+            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              const Icon(Icons.auto_awesome, size: 18, color: AppColors.green700),
+              const SizedBox(width: 8),
+              Expanded(child: Text(reason!, style: bodyText(AppText.body, color: AppColors.soil800))),
+            ]),
+          ),
+        ],
+        SizedBox(height: compact ? 12 : 16),
+        // 숫자 세 칸: 비고(기슭에서 정상까지 = 실제로 오르는 높이) · 왕복 거리 · 왕복 시간
+        Row(
+          children: [
+            for (final (label, value, icon) in [
+              ('오르는 높이', '${_num(oreum.relativeHeight)}m', Icons.landscape),
+              ('왕복 거리', '${_num(oreum.trailKm)}km', Icons.directions_walk),
+              ('왕복 시간', '${oreum.minutes}분', Icons.schedule),
+            ]) ...[
+              Expanded(child: _Stat(label: label, value: value, icon: icon, compact: compact)),
+              if (label != '왕복 시간') const SizedBox(width: 8),
+            ],
+          ],
+        ),
+        if (!compact) ...[
+          const SizedBox(height: 8),
+          Text('거리·시간은 높이와 넓이로 어림한 값이에요.',
+              maxLines: 1, overflow: TextOverflow.ellipsis, style: bodyText(AppText.caption, color: AppColors.soil600)),
+        ],
+        if (oreum.summary.isNotEmpty) ...[
+          SizedBox(height: compact ? 12 : 16),
+          Text(oreum.summary, style: displayText(AppText.cardTitle)),
+        ],
+        if (!compact) ...[
+          SizedBox(height: oreum.summary.isNotEmpty ? 4 : 12),
+          Text(oreum.description, style: bodyText(AppText.body)),
+          if (note != null) ...[
+            const SizedBox(height: 4),
+            Text(note, style: bodyText(AppText.caption, color: AppColors.soil500)),
+          ],
+        ],
+        const SizedBox(height: 12),
+        Wrap(spacing: 8, runSpacing: 6, children: [
+          _FacilityChip(label: '주차장', value: oreum.parking, icon: Icons.local_parking),
+          _FacilityChip(label: '화장실', value: oreum.toilet, icon: Icons.wc),
+        ]),
+        SizedBox(height: compact ? 12 : 20),
+        compact
+            ? OutlinedButton.icon(
+                onPressed: () => _openDirections(oreum),
+                icon: const Icon(Icons.navigation, size: 16),
+                label: Text('${oreum.name} 길찾기', overflow: TextOverflow.ellipsis),
+              )
+            : FilledButton.icon(
+                onPressed: () => _openDirections(oreum),
+                icon: const Icon(Icons.navigation, size: 18),
+                label: const Text('길찾기'),
+              ),
+      ],
+    );
+  }
+
+  List<Widget> _fullHead() => [
+        AspectRatio(aspectRatio: 16 / 10, child: OreumArt(oreum: oreum)),
+        // 공개 라이선스 사진은 출처를 꼭 보여 줍니다 (docs/api.md)
+        if (oreum.imageCredit != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: GestureDetector(
+              onTap: oreum.imageSourceUrl == null
+                  ? null
+                  : () => launchUrl(Uri.parse(oreum.imageSourceUrl!), mode: LaunchMode.externalApplication),
+              child: Text(
+                '사진: ${oreum.imageCredit}',
+                textAlign: TextAlign.right,
+                style: bodyText(AppText.caption, color: AppColors.soil500).copyWith(
+                  decoration: oreum.imageSourceUrl == null ? null : TextDecoration.underline,
+                ),
+              ),
+            ),
+          ),
+        const SizedBox(height: 16),
+        Row(children: [
+          Flexible(child: Text(oreum.name, style: displayText(AppText.title))),
+          const SizedBox(width: 8),
+          DifficultyBadge(difficulty: oreum.difficulty, restricted: oreum.restricted),
+        ]),
+        // 소재지(지번 주소)는 이름 바로 아래에
+        Text(oreum.address.isNotEmpty ? oreum.address : oreum.region,
+            style: bodyText(AppText.caption, color: AppColors.soil600)),
+      ];
+
+  Widget _compactHead() => Row(
+        children: [
+          SizedBox(
+            width: 72,
+            height: 72,
+            child: Stack(clipBehavior: Clip.none, children: [
+              Positioned(left: 6, top: 6, child: OreumArt(oreum: oreum, width: 64, height: 64)),
+              if (index != null)
+                Container(
+                  width: 28,
+                  height: 28,
+                  alignment: Alignment.center,
+                  decoration: const BoxDecoration(color: AppColors.green500, shape: BoxShape.circle, boxShadow: feltShadow),
+                  child: Text('$index', style: displayText(AppText.caption)),
+                ),
+            ]),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                Text(oreum.name, style: displayText(AppText.cardTitle)),
+                DifficultyBadge(difficulty: oreum.difficulty, restricted: oreum.restricted),
+              ]),
+              Text(oreum.region, style: bodyText(AppText.caption, color: AppColors.soil600)),
+            ]),
+          ),
+        ],
+      );
+}
+
+/// 카카오맵 길찾기를 바깥 앱(또는 브라우저)으로 엽니다
+Future<void> _openDirections(Oreum oreum) => launchUrl(directionsUrl(oreum), mode: LaunchMode.externalApplication);
+
+/// 382.0 → "382", 1.7 → "1.7" (웹과 같은 글자)
+String _num(double v) => v == v.roundToDouble() ? v.toInt().toString() : v.toString();
+
+class _Stat extends StatelessWidget {
+  const _Stat({required this.label, required this.value, required this.icon, required this.compact});
+  final String label;
+  final String value;
+  final IconData icon;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: 4, vertical: compact ? 8 : 12),
+      decoration: BoxDecoration(
+        color: compact ? AppColors.white : AppColors.soil100,
+        borderRadius: BorderRadius.circular(AppRadius.inner),
+        boxShadow: feltShadow,
+      ),
+      child: Column(children: [
+        // 좁은 칸이라 이름표가 두 줄로 넘어가지 않게 한 줄로
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            Icon(icon, size: 12, color: AppColors.soil600),
+            const SizedBox(width: 2),
+            Text(label, style: bodyText(compact ? 12 : AppText.caption, color: AppColors.soil600)),
+          ]),
+        ),
+        const SizedBox(height: 4),
+        Text(value, style: displayText(compact ? AppText.cardTitle : AppText.number)),
+      ]),
+    );
+  }
+}
+
+class _FacilityChip extends StatelessWidget {
+  const _FacilityChip({required this.label, required this.value, required this.icon});
+  final String label;
+  final bool? value;
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final has = value == true;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+      decoration: BoxDecoration(
+        color: has ? AppColors.green100 : AppColors.soil100,
+        borderRadius: BorderRadius.circular(AppRadius.pill),
+      ),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        Icon(icon, size: 14, color: AppColors.soil700),
+        const SizedBox(width: 4),
+        Text(
+          '$label ${facilityText(value)}',
+          style: bodyText(AppText.caption, color: value == null ? AppColors.soil600 : AppColors.soil700).copyWith(
+            // 없는 시설은 줄을 그어 한눈에 보이게 (웹과 같음)
+            decoration: value == false ? TextDecoration.lineThrough : null,
+          ),
+        ),
+      ]),
+    );
+  }
+}

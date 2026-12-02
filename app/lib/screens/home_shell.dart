@@ -1,0 +1,116 @@
+// 앱의 기본 틀: 머리글(로고) + 하단 탭(지도 · 코스 · 검색).
+// 웹은 한 페이지에 지도 → 코스 → 검색을 차례로 두고, 앱은 같은 내용을 세 탭으로 나눴습니다.
+// (지도를 손가락으로 끌 때 페이지 스크롤과 엉키지 않게, 지도는 자기 탭을 가집니다)
+//
+// 세 탭이 함께 쓰는 상태(오름 자료 · 지도 창 · 검색어)를 여기서 만들어 넘깁니다.
+// 코스 · 검색에서 오름을 고르면 ShellController.open → 지도 탭으로 옮기고 → 아래에서 상세 시트가 올라옵니다.
+
+import 'package:material_ui/material_ui.dart';
+
+import '../app_scope.dart';
+import '../brand.dart';
+import '../controllers/map_controller.dart';
+import '../controllers/oreums_controller.dart';
+import '../controllers/search_controller.dart';
+import '../map/jeju_map.dart';
+import '../theme.dart';
+import '../widgets/felt_paint.dart';
+import '../widgets/oreum_art.dart';
+import '../widgets/oreum_detail.dart';
+import 'map_screen.dart';
+
+class HomeShell extends StatefulWidget {
+  const HomeShell({super.key});
+
+  @override
+  State<HomeShell> createState() => _HomeShellState();
+}
+
+class _HomeShellState extends State<HomeShell> {
+  OreumsController? _oreums;
+  final JejuMapController _map = JejuMapController();
+  final OreumSearchController _search = OreumSearchController();
+  late ShellController _shell;
+
+  /// 마지막으로 연 상세 요청 번호 (같은 요청으로 시트를 두 번 열지 않게)
+  int _shownRequest = 0;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_oreums != null) return;
+    final scope = AppScope.of(context);
+    _oreums = OreumsController(api: scope.api)..load();
+    _shell = scope.shell..addListener(_onShellChanged);
+  }
+
+  @override
+  void dispose() {
+    _shell.removeListener(_onShellChanged);
+    _oreums?.dispose();
+    _map.dispose();
+    _search.dispose();
+    super.dispose();
+  }
+
+  /// 상세를 열어 달라는 새 요청이 오면: 지도에서 그 오름이 보이게 옮기고 → 상세 시트를 띄웁니다
+  void _onShellChanged() {
+    if (_shell.openRequest == _shownRequest || _shell.selectedIds.isEmpty) return;
+    final request = _shownRequest = _shell.openRequest;
+    final list = [for (final id in _shell.selectedIds) ?_oreums!.byId(id)];
+    if (list.isEmpty) return;
+    if (list.length == 1 && list.first.hasLocation) {
+      _map.reveal(project(list.first.lat!, list.first.lng!));
+    }
+    showOreumDetail(context, oreums: list, reason: _shell.reason).whenComplete(() {
+      // 시트를 닫으면 선택도 지웁니다 (그사이 다른 오름을 열었으면 그대로)
+      if (_shell.openRequest == request) _shell.close();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final oreums = _oreums!;
+    return ListenableBuilder(
+      listenable: _shell,
+      builder: (context, _) => Scaffold(
+        appBar: AppBar(
+          titleSpacing: 16,
+          title: Row(children: [
+            const OreumMark(size: 40),
+            const SizedBox(width: 8),
+            Text(Brand.name, style: displayText(AppText.title)),
+          ]),
+          // 아래쪽 바느질 선
+          bottom: const PreferredSize(preferredSize: Size.fromHeight(2), child: _DashedLine()),
+        ),
+        body: MapScreen(oreums: oreums, map: _map, search: _search),
+      ),
+    );
+  }
+}
+
+/// 머리글 아래 흙빛 바느질 선
+class _DashedLine extends StatelessWidget {
+  const _DashedLine();
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+        height: 2,
+        width: double.infinity,
+        child: CustomPaint(painter: _DashedLinePainter()),
+      );
+}
+
+class _DashedLinePainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final line = Path()
+      ..moveTo(0, 1)
+      ..lineTo(size.width, 1);
+    canvas.drawPath(dashed(line, 6, 4), stitchPaint(2, color: AppColors.soil300)..strokeCap = StrokeCap.butt);
+  }
+
+  @override
+  bool shouldRepaint(_DashedLinePainter old) => false;
+}

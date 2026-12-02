@@ -1,0 +1,70 @@
+// 지도 탭: "오늘은 어느 오롬?" → 제주 지도(오름 아이콘) → 출처 안내.
+// 웹 첫 페이지의 위쪽 절반(대표 메시지 + 지도)과 바닥글입니다.
+
+import 'package:material_ui/material_ui.dart';
+
+import '../app_scope.dart';
+import '../brand.dart';
+import '../controllers/map_controller.dart';
+import '../controllers/oreums_controller.dart';
+import '../controllers/search_controller.dart';
+import '../theme.dart';
+import '../widgets/jeju_map.dart';
+import '../widgets/oreum_art.dart';
+import '../widgets/state_views.dart';
+
+class MapScreen extends StatelessWidget {
+  const MapScreen({super.key, required this.oreums, required this.map, required this.search});
+  final OreumsController oreums;
+  final JejuMapController map;
+  final OreumSearchController search;
+
+  @override
+  Widget build(BuildContext context) {
+    final shell = AppScope.of(context).shell;
+    return ListenableBuilder(
+      listenable: Listenable.merge([oreums, map, search, shell]),
+      builder: (context, _) {
+        return SingleChildScrollView(
+          // 확대했을 때는 지도가 손가락을 다 받도록 페이지를 멈춥니다 (웹의 touch-action: none)
+          physics: map.zoomed ? const NeverScrollableScrollPhysics() : null,
+          padding: const EdgeInsets.fromLTRB(16, 24, 16, 24),
+          child: CenteredBody(
+            maxWidth: 1200,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // 대표 메시지
+                Text(Brand.greeting, textAlign: TextAlign.center, style: displayText(AppText.displaySm)),
+                const SizedBox(height: 8),
+                Text(Brand.description, textAlign: TextAlign.center, style: bodyText(AppText.body)),
+                const SizedBox(height: 24),
+                if (oreums.loading)
+                  const MapLoading()
+                else if (oreums.error != null)
+                  LoadError(message: oreums.error!, onRetry: oreums.loadOreums)
+                else
+                  JejuMap(
+                    oreums: oreums.oreums,
+                    controller: map,
+                    selectedIds: shell.selectedIds,
+                    highlightIds: {for (final o in search.results(oreums.oreums)) o.id},
+                    // 같은 아이콘을 다시 누르면 닫힘
+                    onSelect: (ids) => shell.selectedIds.join() == ids.join() ? shell.close() : shell.open(ids),
+                    onBackgroundTap: shell.close,
+                  ),
+                const SizedBox(height: 28),
+                // 바닥글: 자료 출처 · 어림값 · 휴식년 안내
+                Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  const OreumMark(size: 32),
+                  const SizedBox(width: 10),
+                  Expanded(child: Text(Brand.footerNote, style: bodyText(AppText.caption))),
+                ]),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+}

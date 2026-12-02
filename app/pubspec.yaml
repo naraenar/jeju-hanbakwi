@@ -26,3 +26,9 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+
+  # 한글 글꼴을 앱에 함께 넣습니다: 웹과 같은 주아(Jua) 하나. (이유는 assets/fonts/README.md)
+  fonts:
+    - family: Jua
+      fonts:
+        - asset: assets/fonts/Jua-Regular.ttf
