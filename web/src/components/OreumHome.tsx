@@ -8,6 +8,7 @@ import { Sparkles } from "lucide-react";
 import { BRAND } from "@/lib/brand";
 import type { Oreum } from "@/lib/oreum";
 import type { SunEvent } from "@/lib/sun";
+import { SUN_CASES, sunSpotsPreview } from "@/lib/sun-preview";
 import { useOreumCourses } from "@/hooks/useOreumCourses";
 import { useOreums } from "@/hooks/useOreums";
 import { useOreumSearch } from "@/hooks/useOreumSearch";
@@ -20,6 +21,7 @@ import { RecommendDialog } from "./RecommendDialog";
 import { SearchSection } from "./SearchSection";
 import { SiteHeader } from "./SiteHeader";
 import { SunGuide } from "./SunGuide";
+import { SunSpots } from "./SunSpots";
 import { primaryButton } from "./ui";
 
 type Props = {
@@ -27,6 +29,13 @@ type Props = {
   forceStatus?: "loading" | "error";
   /** 화면 확인용: ?preview=sunrise / sunset 으로 해돋이 · 해넘이 안내 말풍선을 예시 값으로 보여 줍니다 */
   sunPreview?: SunEvent;
+  /**
+   * 화면 확인용 일출 · 일몰 명소 추천: "auto"(?preview=spots, 지금 시각 · 맑음) 또는 경우 이름(?preview=spots-night-rain 등, lib/sun-preview.ts 의 SUN_CASES).
+   * 모든 경우를 한 번에 보려면 /preview/sun-spots
+   */
+  spotsPreview?: string;
+  /** 지금 한국 시각 "HH:MM" */
+  nowClock?: string;
 };
 
 const NO_OREUMS: Oreum[] = [];
@@ -40,7 +49,7 @@ const SUN_PREVIEW: Record<SunEvent, { time: string; minutesLeft: number; oreumNa
   sunset: { time: "17:24", minutesLeft: 72, oreumName: "새별오름" },
 };
 
-export function OreumHome({ forceStatus, sunPreview }: Props) {
+export function OreumHome({ forceStatus, sunPreview, spotsPreview, nowClock = "12:00" }: Props) {
   const { state, retry } = useOreums();
   const courses = useOreumCourses();
   const status = forceStatus ?? state.status;
@@ -56,6 +65,15 @@ export function OreumHome({ forceStatus, sunPreview }: Props) {
   const [sunClosed, setSunClosed] = useState(false);
   const sunSample = sunPreview ? SUN_PREVIEW[sunPreview] : null;
   const sunOreum = sunSample ? oreums.find((o) => o.name === sunSample.oreumName) : undefined;
+
+  // 일출 · 일몰 명소 추천 (지금은 ?preview 로만, 예시 시각 · 날씨 + 실제 오름 자료)
+  // auto: 지금 한국 시각으로 하늘을 고르고 날씨는 맑음 9℃ 로 둡니다
+  const spotsCase = spotsPreview
+    ? spotsPreview === "auto"
+      ? { now: nowClock, weather: "clear" as const, tempC: 9 }
+      : SUN_CASES.find((c) => c.id === spotsPreview)
+    : undefined;
+  const spotsView = spotsCase ? sunSpotsPreview(oreums, spotsCase.now, spotsCase.weather) : null;
 
   const selectedOreums = useMemo(
     () => (selected ? selected.ids.map((id) => oreums.find((o) => o.id === id)).filter((o): o is Oreum => !!o) : []),
@@ -137,6 +155,11 @@ export function OreumHome({ forceStatus, sunPreview }: Props) {
             )}
           </div>
         </section>
+
+        {/* 일출 · 일몰 명소 추천 (지도와 코스 사이) */}
+        {spotsCase && spotsView && oreums.length > 0 && (
+          <SunSpots {...spotsView} weather={spotsCase.weather} tempC={spotsCase.tempC} onOpen={(id) => openById(id)} />
+        )}
 
         <CourseSection courses={courses} onOpen={(id) => openById(id)} />
 

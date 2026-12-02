@@ -11,6 +11,16 @@ export const BRAND = {
     sunrise: { title: "곧 해가 떠요!", event: "해돋이", place: "해돋이를 보기 좋은 가까운 오름이에요." },
     sunset: { title: "곧 해가 져요!", event: "해넘이", place: "노을을 보기 좋은 가까운 오름이에요." },
   },
+  /** 일출 · 일몰 명소 추천 (SunSpots) — 돌하르방이 말풍선으로 */
+  sunSpots: {
+    sunrise: { heading: "해돋이 보기 좋은 오름", event: "해돋이", lead: "해 뜨기 전에 동쪽 오름에 올라 해를 맞아 보시게." },
+    sunset: { heading: "노을 보기 좋은 오름", event: "해넘이", lead: "해 지기 전에 서쪽 오름에 올라 노을을 보시게." },
+    /** 흐리거나 비 올 때 (명소 대신 다른 오름) */
+    cloudy: "구름이 해를 가려 보기 어려워요",
+    rain: "무렵에 비 소식이 있어요",
+    altHeading: "대신 이런 오름은 어떠시오?",
+    tipTitle: "돌하르방의 오름 이야기",
+  },
   footerNote:
     "오름 정보는 공공데이터포털의 제주특별자치도 오름현황 등을 바탕으로 했어요. 공공데이터에 위치가 없는 오름의 지도 위치는 © OpenStreetMap contributors 의 자료예요. 난이도·거리·시간은 높이와 넓이로 어림한 값이에요. 휴식년 오름은 출입할 수 없어요.",
 };
