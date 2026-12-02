@@ -96,3 +96,21 @@ class CourseLevel(BaseModel):
 
 class CourseList(BaseModel):
     levels: list[CourseLevel]
+
+
+class SunWeather(BaseModel):
+    sky: Literal["clear", "cloudy", "rain"]  # clear 면 해를 볼 수 있음
+    label: str                              # 맑음 · 구름 조금 · 흐림 · 비 …
+    temp_c: float                           # 기온(℃)
+
+
+class SunDay(BaseModel):
+    date: str                               # "2026-12-02" (한국 날짜)
+    sunrise: str                            # "07:21" — 동쪽 성산 기준
+    sunset: str                             # "17:24" — 서쪽 수월봉 기준
+    sunrise_weather: SunWeather
+    sunset_weather: SunWeather
+
+
+class SunTimes(BaseModel):
+    days: list[SunDay]                      # 오늘, 내일
