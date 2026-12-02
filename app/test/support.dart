@@ -1,0 +1,138 @@
+// 테스트에서 함께 쓰는 도우미: 오름 JSON 만들기, 서버 없이 화면을 시험하는 가짜 ApiClient.
+
+import 'package:jeju_hanbakwi/api/api_client.dart';
+import 'package:jeju_hanbakwi/models/oreum.dart';
+
+/// 서버가 돌려주는 오름 한 곳 (docs/api.md 의 Oreum 모양)
+Map<String, dynamic> oreumJson({
+  int id = 86,
+  String name = '다랑쉬',
+  String region = '제주시 구좌읍',
+  String area = '동',
+  double? lat = 33.475208,
+  double? lng = 126.819862,
+  String difficulty = 'hard',
+  int minutes = 60,
+  bool restricted = false,
+  String? locationSource = 'public',
+}) =>
+    {
+      'id': id,
+      'name': name,
+      'city': region.split(' ').first,
+      'region': region,
+      'area': area,
+      'address': '제주특별자치도 $region',
+      'lat': lat,
+      'lng': lng,
+      'location_source': lat == null ? null : locationSource,
+      'elevation': 382.4,
+      'relative_height': 227.0,
+      'area_m2': 800463.0,
+      'shape': '원형',
+      'summary': '오름의 여왕, 깊고 둥근 분화구',
+      'description': '긴 소개 글',
+      'image_url': null,
+      'image_credit': null,
+      'image_source_url': null,
+      'parking': null,
+      'toilet': true,
+      'restricted': restricted,
+      'difficulty': difficulty,
+      'trail_km': 1.7,
+      'minutes': minutes,
+    };
+
+Oreum oreumOf({
+  int id = 1,
+  String name = '새별',
+  String region = '제주시 애월읍',
+  String area = '서',
+  String difficulty = 'easy',
+  int minutes = 40,
+  bool restricted = false,
+  double? lat = 33.4,
+  double? lng = 126.5,
+}) =>
+    Oreum.fromJson(oreumJson(
+      id: id,
+      name: name,
+      region: region,
+      area: area,
+      difficulty: difficulty,
+      minutes: minutes,
+      restricted: restricted,
+      lat: lat,
+      lng: lng,
+    ));
+
+/// 화면 테스트용 오름 몇 곳: 동쪽 셋(다랑쉬 · 아끈다랑쉬 · 성산일출봉), 서쪽 하나(새별), 위치 없는 하나(가메옥)
+List<Oreum> sampleOreums() => [
+      oreumOf(id: 86, name: '다랑쉬', region: '제주시 구좌읍', area: '동', difficulty: 'hard', minutes: 60, lat: 33.475208, lng: 126.819862),
+      oreumOf(id: 254, name: '아끈다랑쉬', region: '제주시 구좌읍', area: '동', difficulty: 'easy', minutes: 20, lat: 33.47413717, lng: 126.8306516),
+      oreumOf(id: 300, name: '성산일출봉', region: '서귀포시 성산읍', area: '동', difficulty: 'normal', minutes: 50, lat: 33.4581, lng: 126.9426),
+      oreumOf(id: 120, name: '새별', region: '제주시 애월읍', area: '서', difficulty: 'easy', minutes: 30, lat: 33.3664, lng: 126.3577),
+      oreumOf(id: 3, name: '가메옥', region: '제주시 구좌읍', area: '동', difficulty: 'easy', minutes: 10, lat: null, lng: null),
+    ];
+
+Map<String, dynamic> coursesJson() => {
+      'levels': [
+        {
+          'difficulty': 'easy',
+          'label': '쉬움',
+          'guide': '가볍게 걸어 오르는 오름이에요.',
+          'total': 3,
+          'areas': [
+            {
+              'area': '동',
+              'oreums': [
+                {'id': 3, 'name': '가메옥', 'region': '제주시 구좌읍', 'relative_height': 28.0, 'trail_km': 0.3, 'minutes': 10, 'has_location': false},
+                {'id': 254, 'name': '아끈다랑쉬', 'region': '제주시 구좌읍', 'relative_height': 58.0, 'trail_km': 0.8, 'minutes': 20, 'has_location': true},
+              ],
+            },
+            {
+              'area': '서',
+              'oreums': [
+                {'id': 120, 'name': '새별', 'region': '제주시 애월읍', 'relative_height': 119.0, 'trail_km': 1.2, 'minutes': 30, 'has_location': true},
+              ],
+            },
+          ],
+        },
+        {'difficulty': 'normal', 'label': '보통', 'guide': '조금 땀이 나요.', 'total': 1, 'areas': [
+          {'area': '동', 'oreums': [
+            {'id': 300, 'name': '성산일출봉', 'region': '서귀포시 성산읍', 'relative_height': 174.0, 'trail_km': 1.5, 'minutes': 50, 'has_location': true},
+          ]},
+        ]},
+        {'difficulty': 'hard', 'label': '어려움', 'guide': '도전해 볼 만해요.', 'total': 1, 'areas': [
+          {'area': '동', 'oreums': [
+            {'id': 86, 'name': '다랑쉬', 'region': '제주시 구좌읍', 'relative_height': 227.0, 'trail_km': 1.7, 'minutes': 60, 'has_location': true},
+          ]},
+        ]},
+      ],
+    };
+
+/// 서버 없이 화면을 시험하기 위한 가짜 ApiClient. fail 을 켜면 서버가 꺼진 것처럼 오류를 냅니다.
+class FakeApi extends ApiClient {
+  FakeApi({List<Oreum>? oreums, this.fail = false})
+      : oreums = oreums ?? sampleOreums(),
+        super(baseUrl: 'http://fake');
+
+  final List<Oreum> oreums;
+  bool fail;
+  int oreumCalls = 0;
+
+  static const _down = ApiException('서버에 연결하지 못했어요. 서버가 켜져 있는지 확인해 주세요.');
+
+  @override
+  Future<List<Oreum>> getOreums() async {
+    oreumCalls++;
+    if (fail) throw _down;
+    return oreums;
+  }
+
+  @override
+  Future<List<CourseLevel>> getOreumCourses() async {
+    if (fail) throw _down;
+    return [for (final l in coursesJson()['levels'] as List) CourseLevel.fromJson(l as Map<String, dynamic>)];
+  }
+}

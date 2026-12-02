@@ -1,0 +1,88 @@
+// 서버 부르기 (lib/api/api_client.dart): 응답 모양 읽기와, 서버가 꺼졌거나 오류일 때의 한국어 메시지.
+
+import 'dart:convert';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:jeju_hanbakwi/api/api_client.dart';
+import 'package:jeju_hanbakwi/config.dart';
+import 'package:jeju_hanbakwi/models/oreum.dart';
+
+import 'support.dart';
+
+/// 한글이 깨지지 않도록 UTF-8 로 응답을 만들어 주는 도우미.
+http.Response jsonResponse(Object body, [int status = 200]) => http.Response.bytes(
+      utf8.encode(jsonEncode(body)),
+      status,
+      headers: {'content-type': 'application/json; charset=utf-8'},
+    );
+
+void main() {
+  test('getOreums: GET /oreums 의 items 를 읽고 snake_case 를 바꾼다', () async {
+    late Uri seen;
+    final api = ApiClient(
+      baseUrl: 'http://fake',
+      client: MockClient((req) async {
+        seen = req.url;
+        return jsonResponse({
+          'items': [oreumJson(), oreumJson(id: 3, name: '가메옥', lat: null, lng: null, difficulty: 'easy')],
+          'total': 2,
+        });
+      }),
+    );
+    final list = await api.getOreums();
+    expect(seen.toString(), 'http://fake/oreums');
+    expect(list, hasLength(2));
+    final o = list.first;
+    expect(o.name, '다랑쉬');
+    expect(o.relativeHeight, 227.0);
+    expect(o.trailKm, 1.7);
+    expect(o.difficulty, Difficulty.hard);
+    expect(o.locationSource, LocationSource.public);
+    expect(o.parking, isNull);
+    expect(o.toilet, isTrue);
+    expect(o.hasLocation, isTrue);
+    expect(list.last.hasLocation, isFalse);
+    expect(list.last.locationSource, isNull);
+  });
+
+  test('getOreumCourses: 단계 → 쪽 → 오름', () async {
+    final api = ApiClient(baseUrl: 'http://fake', client: MockClient((_) async => jsonResponse(coursesJson())));
+    final levels = await api.getOreumCourses();
+    expect([for (final l in levels) l.difficulty], Difficulty.values);
+    expect(levels.first.areas.first.area, '동');
+    final first = levels.first.areas.first.oreums.first;
+    expect((first.name, first.minutes, first.hasLocation), ('가메옥', 10, false));
+  });
+
+  test('서버가 꺼져 있으면 연결 안내, 오류면 상태 번호를 담은 안내', () async {
+    final down = ApiClient(baseUrl: 'http://fake', client: MockClient((_) async => throw http.ClientException('끊김')));
+    await expectLater(
+      down.getOreums(),
+      throwsA(isA<ApiException>().having((e) => e.message, 'message', contains('서버에 연결하지 못했어요'))),
+    );
+    final broken = ApiClient(baseUrl: 'http://fake', client: MockClient((_) async => jsonResponse({'detail': 'x'}, 500)));
+    await expectLater(
+      broken.getOreums(),
+      throwsA(isA<ApiException>().having((e) => e.statusCode, 'statusCode', 500)),
+    );
+  });
+
+  test('모르는 난이도 값이 와도 죽지 않고 보통으로 본다', () {
+    expect(Oreum.fromJson(oreumJson(difficulty: 'unknown')).difficulty, Difficulty.normal);
+  });
+
+  group('resolveApiUrl', () {
+    test('비어 있으면 크롬은 localhost, 에뮬레이터는 10.0.2.2', () {
+      expect(resolveApiUrl('', isWeb: true), 'http://localhost:8000');
+      expect(resolveApiUrl('', isWeb: false), 'http://10.0.2.2:8000');
+    });
+
+    test('크롬에서는 10.0.2.2 를 localhost 로, 끝의 / 는 뗀다', () {
+      expect(resolveApiUrl('http://10.0.2.2:8000/', isWeb: true), 'http://localhost:8000');
+      expect(resolveApiUrl('http://10.0.2.2:8000', isWeb: false), 'http://10.0.2.2:8000');
+      expect(resolveApiUrl('https://api.example.com/', isWeb: true), 'https://api.example.com');
+    });
+  });
+}

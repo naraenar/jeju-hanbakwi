@@ -1,0 +1,28 @@
+name: jeju_hanbakwi
+description: "오롬 — 제주 오름 길잡이 (Flutter 앱)"
+# pub.dev 에 올리지 않는 앱입니다.
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.9.0
+
+# 꼭 필요한 것만 씁니다. (웹의 오롬 화면을 옮기는 데 필요한 두 가지)
+dependencies:
+  flutter:
+    sdk: flutter
+  # 서버(api)를 부르는 데 씁니다. 부르는 곳은 lib/api/api_client.dart 한 곳뿐입니다.
+  http: ^1.6.0
+  # 버튼 · 시트 · 탭 같은 머티리얼 부품. Flutter 3.47 부터 flutter/material.dart 대신 이 패키지를 씁니다.
+  material_ui: ^1.11.1
+  # 상세 화면의 "길찾기"(카카오맵)와 OpenStreetMap 출처 링크를 바깥 브라우저 · 지도 앱으로 엽니다.
+  url_launcher: ^6.3.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true
