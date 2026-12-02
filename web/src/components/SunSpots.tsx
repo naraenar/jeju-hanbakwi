@@ -6,7 +6,7 @@
 // 하늘은 매끈한 그라데이션 대신 물결 모양으로 오린 펠트 띠를 겹쳐 만들고(FeltSky), 띠 경계마다 흰 바느질을 넣습니다.
 // 말풍선: 남은 시간 · 그 무렵 날씨 · 옷차림과 챙길 것(lib/sun-weather.ts). 흐리거나 비가 오면 회색 구름(+빗줄기)을 덮고
 // 명소 대신 걷기 좋은 다른 오름 3곳과 오름 이야기를 보여 줍니다.
-// 지금은 디자인 단계라 시각 · 날씨 · 오름을 밖에서 받아 그리기만 합니다.
+// 시각 · 날씨 · 오름은 밖(OreumHome: 서버 GET /sun-times + 지금 시각)에서 받아 그리기만 합니다.
 import {
   BookOpen, Clock, Cloud, CloudRain, Coffee, Compass, Fan, GlassWater, Hourglass, Shirt, Sun, Sunrise, Sunset, Umbrella,
   type LucideIcon,
@@ -34,6 +34,8 @@ type Props = {
   /** 해돋이 · 해넘이 무렵 날씨와 기온(℃) */
   weather: SkyWeather;
   tempC: number;
+  /** 서버가 준 날씨 이름("대체로 맑음" 등). 없으면 맑음 · 흐림 · 비 */
+  weatherLabel?: string;
   /** 맑을 때 보여 줄 명소 3곳 */
   spots: SunSpot[];
   /** 흐리거나 비 올 때 보여 줄 다른 오름 3곳과 오름 이야기 */
@@ -68,7 +70,7 @@ const STARS: [number, number, number][] = [
   [6, 14, 5], [22, 34, 3.5], [38, 10, 4], [55, 26, 3], [68, 12, 4.5], [79, 40, 3], [90, 22, 4], [47, 46, 2.5], [14, 52, 3],
 ];
 
-export function SunSpots({ plan, time, weather, tempC, spots, alternatives, tip, onOpen }: Props) {
+export function SunSpots({ plan, time, weather, tempC, weatherLabel, spots, alternatives, tip, onOpen }: Props) {
   const copy = BRAND.sunSpots[plan.kind];
   const clear = canSeeSun(weather);
   const advice = sunAdvice(plan.kind, tempC, weather);
@@ -126,7 +128,7 @@ export function SunSpots({ plan, time, weather, tempC, spots, alternatives, tip,
             <ul className="flex flex-wrap gap-1.5 text-caption text-soil-800">
               <li className="inline-flex items-center gap-1 rounded-pill bg-white px-2.5 py-1">
                 <WeatherIcon size={14} strokeWidth={2.25} aria-hidden="true" />
-                {copy.event} 무렵 {WEATHER_LABEL[weather]} · {tempC}℃
+                {copy.event} 무렵 {weatherLabel ?? WEATHER_LABEL[weather]} · {Math.round(tempC)}℃
               </li>
               <li className="inline-flex items-center gap-1 rounded-pill bg-white px-2.5 py-1">
                 <Shirt size={14} strokeWidth={2.25} aria-hidden="true" />
@@ -191,7 +193,8 @@ function SpotCard({ oreum, scene, onOpen, children }: { oreum: CardOreum; scene:
     <button
       type="button"
       onClick={() => onOpen(oreum.id)}
-      className="felt flex h-full w-full overflow-hidden rounded-[22px] bg-white text-left transition-transform hover:-translate-y-0.5 sm:flex-col"
+      // 테두리: 오름 상세 팝업의 사진 · 묶음 카드와 같은 흙빛 바느질(stitch-soil)
+      className="felt stitch-soil flex h-full w-full overflow-hidden rounded-[22px] bg-white text-left transition-transform hover:-translate-y-0.5 sm:flex-col"
     >
       <span className="block w-[38%] shrink-0 sm:w-full">{scene}</span>
       <span className="flex min-w-0 flex-1 flex-col gap-1 p-3">
@@ -331,8 +334,9 @@ function AltScene({ weather, hill }: { weather: SkyWeather; hill: string }) {
 }
 
 /**
- * 펠트 하늘: 물결 모양으로 오린 천 띠를 위에서부터 겹칩니다. 띠마다 윗변 바로 위에 아주 옅은 그림자(천 두께),
- * 윗변을 따라 흰 바느질. 맨 위에는 펠트 결을 옅게(50%) 한 겹 덮습니다 — 진하면 하늘이 거뭇해 보입니다.
+ * 펠트 하늘: 물결 모양으로 오린 천 띠를 위에서부터 겹칩니다. 띠마다 윗변에 밝은 테두리(천 두께),
+ * 윗변을 따라 흰 바느질. 맨 위에는 흰 실 결(--felt-grain-light)을 덮습니다.
+ * 하늘 위에는 어두운 색(흙빛 결 · 검은 그림자)을 쓰지 않습니다 — 진한 색 위에서 거뭇하게 섞여 보입니다.
  * 카드 높이에 맞춰 늘어나도록(preserveAspectRatio="none") 그리고, 바느질 굵기 · 간격은 그대로 둡니다(non-scaling-stroke).
  */
 function FeltSky({ bands }: { bands: Band[] }) {
@@ -346,15 +350,16 @@ function FeltSky({ bands }: { bands: Band[] }) {
             <rect key={i} width="400" height="100" className={fill} />
           ) : (
             <g key={i}>
-              <path d={`${edge(top - 0.8)} V100 H0 Z`} className="fill-soil-900" opacity="0.05" />
               <path d={`${edge(top)} V100 H0 Z`} className={fill} />
+              {/* 천 가장자리: 그림자(검은색) 대신 밝은 테두리로 두께를 냅니다 — 어두운 색을 쓰면 하늘이 거뭇해집니다 */}
+              <path d={edge(top)} fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" opacity="0.22" vectorEffect="non-scaling-stroke" />
               <path d={edge(top + 1.6)} fill="none" stroke="#fff" strokeWidth="1.6" strokeDasharray="5 5" strokeLinecap="round" opacity="0.75" vectorEffect="non-scaling-stroke" />
             </g>
           ),
         )}
       </svg>
       {/* 펠트 결 한 겹 */}
-      <div className="absolute inset-0 opacity-50" style={{ backgroundImage: "var(--felt-grain)" }} />
+      <div className="absolute inset-0" style={{ backgroundImage: "var(--felt-grain-light)" }} />
     </div>
   );
 }

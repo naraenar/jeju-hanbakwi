@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { ALT_PICKS, SPOT_PICKS, SUN_CASES, sunSpotsPreview } from "./sun-preview";
+import { ALT_PICKS, SPOT_PICKS } from "./sun-picks";
+import { SUN_CASES, sunSpotsPreview } from "./sun-preview";
 
 // 예시 오름 이름들 (실제 자료의 이름)
 const all = [...SPOT_PICKS.sunrise, ...SPOT_PICKS.sunset, ...ALT_PICKS.cloudy, ...ALT_PICKS.rain].map((p, i) => ({ id: i, name: p.name }));

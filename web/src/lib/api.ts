@@ -1,7 +1,8 @@
 // 우리 서버(api)를 부르는 곳. 화면 파일은 fetch 를 직접 부르지 않고 여기 함수만 씁니다.
 // 서버는 snake_case(relative_height), 화면은 camelCase(relativeHeight)라서 여기서 이름을 바꿉니다.
-// 주소와 응답 모양은 docs/api.md 의 Oreum · /oreum-courses 와 같습니다.
+// 주소와 응답 모양은 docs/api.md 의 Oreum · /oreum-courses · /sun-times 와 같습니다.
 import type { Area, CourseLevel, Difficulty, Oreum } from "./oreum";
+import type { SunDayTimes, SunWeatherAt } from "./sun";
 
 /** 서버 주소. web/.env.local 의 NEXT_PUBLIC_API_URL (없으면 로컬 서버) */
 export const API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").replace(/\/+$/, "");
@@ -125,4 +126,27 @@ export async function fetchOreums(): Promise<Oreum[]> {
 /** 난이도별 코스 (GET /oreum-courses) */
 export async function fetchOreumCourses(): Promise<CourseLevel[]> {
   return toCourses(await getJson<CourseResponse>("/oreum-courses"));
+}
+
+type SunWeatherResponse = { sky: SunWeatherAt["sky"]; label: string; temp_c: number };
+type SunTimesResponse = {
+  days: { date: string; sunrise: string; sunset: string; sunrise_weather: SunWeatherResponse; sunset_weather: SunWeatherResponse }[];
+};
+
+const toSunWeather = (w: SunWeatherResponse): SunWeatherAt => ({ sky: w.sky, label: w.label, tempC: w.temp_c });
+
+/** 서버의 해돋이 · 해넘이 → 화면의 모양 */
+export function toSunDays(r: SunTimesResponse): SunDayTimes[] {
+  return r.days.map((d) => ({
+    date: d.date,
+    sunrise: d.sunrise,
+    sunset: d.sunset,
+    sunriseWeather: toSunWeather(d.sunrise_weather),
+    sunsetWeather: toSunWeather(d.sunset_weather),
+  }));
+}
+
+/** 오늘 · 내일 해돋이 · 해넘이 시각과 그 무렵 날씨 (GET /sun-times) */
+export async function fetchSunTimes(): Promise<SunDayTimes[]> {
+  return toSunDays(await getJson<SunTimesResponse>("/sun-times"));
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatClock, formatRemaining, seoulClock, spotPlanAt, spotTimingAt } from "./sun";
+import { formatClock, formatRemaining, seoulClock, spotPlanAt, spotTimingAt, sunNow, type SunDayTimes } from "./sun";
 
 describe("formatClock", () => {
   it("오전 · 오후로 바꾸고 앞의 0은 뺀다", () => {
@@ -59,5 +59,40 @@ describe("seoulClock", () => {
   it("UTC 시각을 한국 시간(+9시간) HH:MM 으로", () => {
     expect(seoulClock(new Date("2026-12-01T22:05:00Z"))).toBe("07:05");
     expect(seoulClock(new Date("2026-12-01T08:30:00Z"))).toBe("17:30");
+  });
+});
+
+describe("sunNow (서버의 오늘 · 내일 시각 + 지금 시각)", () => {
+  const clear = { sky: "clear" as const, label: "맑음", tempC: 3 };
+  const rain = { sky: "rain" as const, label: "이슬비", tempC: 5 };
+  const cloudy = { sky: "cloudy" as const, label: "흐림", tempC: 9 };
+  const days: SunDayTimes[] = [
+    { date: "2026-12-02", sunrise: "07:18", sunset: "17:27", sunriseWeather: clear, sunsetWeather: cloudy },
+    { date: "2026-12-03", sunrise: "07:19", sunset: "17:27", sunriseWeather: rain, sunsetWeather: clear },
+  ];
+
+  it("낮에는 오늘 해넘이 시각과 해넘이 무렵 날씨", () => {
+    expect(sunNow("15:00", days)).toEqual({
+      plan: { kind: "sunset", day: "오늘", sky: "sunset", minutesLeft: 147 },
+      time: "17:27",
+      weather: cloudy,
+    });
+  });
+
+  it("새벽(자정 넘어)에는 오늘 해돋이", () => {
+    expect(sunNow("06:30", days)).toMatchObject({ plan: { kind: "sunrise", day: "오늘", sky: "dawn", minutesLeft: 48 }, time: "07:18", weather: clear });
+  });
+
+  it("해 진 뒤에는 내일 해돋이 시각 · 날씨로 남은 시간을 센다", () => {
+    expect(sunNow("22:40", days)).toEqual({
+      plan: { kind: "sunrise", day: "내일", sky: "night", minutesLeft: 519 },
+      time: "07:19",
+      weather: rain,
+    });
+  });
+
+  it("자료가 없으면 null, 내일 자료가 없으면 오늘 것으로 어림", () => {
+    expect(sunNow("12:00", [])).toBeNull();
+    expect(sunNow("22:40", days.slice(0, 1))?.time).toBe("07:18");
   });
 });

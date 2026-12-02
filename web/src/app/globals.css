@@ -117,6 +117,8 @@
 */
 :root {
   --felt-grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='f'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.18  0 0 0 0 0.14  0 0 0 0 0.09  0 0 0 0.4 -0.1'/></filter><rect width='100%25' height='100%25' filter='url(%23f)'/></svg>");
+  /* 진한 색(노을 · 새벽 하늘) 위에 얹는 흰 실 결. 위의 --felt-grain 은 어두운 흙빛 점이라 진한 색 위에서는 색을 거뭇하게 만듭니다 */
+  --felt-grain-light: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='f'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.4 -0.1'/></filter><rect width='100%25' height='100%25' filter='url(%23f)'/></svg>");
 }
 
 body {

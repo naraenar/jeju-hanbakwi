@@ -8,10 +8,10 @@ import { Sparkles } from "lucide-react";
 import { BRAND } from "@/lib/brand";
 import type { Oreum } from "@/lib/oreum";
 import type { SunEvent } from "@/lib/sun";
-import { SUN_CASES, sunSpotsPreview } from "@/lib/sun-preview";
 import { useOreums } from "@/hooks/useOreums";
 import { useOreumSearch } from "@/hooks/useOreumSearch";
 import { useRecommend } from "@/hooks/useRecommend";
+import { useSunSpots } from "@/hooks/useSunTimes";
 import { JejuMap } from "./JejuMap";
 import { LoadError, MapLoading } from "./LoadStates";
 import { OreumDetail } from "./OreumDetail";
@@ -63,11 +63,9 @@ export function OreumHome({ forceStatus, sunPreview, spotsPreview, nowClock = "1
   const sunSample = sunPreview ? SUN_PREVIEW[sunPreview] : null;
   const sunOreum = sunSample ? oreums.find((o) => o.name === sunSample.oreumName) : undefined;
 
-  // 일출 · 일몰 명소 추천 (지도 아래): 지금 한국 시각으로 하늘 · 명소를 고릅니다.
-  // 아직 서버가 해돋이 · 해넘이 시각과 날씨를 주지 않아 예시 값(lib/sun-preview.ts, 맑음 9℃)을 씁니다.
-  // ?preview=spots-<경우 이름> 이면 그 경우를 보여 줍니다.
-  const spotsCase = SUN_CASES.find((c) => c.id === spotsPreview) ?? { now: nowClock, weather: "clear" as const, tempC: 9 };
-  const spotsView = sunSpotsPreview(oreums, spotsCase.now, spotsCase.weather);
+  // 일출 · 일몰 명소 추천 (지도 아래): 서버의 오늘 · 내일 해돋이 · 해넘이 시각과 그 무렵 날씨(GET /sun-times)를
+  // 사용자의 지금 한국 시각(1분마다 다시 읽음)으로 골라 보여 줍니다. ?preview=spots-<경우 이름> 이면 그 예시 경우.
+  const sunSpots = useSunSpots(oreums, nowClock, spotsPreview);
 
   const selectedOreums = useMemo(
     () => (selected ? selected.ids.map((id) => oreums.find((o) => o.id === id)).filter((o): o is Oreum => !!o) : []),
@@ -150,9 +148,13 @@ export function OreumHome({ forceStatus, sunPreview, spotsPreview, nowClock = "1
           </div>
         </section>
 
-        {/* 일출 · 일몰 명소 추천 (지도 아래). 오름 자료를 받은 뒤에 보여 줍니다 */}
-        {status === "ready" && oreums.length > 0 && (
-          <SunSpots {...spotsView} weather={spotsCase.weather} tempC={spotsCase.tempC} onOpen={(id) => openById(id)} />
+        {/* 일출 · 일몰 명소 추천 (지도 아래). 오름 자료를 받은 뒤에 보여 줍니다.
+            해돋이 · 해넘이 정보를 받는 중이면 자리만 잡아 두고, 날씨 서비스가 멈췄으면 카드를 감춥니다 */}
+        {status === "ready" && oreums.length > 0 && sunSpots.status === "loading" && (
+          <div aria-busy="true" aria-label="해돋이 · 해넘이 정보를 불러오는 중" className="felt h-64 animate-pulse rounded-card bg-white" />
+        )}
+        {status === "ready" && oreums.length > 0 && sunSpots.card && (
+          <SunSpots {...sunSpots.card} onOpen={(id) => openById(id)} />
         )}
 
 

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { fetchOreumCourses, fetchOreums, toOreum, type OreumResponse } from "./api";
+import { fetchOreumCourses, fetchOreums, fetchSunTimes, toOreum, type OreumResponse } from "./api";
 
 const DARANGSHI: OreumResponse = {
   id: 86, name: "다랑쉬", city: "제주시", region: "제주시 구좌읍", area: "동",
@@ -54,5 +54,33 @@ describe("fetchOreumCourses", () => {
     const [easy] = await fetchOreumCourses();
     expect(easy.label).toBe("쉬움");
     expect(easy.areas[0].oreums[0]).toEqual({ id: 3, name: "가메옥", region: "제주시 구좌읍", relativeHeight: 28, trailKm: 0.3, minutes: 10, hasLocation: false });
+  });
+});
+
+describe("fetchSunTimes", () => {
+  it("GET /sun-times 를 부르고 temp_c 를 tempC 로 바꾼다", async () => {
+    const body = {
+      days: [
+        {
+          date: "2026-12-02", sunrise: "07:18", sunset: "17:27",
+          sunrise_weather: { sky: "clear", label: "맑음", temp_c: 3.1 },
+          sunset_weather: { sky: "rain", label: "비", temp_c: 9.4 },
+        },
+      ],
+    };
+    const fetchMock = vi.fn(async () => new Response(JSON.stringify(body)));
+    vi.stubGlobal("fetch", fetchMock);
+    const days = await fetchSunTimes();
+    expect(String((fetchMock.mock.calls[0] as unknown[])[0])).toMatch(/\/sun-times$/);
+    expect(days[0]).toEqual({
+      date: "2026-12-02", sunrise: "07:18", sunset: "17:27",
+      sunriseWeather: { sky: "clear", label: "맑음", tempC: 3.1 },
+      sunsetWeather: { sky: "rain", label: "비", tempC: 9.4 },
+    });
+  });
+
+  it("날씨 서비스가 멈추면(503) 오류를 던진다 — 화면은 카드를 감춤", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("{}", { status: 503 })));
+    await expect(fetchSunTimes()).rejects.toThrow("503");
   });
 });

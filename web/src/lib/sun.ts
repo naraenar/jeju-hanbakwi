@@ -67,6 +67,37 @@ export function spotPlanAt(now: string, sunrise: string, sunset: string): SpotPl
   return { kind, day, sky: minutesLeft <= DAWN_MINUTES ? "dawn" : "night", minutesLeft };
 }
 
+/** 서버(GET /sun-times)가 주는 하루치: 해돋이(동쪽) · 해넘이(서쪽) 시각과 그 무렵 날씨 */
+export type SunWeatherAt = { sky: "clear" | "cloudy" | "rain"; label: string; tempC: number };
+export type SunDayTimes = {
+  date: string;
+  sunrise: string;
+  sunset: string;
+  sunriseWeather: SunWeatherAt;
+  sunsetWeather: SunWeatherAt;
+};
+
+/**
+ * 사용자의 지금 시각과 서버의 오늘 · 내일 시각으로 카드 내용을 고릅니다.
+ * 해가 진 뒤에는 내일 해돋이 시각(오늘과 1분쯤 다름)과 내일 해돋이 무렵 날씨를 씁니다.
+ * 오늘 자료가 없으면 null (화면은 카드를 감춥니다).
+ */
+export function sunNow(now: string, days: SunDayTimes[]): { plan: SpotPlan; time: string; weather: SunWeatherAt } | null {
+  const [today, tomorrow] = days;
+  if (!today) return null;
+  const plan = spotPlanAt(now, today.sunrise, today.sunset);
+  if (plan.kind === "sunset") return { plan, time: today.sunset, weather: today.sunsetWeather };
+  if (plan.day === "오늘") return { plan, time: today.sunrise, weather: today.sunriseWeather };
+  // 해 진 뒤: 내일 해돋이 (내일 자료가 없으면 오늘 시각 · 날씨로 어림)
+  const next = tomorrow ?? today;
+  const minutesLeft = 24 * 60 - toMinutes(now) + toMinutes(next.sunrise);
+  return {
+    plan: { ...plan, minutesLeft, sky: minutesLeft <= DAWN_MINUTES ? "dawn" : "night" },
+    time: next.sunrise,
+    weather: next.sunriseWeather,
+  };
+}
+
 /** 한국 시간으로 지금 "HH:MM" (서버가 어느 나라에 있든 제주 기준) */
 export function seoulClock(date: Date): string {
   return new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Seoul", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(date);
