@@ -1,6 +1,6 @@
 "use client";
 
-// 메인 화면 조립: 헤더 → 대표 메시지 → 지도(+상세) → 난이도별 코스 → 검색 → (추천 창)
+// 메인 화면 조립: 헤더 → 대표 메시지 → 지도(+상세) → 일출 · 일몰 명소 추천 → 검색 → (추천 창)
 // 오름 자료는 서버(hooks/useOreums → lib/api.ts)에서 받습니다. 받는 중 · 오류일 때도 화면은 그대로 서 있습니다.
 // 어떤 오름이 선택됐는지, 검색 결과로 어떤 아이콘을 강조할지를 여기서 한 번에 들고 있습니다.
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -9,11 +9,9 @@ import { BRAND } from "@/lib/brand";
 import type { Oreum } from "@/lib/oreum";
 import type { SunEvent } from "@/lib/sun";
 import { SUN_CASES, sunSpotsPreview } from "@/lib/sun-preview";
-import { useOreumCourses } from "@/hooks/useOreumCourses";
 import { useOreums } from "@/hooks/useOreums";
 import { useOreumSearch } from "@/hooks/useOreumSearch";
 import { useRecommend } from "@/hooks/useRecommend";
-import { CourseSection } from "./CourseSection";
 import { JejuMap } from "./JejuMap";
 import { LoadError, MapLoading } from "./LoadStates";
 import { OreumDetail } from "./OreumDetail";
@@ -30,8 +28,8 @@ type Props = {
   /** 화면 확인용: ?preview=sunrise / sunset 으로 해돋이 · 해넘이 안내 말풍선을 예시 값으로 보여 줍니다 */
   sunPreview?: SunEvent;
   /**
-   * 화면 확인용 일출 · 일몰 명소 추천: "auto"(?preview=spots, 지금 시각 · 맑음) 또는 경우 이름(?preview=spots-night-rain 등, lib/sun-preview.ts 의 SUN_CASES).
-   * 모든 경우를 한 번에 보려면 /preview/sun-spots
+   * 화면 확인용 일출 · 일몰 명소 추천의 경우 이름(?preview=spots-night-rain 등, lib/sun-preview.ts 의 SUN_CASES).
+   * 없으면 지금 한국 시각으로 고릅니다. 모든 경우를 한 번에 보려면 /preview/sun-spots
    */
   spotsPreview?: string;
   /** 지금 한국 시각 "HH:MM" */
@@ -51,7 +49,6 @@ const SUN_PREVIEW: Record<SunEvent, { time: string; minutesLeft: number; oreumNa
 
 export function OreumHome({ forceStatus, sunPreview, spotsPreview, nowClock = "12:00" }: Props) {
   const { state, retry } = useOreums();
-  const courses = useOreumCourses();
   const status = forceStatus ?? state.status;
   const oreums = state.status === "ready" ? state.data : NO_OREUMS;
 
@@ -66,14 +63,11 @@ export function OreumHome({ forceStatus, sunPreview, spotsPreview, nowClock = "1
   const sunSample = sunPreview ? SUN_PREVIEW[sunPreview] : null;
   const sunOreum = sunSample ? oreums.find((o) => o.name === sunSample.oreumName) : undefined;
 
-  // 일출 · 일몰 명소 추천 (지금은 ?preview 로만, 예시 시각 · 날씨 + 실제 오름 자료)
-  // auto: 지금 한국 시각으로 하늘을 고르고 날씨는 맑음 9℃ 로 둡니다
-  const spotsCase = spotsPreview
-    ? spotsPreview === "auto"
-      ? { now: nowClock, weather: "clear" as const, tempC: 9 }
-      : SUN_CASES.find((c) => c.id === spotsPreview)
-    : undefined;
-  const spotsView = spotsCase ? sunSpotsPreview(oreums, spotsCase.now, spotsCase.weather) : null;
+  // 일출 · 일몰 명소 추천 (지도 아래): 지금 한국 시각으로 하늘 · 명소를 고릅니다.
+  // 아직 서버가 해돋이 · 해넘이 시각과 날씨를 주지 않아 예시 값(lib/sun-preview.ts, 맑음 9℃)을 씁니다.
+  // ?preview=spots-<경우 이름> 이면 그 경우를 보여 줍니다.
+  const spotsCase = SUN_CASES.find((c) => c.id === spotsPreview) ?? { now: nowClock, weather: "clear" as const, tempC: 9 };
+  const spotsView = sunSpotsPreview(oreums, spotsCase.now, spotsCase.weather);
 
   const selectedOreums = useMemo(
     () => (selected ? selected.ids.map((id) => oreums.find((o) => o.id === id)).filter((o): o is Oreum => !!o) : []),
@@ -156,12 +150,11 @@ export function OreumHome({ forceStatus, sunPreview, spotsPreview, nowClock = "1
           </div>
         </section>
 
-        {/* 일출 · 일몰 명소 추천 (지도와 코스 사이) */}
-        {spotsCase && spotsView && oreums.length > 0 && (
+        {/* 일출 · 일몰 명소 추천 (지도 아래). 오름 자료를 받은 뒤에 보여 줍니다 */}
+        {status === "ready" && oreums.length > 0 && (
           <SunSpots {...spotsView} weather={spotsCase.weather} tempC={spotsCase.tempC} onOpen={(id) => openById(id)} />
         )}
 
-        <CourseSection courses={courses} onOpen={(id) => openById(id)} />
 
         <SearchSection
           search={search}

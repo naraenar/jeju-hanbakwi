@@ -23,6 +23,7 @@
 | 색 토큰 sky-navy · sunrise-plum · sunrise-red · sunrise-ember · twilight-purple · twilight-mauve · twilight-pink · cloudy-sky · cloud-grey · rain · stone · stone-dark · stone-light (design.md · globals.css), 문구 brand.ts | — | ✅ |
 | 검사 | lint 0 · tsc 0 · 테스트 89건 · `npm run build` 성공 | 확인은 빌드 결과(`npm start -p 3100`)로 — 켜져 있던 개발 서버(3000)는 새 색 토큰을 못 읽어 돌하르방이 검게 보였음(서버를 다시 켜면 됨) |
 | 명소 · 다른 오름 카드의 "지도에서 보기" 글자 빼기 (카드 전체를 누르면 상세가 뜨므로) | — | ✅ 30장 모두 빠짐, 누르면 새별오름 상세 |
+| 메인 화면: 난이도별 오름 코스를 빼고, 지도 바로 아래에 일출 · 일몰 명소 추천을 늘 보여 줌 (지금 한국 시각으로 고름, `?preview=spots-<경우>` 로 바꿔 보기). 코스 파일(`CourseSection.tsx` · `useOreumCourses.ts`)은 지금 쓰는 곳이 없음 | lint · tsc 0 · 테스트 93건 · 빌드 | ✅ 순서: 대표 메시지 → 지도 → 명소 추천 → 검색, 코스 글자 없음. 오후 → "해넘이까지 2시간 11분", `spots-dawn-clear` → "해돋이까지 46분", 375px 가로 스크롤 없음, 카드 → 성산일출봉 상세 / ⏳ 해돋이 · 해넘이 시각 · 날씨는 아직 예시 값(맑음 9℃)이라 실제와 다를 수 있음 |
 | 실제 해돋이 · 해넘이 시각, 그 무렵 날씨, 방향 맞는 명소 고르기 (서버) | ⏳ 다음 단계 | ⏳ |
 | 앱(Flutter)에 옮기기 | ⏳ 웹 디자인 확정 뒤 | ⏳ |
 
