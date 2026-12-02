@@ -1,8 +1,11 @@
 // 오름 상세 정보 (F2)
 // PC(768px 이상): 지도 오른쪽 위에 겹쳐 뜨는 패널 / 휴대폰: 아래에서 올라오는 시트 + 뒤 어둡게
 // 묶음 아이콘("+2")을 누르면 그 자리의 오름들이 차례로 함께 나옵니다.
+// 길찾기: 위치 권한을 이미 허용한 사람은 지금 위치를 출발지로 카카오맵에 넘깁니다(권한 창은 띄우지 않음).
 import { Car, Clock, Footprints, Lock, Mountain, Navigation, Sparkles, Toilet, X } from "lucide-react";
+import { directionsUrl, usesStart, type LatLng } from "@/lib/directions";
 import { facilityText, locationNote, type Oreum } from "@/lib/oreum";
+import { useGrantedLocation } from "@/hooks/useMyLocation";
 import { DifficultyBadge } from "./DifficultyBadge";
 import { OreumArt } from "./OreumArt";
 import { primaryButton, secondaryButton } from "./ui";
@@ -15,17 +18,11 @@ type Props = {
   onClose: () => void;
 };
 
-/** 지도 앱 길찾기 주소 (카카오맵). 좌표가 있으면 좌표로, 없으면 지역 + 이름으로 찾기 */
-function directionsUrl(oreum: Oreum) {
-  if (oreum.lat !== null && oreum.lng !== null) {
-    return `https://map.kakao.com/link/to/${encodeURIComponent(oreum.name)},${oreum.lat},${oreum.lng}`;
-  }
-  return `https://map.kakao.com/?q=${encodeURIComponent(`${oreum.region} ${oreum.name}`)}`;
-}
-
 export function OreumDetail({ oreums, reason, onClose }: Props) {
   const many = oreums.length > 1;
   const titleId = "oreum-detail-title";
+  // 길찾기 출발지: 위치 권한을 이미 허용했을 때만 지금 위치 (lib/directions.ts)
+  const from = useGrantedLocation();
 
   return (
     <>
@@ -59,13 +56,13 @@ export function OreumDetail({ oreums, reason, onClose }: Props) {
             <ol className="mt-4 space-y-4">
               {oreums.map((oreum, i) => (
                 <li key={oreum.id} className="felt stitch-soil rounded-card bg-cream p-4">
-                  <OreumInfo oreum={oreum} compact index={i + 1} />
+                  <OreumInfo oreum={oreum} compact index={i + 1} from={from} />
                 </li>
               ))}
             </ol>
           </>
         ) : (
-          oreums[0] && <OreumInfo oreum={oreums[0]} reason={reason} titleId={titleId} />
+          oreums[0] && <OreumInfo oreum={oreums[0]} reason={reason} titleId={titleId} from={from} />
         )}
       </aside>
     </>
@@ -73,6 +70,8 @@ export function OreumDetail({ oreums, reason, onClose }: Props) {
 }
 
 type InfoProps = {
+  /** 길찾기 출발지 (위치 권한을 허용했을 때의 지금 위치). 없으면 도착지만 */
+  from?: LatLng | null;
   oreum: Oreum;
   reason?: string;
   /** 묶음에서 여러 개를 나란히 보여 줄 때: 사진을 작게, 버튼을 작게 */
@@ -82,7 +81,7 @@ type InfoProps = {
 };
 
 /** 오름 하나의 정보. 상세 하나일 때는 크게, 묶음일 때는 작게 씁니다. */
-function OreumInfo({ oreum, reason, compact = false, index, titleId }: InfoProps) {
+function OreumInfo({ oreum, reason, compact = false, index, titleId, from }: InfoProps) {
   const Heading = compact ? "h3" : "h2";
   return (
     <>
@@ -192,7 +191,7 @@ function OreumInfo({ oreum, reason, compact = false, index, titleId }: InfoProps
       </ul>
 
       <a
-        href={directionsUrl(oreum)}
+        href={directionsUrl(oreum, from)}
         target="_blank"
         rel="noreferrer"
         className={compact ? `${secondaryButton} mt-3 w-full` : `${primaryButton} mt-5 w-full`}
@@ -200,6 +199,10 @@ function OreumInfo({ oreum, reason, compact = false, index, titleId }: InfoProps
         <Navigation size={compact ? 16 : 18} strokeWidth={2.25} className="shrink-0" aria-hidden="true" />
         <span className="optical-center truncate">{compact ? `${oreum.name} 길찾기` : "길찾기"}</span>
       </a>
+      {/* 출발지를 내 위치로 넣었을 때만 알려 줍니다 (위치는 우리 서버가 아니라 카카오맵으로만 넘어감) */}
+      {usesStart(oreum, from) && (
+        <p className={`text-center text-caption text-soil-600 ${compact ? "mt-1" : "mt-1.5"}`}>출발지: 내 위치 · 위치는 카카오맵으로만 넘어가요</p>
+      )}
     </>
   );
 }
