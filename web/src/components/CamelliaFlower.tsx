@@ -44,11 +44,11 @@ export function CamelliaFlower({ left, top, onClick }: Props) {
       onClick={onClick}
       aria-label={BRAND.camelliaSpot.flowerLabel}
       title={BRAND.camelliaSpot.flowerLabel}
-      // 오름 아이콘(점 위쪽)을 덮지 않게 점의 오른쪽 위에 둡니다. 44px: 손가락으로 누르기 쉬운 크기
+      // 오름 아이콘(점 위쪽)을 덮지 않게 점의 오른쪽 위에 둡니다. 꽃 그림은 28px 로 작게, 누르는 과녁은 44px(손가락 크기)
       className="absolute z-[11] flex h-11 w-11 -translate-y-[75%] items-center justify-center rounded-full transition-transform hover:scale-110 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-green-700"
       style={{ left: `calc(${left}% + 8px)`, top: `${top}%` }}
     >
-      <svg viewBox="-30 -30 60 60" className="h-9 w-9 overflow-visible" aria-hidden="true">
+      <svg viewBox="-30 -30 60 60" className="h-7 w-7 overflow-visible" aria-hidden="true">
         <g className="camellia-sway">
           <CamelliaArt felt />
         </g>
