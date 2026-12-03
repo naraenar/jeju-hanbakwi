@@ -19,5 +19,6 @@ Thumbs.db
 .omc/
 .claude/
 
-# Vercel CLI 연결 정보 (팀·프로젝트 ID) — 올리지 않습니다
+# Vercel CLI 연결 정보 (팀·프로젝트 ID) · vercel link 가 만드는 토큰 파일 — 올리지 않습니다
 .vercel
+.env.local
