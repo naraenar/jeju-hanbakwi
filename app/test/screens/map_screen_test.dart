@@ -1,17 +1,12 @@
 // 지도 탭 · 상세 시트 화면 테스트 (가짜 서버).
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:jeju_hanbakwi/brand.dart';
-import 'package:jeju_hanbakwi/theme.dart';
 import 'package:jeju_hanbakwi/widgets/felt_paint.dart';
-import 'package:jeju_hanbakwi/widgets/site_footer.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'screen_support.dart';
 
 void main() {
-  footerTests();
-
   testWidgets('첫 화면: 화면 가득 지도(머리글 없음), 지도 위 오름 수, 시·읍·면 이름표', (tester) async {
     await pumpApp(tester);
     // 지도 탭은 머리글을 감추고 지도가 탭바 위 화면을 다 채웁니다 (가로 400, 탭바 위까지)
@@ -88,22 +83,5 @@ void main() {
     expect(tester.getRect(find.byType(FloatingActionButton)).overlaps(rect), isFalse);
     expect(find.byType(StitchBorder), findsNothing);
     expect(find.text('추천받기'), findsNothing);
-  });
-}
-
-void footerTests() {
-  testWidgets('바닥글(목록 탭 끝): 오롬 이름은 한 줄, 그 아래 자료 안내 (휴대폰 폭)', (tester) async {
-    await pumpApp(tester);
-    await tester.tap(find.text(Brand.tabs.list));
-    await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(find.byType(SiteFooter), 300, scrollable: find.byType(Scrollable).first);
-    final name = find.descendant(of: find.byType(SiteFooter), matching: find.text(Brand.name));
-    final note = find.descendant(of: find.byType(SiteFooter), matching: find.text(Brand.footerNote));
-    await tester.ensureVisible(note);
-    expect(name, findsOneWidget);
-    expect(note, findsOneWidget);
-    // 한 줄: 높이가 글자 한 줄 정도
-    expect(tester.getSize(name).height, lessThan(AppText.cardTitle * 2));
-    expect(tester.getRect(note).top, greaterThan(tester.getRect(name).bottom));
   });
 }

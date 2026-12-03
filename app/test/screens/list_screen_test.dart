@@ -75,6 +75,19 @@ void main() {
     expect(find.text('지도 위 오름 4곳'), findsOneWidget);
   });
 
+  testWidgets('목록 끝에는 자료 출처 바닥글이 없음 (검색해도)', (tester) async {
+    await pumpApp(tester);
+    await tester.tap(find.text(Brand.tabs.list));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), '구좌');
+    await tester.testTextInput.receiveAction(TextInputAction.search);
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(ListView), const Offset(0, -2000));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('공공데이터포털'), findsNothing);
+    expect(find.textContaining('OpenStreetMap'), findsNothing);
+  });
+
   testWidgets('목록: 검색으로 좁히고, 없으면 예시 검색어, 빈 검색은 전체로', (tester) async {
     await pumpApp(tester);
     await tester.tap(find.text(Brand.tabs.list));

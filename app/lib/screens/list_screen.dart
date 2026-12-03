@@ -16,7 +16,6 @@ import '../oreum_rules.dart';
 import '../theme.dart';
 import '../widgets/difficulty_badge.dart';
 import '../widgets/oreum_art.dart';
-import '../widgets/site_footer.dart';
 import '../widgets/state_views.dart';
 
 /// 결과가 없을 때 눌러 볼 수 있는 예시 검색어
@@ -62,12 +61,11 @@ class _ListScreenState extends State<ListScreen> {
       builder: (context, _) {
         final head = <Widget>[_searchField(), const SizedBox(height: 12), _locationLine(me), const SizedBox(height: 12)];
         final rows = _rows(context);
-        // 오름이 300곳이 넘어 보이는 줄만 그리는 builder 로. 맨 끝에는 자료 출처 바닥글(화면 폭 가득 — 지도 탭에서 옮겨 옴)
+        // 오름이 300곳이 넘어 보이는 줄만 그리는 builder 로. 맨 끝 자료 출처 바닥글은 사용자 요청으로 뺌
         return ListView.builder(
-          padding: const EdgeInsets.only(top: 16),
-          itemCount: head.length + rows.length + 1,
+          padding: const EdgeInsets.only(top: 16, bottom: 16),
+          itemCount: head.length + rows.length,
           itemBuilder: (context, i) {
-            if (i == head.length + rows.length) return const Padding(padding: EdgeInsets.only(top: 24), child: SiteFooter());
             return Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: CenteredBody(child: i < head.length ? head[i] : rows[i - head.length]),
