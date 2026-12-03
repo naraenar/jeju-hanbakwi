@@ -227,10 +227,11 @@ body {
 }
 
 /* 지도 펠트 비행기 (FeltPlane.tsx): step-end 로 칸 사이를 건너뛰어 스톱모션처럼.
-   16초마다 한 번, 앞 40%(약 6초) 동안 날아오고 나머지는 숨어 쉽니다. 칸이 시작되기 전에는 보이지 않게 opacity 0 */
+   1분마다 한 번, 앞 6.4초 동안 날아오고 나머지는 숨어 쉽니다(lib/plane-flight.ts 의 PLANE_CYCLE_SECONDS 와 같게).
+   칸이 시작되기 전에는 보이지 않게 opacity 0 */
 .felt-plane {
   opacity: 0;
-  animation: felt-plane-flight 16s step-end 1s infinite;
+  animation: felt-plane-flight 60s step-end 1s infinite;
 }
 
 /* 상세 패널·시트가 부드럽게 나오기 */

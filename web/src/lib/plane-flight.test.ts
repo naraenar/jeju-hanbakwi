@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { COASTLINE, isInsidePolygon, MAP_WIDTH, project } from "./jeju-map";
-import { airportFlight, JEJU_AIRPORT, PLANE_START, planeFrames, planeKeyframesCss } from "./plane-flight";
+import {
+  airportFlight, JEJU_AIRPORT, PLANE_CYCLE_SECONDS, PLANE_FLIGHT_SECONDS, PLANE_START, planeFrames, planeKeyframesCss,
+} from "./plane-flight";
 
 describe("JEJU_AIRPORT", () => {
   it("제주시 북쪽 해안 가까이, 섬 그림 안이나 바로 곁에 있다", () => {
@@ -62,5 +64,12 @@ describe("airportFlight", () => {
     // 코가 오른쪽(0°)인 그림을 아래쪽(90° 근처)으로 돌림
     expect(f[f.length - 2].rotate).toBeGreaterThan(45);
     expect(f[f.length - 2].rotate).toBeLessThan(90);
+  });
+
+  it("1분 반복 가운데 앞 6.4초(약 10.7%)만 날고 나머지는 쉰다", () => {
+    const f = airportFlight();
+    expect(PLANE_CYCLE_SECONDS).toBe(60);
+    expect(f[f.length - 2].at).toBeCloseTo((PLANE_FLIGHT_SECONDS / 60) * 100, 0);
+    expect(f[f.length - 1]).toMatchObject({ at: 100, opacity: 0 });
   });
 });
