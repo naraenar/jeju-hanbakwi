@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app_scope.dart';
 import '../brand.dart';
+import '../controllers/chat_controller.dart';
 import '../controllers/map_controller.dart';
 import '../controllers/my_location_controller.dart';
 import '../controllers/oreums_controller.dart';
@@ -16,6 +17,7 @@ import '../controllers/search_controller.dart';
 import '../controllers/sun_spots_controller.dart';
 import '../map/jeju_map.dart';
 import '../theme.dart';
+import '../widgets/chat_sheet.dart';
 import '../widgets/felt_paint.dart';
 import '../widgets/oreum_art.dart';
 import '../widgets/oreum_detail.dart';
@@ -35,6 +37,9 @@ class _HomeShellState extends State<HomeShell> {
   late SunSpotsController _sun;
   late MyLocationController _me;
 
+  /// 오름 챗봇 대화 (시트를 닫았다 열어도 이어지게 여기서 하나만)
+  late ChatController _chat;
+
   /// 마지막으로 지도를 옮겨 간 내 위치 번호 (지도를 움직일 때마다 되돌리지 않게, 새로 찾았을 때만)
   int _shownLocation = 0;
   final JejuMapController _map = JejuMapController();
@@ -52,6 +57,7 @@ class _HomeShellState extends State<HomeShell> {
     _oreums = OreumsController(api: scope.api)..load();
     _sun = SunSpotsController(api: scope.api, clock: scope.clock)..load();
     _me = MyLocationController(locator: scope.locator)..addListener(_onLocationChanged);
+    _chat = ChatController(api: scope.api);
     _shell = scope.shell..addListener(_onShellChanged);
   }
 
@@ -61,6 +67,7 @@ class _HomeShellState extends State<HomeShell> {
     _oreums?.dispose();
     _sun.dispose();
     _me.dispose();
+    _chat.dispose();
     _map.dispose();
     _search.dispose();
     super.dispose();
@@ -114,6 +121,13 @@ class _HomeShellState extends State<HomeShell> {
             CourseScreen(oreums: oreums),
             SearchScreen(oreums: oreums, search: _search),
           ],
+        ),
+        // 오름 챗봇: 오름 자료를 받은 뒤에 (답의 오름 버튼으로 상세를 열려면 오름 자료가 있어야 함, 웹과 같음)
+        floatingActionButton: ListenableBuilder(
+          listenable: oreums,
+          builder: (context, _) => !oreums.loading && oreums.error == null
+              ? ChatButton(onPressed: () => showChatSheet(context, chat: _chat, onOpen: (id) => _shell.open([id])))
+              : const SizedBox.shrink(),
         ),
         bottomNavigationBar: NavigationBar(
           selectedIndex: _shell.tab,

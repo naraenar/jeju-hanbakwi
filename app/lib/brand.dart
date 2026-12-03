@@ -29,6 +29,18 @@ class Brand {
     startNote: '출발지: 내 위치 · 위치는 카카오맵으로만 넘어가요',
   );
 
+  /// 오름 챗봇 (웹 brand.ts 의 chat)
+  static const chat = (
+    open: '돌하르방에게 묻기',
+    title: '돌하르방에게 묻기',
+    hello: '오름 추천, 오름 이야기, 실제 후기 링크까지 물어보시게.',
+    examples: ['지금 가볍게 오를 오름 추천해 줘', '새별오름 후기 블로그 링크 알려줘', '다랑쉬오름은 어떤 오름이야?'],
+    placeholder: '오름에 대해 물어보세요',
+    thinking: '돌하르방이 생각하는 중…',
+    links: '후기 · 더 보기',
+    note: 'AI 답이라 틀릴 수 있어요. 난이도 · 시간은 어림값이에요.',
+  );
+
   static const String footerNote =
       '오름 정보는 공공데이터포털의 제주특별자치도 오름현황 등을 바탕으로 했어요. '
       '공공데이터에 위치가 없는 오름의 지도 위치는 © OpenStreetMap contributors 의 자료예요. '

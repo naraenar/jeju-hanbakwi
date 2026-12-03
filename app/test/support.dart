@@ -2,6 +2,7 @@
 
 import 'package:jeju_hanbakwi/api/api_client.dart';
 import 'package:jeju_hanbakwi/location/locator.dart';
+import 'package:jeju_hanbakwi/models/chat.dart';
 import 'package:jeju_hanbakwi/models/oreum.dart';
 import 'package:jeju_hanbakwi/models/sun_times.dart';
 
@@ -156,6 +157,26 @@ class FakeApi extends ApiClient {
   Future<List<SunDayTimes>> getSunTimes() async {
     if (fail || sunFail) throw const ApiException('서버가 오류를 돌려줬어요 (503).', statusCode: 503);
     return [for (final d in sunDays) SunDayTimes.fromJson(d)];
+  }
+
+  /// 오름 챗봇: 받은 대화를 기억하고 정한 답을 돌려줍니다. chatFail 을 켜면 Gemini 가 멈춘 것처럼(503)
+  bool chatFail = false;
+  final List<List<Map<String, String>>> chatRequests = [];
+  Map<String, dynamic> chatReply = {
+    'reply': '「새별」은 왕복 30분이라 가볍게 오르기 좋아요.',
+    'oreums': [
+      {'id': 120, 'name': '새별'},
+    ],
+    'links': [
+      {'title': '네이버 블로그에서 새별오름 후기 찾기', 'url': 'https://search.naver.com/search.naver?where=blog&query=x'},
+    ],
+  };
+
+  @override
+  Future<ChatTurn> postChat(List<Map<String, String>> messages) async {
+    chatRequests.add(messages);
+    if (fail || chatFail) throw const ApiException('챗봇이 잠시 쉬고 있어요. 조금 뒤에 다시 물어봐 주세요.', statusCode: 503);
+    return ChatTurn.fromReply(chatReply);
   }
 
   @override

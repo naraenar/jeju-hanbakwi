@@ -20,6 +20,46 @@ http.Response jsonResponse(Object body, [int status = 200]) => http.Response.byt
     );
 
 void main() {
+  test('postChat: POST /chat 에 대화를 보내고 답 · 오름 · 링크를 읽는다, 503 은 쉬는 중 안내', () async {
+    late http.Request seen;
+    var status = 200;
+    final api = ApiClient(
+      baseUrl: 'http://fake',
+      client: MockClient((req) async {
+        seen = req;
+        return status == 200
+            ? jsonResponse({
+                'reply': '「다랑쉬」 좋아요',
+                'oreums': [
+                  {'id': 86, 'name': '다랑쉬'},
+                ],
+                'links': [
+                  {'title': '유튜브에서 다랑쉬오름 영상 찾기', 'url': 'https://www.youtube.com/results?search_query=x'},
+                ],
+              })
+            : jsonResponse({'detail': '…'}, status);
+      }),
+    );
+    final turn = await api.postChat([
+      {'role': 'user', 'text': '다랑쉬 어때?'},
+    ]);
+    expect((seen.method, seen.url.toString()), ('POST', 'http://fake/chat'));
+    expect(jsonDecode(seen.body), {
+      'messages': [
+        {'role': 'user', 'text': '다랑쉬 어때?'},
+      ],
+    });
+    expect((turn.text, turn.oreums.single.id, turn.links.single.title), ('「다랑쉬」 좋아요', 86, '유튜브에서 다랑쉬오름 영상 찾기'));
+
+    status = 503;
+    await expectLater(
+      api.postChat([
+        {'role': 'user', 'text': '안녕'},
+      ]),
+      throwsA(isA<ApiException>().having((e) => e.message, 'message', '챗봇이 잠시 쉬고 있어요. 조금 뒤에 다시 물어봐 주세요.')),
+    );
+  });
+
   test('getOreums: GET /oreums 의 items 를 읽고 snake_case 를 바꾼다', () async {
     late Uri seen;
     final api = ApiClient(

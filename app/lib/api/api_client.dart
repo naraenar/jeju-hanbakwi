@@ -7,6 +7,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 import '../config.dart';
+import '../models/chat.dart';
 import '../models/oreum.dart';
 import '../models/sun_times.dart';
 
@@ -49,6 +50,27 @@ class ApiClient {
     return [for (final d in (json['days'] as List? ?? const [])) SunDayTimes.fromJson(d as Map<String, dynamic>)];
   }
 
+  /// 오름 챗봇 (POST /chat). 대화는 서버에 저장되지 않아 앱이 들고 있다가 통째로 보냅니다.
+  /// Gemini 가 검색까지 하면 느릴 수 있어 60초까지 기다립니다.
+  Future<ChatTurn> postChat(List<Map<String, String>> messages) async {
+    final http.Response response;
+    try {
+      response = await _client
+          .post(
+            Uri.parse('$baseUrl/chat'),
+            headers: {'Accept': 'application/json', 'Content-Type': 'application/json'},
+            body: jsonEncode({'messages': messages}),
+          )
+          .timeout(const Duration(seconds: 60));
+    } catch (_) {
+      throw const ApiException('서버에 연결하지 못했어요. 서버가 켜져 있는지 확인해 주세요.');
+    }
+    if (response.statusCode == 503) {
+      throw const ApiException('챗봇이 잠시 쉬고 있어요. 조금 뒤에 다시 물어봐 주세요.', statusCode: 503);
+    }
+    return ChatTurn.fromReply(_decode(response) as Map<String, dynamic>);
+  }
+
   Future<dynamic> _get(String path) async {
     final uri = Uri.parse('$baseUrl$path');
     final http.Response response;
@@ -58,7 +80,10 @@ class ApiClient {
       // 서버가 꺼져 있거나 주소가 틀린 경우. 앱이 죽지 않고 안내 문구를 보여 주게 합니다.
       throw const ApiException('서버에 연결하지 못했어요. 서버가 켜져 있는지 확인해 주세요.');
     }
+    return _decode(response);
+  }
 
+  dynamic _decode(http.Response response) {
     // 한글이 깨지지 않도록 바이트를 직접 UTF-8 로 풉니다.
     final text = utf8.decode(response.bodyBytes);
     if (response.statusCode >= 200 && response.statusCode < 300) {
