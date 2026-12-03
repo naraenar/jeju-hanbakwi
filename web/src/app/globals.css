@@ -49,6 +49,10 @@
   --color-skin: #f7d7b8;
   --color-cheek: #f6a7a0;
   --color-sky: #7cc4e4;
+  /* 지도 사라봉 곁 동백꽃 (붉은 꽃잎 · 밝은 안쪽 꽃잎 · 노란 꽃술) */
+  --color-camellia: #d93a4f;
+  --color-camellia-light: #f06e7c;
+  --color-stamen: #ffd54a;
   /* 해돋이 · 해넘이 안내 (아침 살구빛 하늘, 저녁 분홍빛 하늘과 노을 해) */
   --color-sunrise-sky: #ffe9cf;
   --color-sunrise-sun: #ffb23f;
@@ -239,6 +243,19 @@ body {
   cursor: pointer;
 }
 
+/* 사라봉 동백꽃 (CamelliaFlower.tsx): 바람에 흔들리듯 잎 밑동을 축으로 좌우로 살짝 기울기.
+   비행기의 스톱모션과 달리 부드럽게(ease-in-out), 오른쪽으로 더 기울었다 돌아오게 해 바람이 한쪽에서 부는 느낌 */
+@keyframes camellia-sway {
+  0%, 100% { transform: rotate(-4deg); }
+  40% { transform: rotate(7deg); }
+  60% { transform: rotate(5deg); }
+}
+.camellia-sway {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: camellia-sway 3.2s ease-in-out infinite;
+}
+
 /* 상세 패널·시트가 부드럽게 나오기 */
 @keyframes slide-up {
   from { transform: translateY(24px); opacity: 0; }
@@ -265,7 +282,8 @@ input[type="search"]:focus-visible {
     transition: none;
   }
   .oreum-marker-highlight::before,
-  .animate-slide-up {
+  .animate-slide-up,
+  .camellia-sway {
     animation: none;
   }
   /* 날아다니는 비행기는 아예 그리지 않습니다 */

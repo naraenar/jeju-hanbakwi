@@ -21,6 +21,9 @@ import {
   toggleMapFilter, type MapFilter, type Oreum,
 } from "@/lib/oreum";
 import { findPlaneSpot } from "@/lib/plane-flight";
+import { findCamelliaSpot } from "@/lib/camellia";
+import { CamelliaFlower } from "./CamelliaFlower";
+import { CamelliaSpotCard } from "./CamelliaSpotCard";
 import { FeltPlane } from "./FeltPlane";
 import { MyLocationMarker } from "./MyLocationMarker";
 import { PlaneSpotCard } from "./PlaneSpotCard";
@@ -177,6 +180,9 @@ export function JejuMap({ oreums, selectedIds, highlightIds, onSelect, onBackgro
   // 비행기를 눌렀을 때 뜨는 도두봉 안내 (lib/plane-flight.ts)
   const [planeSpotOpen, setPlaneSpotOpen] = useState(false);
   const planeSpot = useMemo(() => findPlaneSpot(oreums), [oreums]);
+  // 사라봉 곁 동백꽃과, 누르면 뜨는 사라봉 추천 (lib/camellia.ts). 필터와 상관없이 늘 그립니다(장식이자 추천이라)
+  const [camelliaOpen, setCamelliaOpen] = useState(false);
+  const camellia = useMemo(() => findCamelliaSpot(located, (l) => l.oreum.name), [located]);
 
   return (
     <div
@@ -321,6 +327,20 @@ export function JejuMap({ oreums, selectedIds, highlightIds, onSelect, onBackgro
                 : undefined
             }
             onClose={() => setPlaneSpotOpen(false)}
+          />
+        )}
+
+        {/* 사라봉 곁 동백꽃 → 누르면 사라봉 추천 카드. "지도에서 보기"는 사라봉 상세를 열고 카드를 닫습니다 */}
+        {camellia && isInView(view, camellia.point) && (
+          <CamelliaFlower {...toViewPercent(view, camellia.point)} onClick={() => setCamelliaOpen(true)} />
+        )}
+        {camellia && camelliaOpen && (
+          <CamelliaSpotCard
+            onShow={() => {
+              setCamelliaOpen(false);
+              onSelect([camellia.oreum.id]);
+            }}
+            onClose={() => setCamelliaOpen(false)}
           />
         )}
 
