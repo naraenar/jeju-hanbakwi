@@ -97,6 +97,9 @@ class _JejuMapState extends State<JejuMap> {
               aspectRatio: mapWidth / mapHeight,
               child: LayoutBuilder(builder: (context, box) => _map(context, box.biggest, visible)),
             ),
+            // ODbL: 오름 위치 일부와 시·읍·면 경계가 OpenStreetMap 자료라 지도 상자 바로 아래 오른쪽에 출처를 밝힙니다
+            // (지도 안에 두면 휴대폰에서 이름표 · 버튼과 자리를 다퉈서 — 웹과 같은 자리)
+            const _MapCredit(),
             const SizedBox(height: 10),
             _FilterBar(filters: c.filters, onToggle: c.toggleFilter),
           ],
@@ -179,14 +182,13 @@ class _JejuMapState extends State<JejuMap> {
           return LabelBox(at.dx, at.dy, w, font * 1.5 + (compact ? 6 : 10));
         }(),
     ];
-    // 오른쪽 아래 확대 버튼 · 출처 자리는 비켜 갑니다 (크기는 _ZoomButtons 와 같은 값)
+    // 오른쪽 아래 확대 버튼 자리는 비켜 갑니다 (크기는 _ZoomButtons 와 같은 값)
     final buttonCount = widget.controller.zoomed ? 3 : 2;
     final buttonsH = buttonCount * (_ZoomButtons.size + _ZoomButtons.gap);
     final right = size.width - _ZoomButtons.right;
     final bottom = size.height - _ZoomButtons.bottom;
     final obstacles = [
-      LabelBox(right - _ZoomButtons.size / 2, bottom - _ZoomButtons.creditH - buttonsH / 2, _ZoomButtons.size, buttonsH),
-      LabelBox(right - _ZoomButtons.creditW / 2, bottom - _ZoomButtons.creditH / 2, _ZoomButtons.creditW, _ZoomButtons.creditH),
+      LabelBox(right - _ZoomButtons.size / 2, bottom - buttonsH / 2, _ZoomButtons.size, buttonsH),
     ];
     final spread = spreadLabels(boxes, boundsW: size.width, boundsH: size.height, obstacles: obstacles);
 
@@ -409,7 +411,31 @@ class _OreumMarker extends StatelessWidget {
   }
 }
 
-/// 확대 · 축소 · 섬 전체 보기 + 지도 자료 출처 (오른쪽 아래 바다)
+/// 지도 자료 출처 한 줄: 지도 상자 바로 아래 오른쪽, 위 여백 4px · 흙빛 글자 (웹과 같음)
+class _MapCredit extends StatelessWidget {
+  const _MapCredit();
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(top: 4),
+        // Wrap: 아주 좁은 화면이나 큰 글자 설정에서는 넘치지 않고 둘째 줄로 내려가게
+        child: Wrap(
+          alignment: WrapAlignment.end,
+          children: [
+            Text('지도 자료 ', style: bodyText(AppText.caption, color: AppColors.soil600)),
+            GestureDetector(
+              onTap: () => launchUrl(Uri.parse('https://www.openstreetmap.org/copyright'), mode: LaunchMode.externalApplication),
+              child: Text(
+                '© OpenStreetMap contributors',
+                style: bodyText(AppText.caption, color: AppColors.soil600).copyWith(decoration: TextDecoration.underline),
+              ),
+            ),
+          ],
+        ),
+      );
+}
+
+/// 확대 · 축소 · 섬 전체 보기 (오른쪽 아래 바다)
 class _ZoomButtons extends StatelessWidget {
   const _ZoomButtons({required this.controller});
   final JejuMapController controller;
@@ -419,8 +445,6 @@ class _ZoomButtons extends StatelessWidget {
   static const double gap = 6; // 버튼 사이
   static const double right = 12; // 지도 오른쪽 끝에서
   static const double bottom = 10; // 지도 아래 끝에서
-  static const double creditW = 96; // 출처 글자 상자
-  static const double creditH = 16;
 
   @override
   Widget build(BuildContext context) {
@@ -449,25 +473,10 @@ class _ZoomButtons extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
+        // 섬 전체일 때는 필요 없어서 감춥니다. 확대했을 때는 맨 위 (웹과 같은 순서: 섬 전체 보기 → + → −)
+        if (c.zoomed) button('섬 전체 보기', Icons.fullscreen, c.reset),
         button('지도 확대', Icons.add, c.view.scale >= maxScale ? null : c.zoomIn),
         button('지도 축소', Icons.remove, c.zoomed ? c.zoomOut : null),
-        // 섬 전체일 때는 필요 없어서 감춥니다
-        if (c.zoomed) button('섬 전체 보기', Icons.fullscreen, c.reset),
-        // ODbL: 오름 위치 일부와 시·읍·면 경계가 OpenStreetMap 자료라 지도 안에 출처를 밝힙니다
-        GestureDetector(
-          onTap: () => launchUrl(Uri.parse('https://www.openstreetmap.org/copyright'), mode: LaunchMode.externalApplication),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-            decoration: BoxDecoration(
-              color: AppColors.white.withValues(alpha: 0.85),
-              borderRadius: BorderRadius.circular(AppRadius.pill),
-            ),
-            child: Text(
-              '© OpenStreetMap',
-              style: bodyText(10, color: AppColors.soil700).copyWith(decoration: TextDecoration.underline, height: 1.2),
-            ),
-          ),
-        ),
       ],
     );
   }

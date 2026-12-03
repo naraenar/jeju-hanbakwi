@@ -53,8 +53,25 @@ void main() {
     await tester.tap(find.byTooltip('지도 확대'));
     await tester.pumpAndSettle();
     expect(find.textContaining('이 화면의'), findsOneWidget);
+    // 확대하면 위에서부터 섬 전체 보기 → + → − (웹과 같은 순서)
+    final whole = tester.getCenter(find.byTooltip('섬 전체 보기')).dy;
+    final plus = tester.getCenter(find.byTooltip('지도 확대')).dy;
+    final minus = tester.getCenter(find.byTooltip('지도 축소')).dy;
+    expect(whole < plus && plus < minus, isTrue);
     await tester.tap(find.byTooltip('섬 전체 보기'));
     await tester.pumpAndSettle();
     expect(find.text('지도 위 오름 4곳'), findsOneWidget);
+  });
+
+  testWidgets('지도 자료 출처는 지도 상자 바로 아래 오른쪽', (tester) async {
+    await pumpApp(tester);
+    final credit = find.text('© OpenStreetMap contributors');
+    expect(credit, findsOneWidget);
+    final map = tester.getRect(find.bySemanticsLabel('제주 오름 지도. 두 손가락으로 벌려 확대하고 끌어서 옮겨요.'));
+    final rect = tester.getRect(credit);
+    // 지도 밖(아래)이고, 오른쪽 끝을 맞춤
+    expect(tester.getRect(find.text('지도 자료 ')).top, greaterThanOrEqualTo(map.bottom));
+    expect(tester.getRect(find.text('지도 자료 ')).top - map.bottom, lessThan(12));
+    expect((rect.right - map.right).abs(), lessThan(1));
   });
 }
