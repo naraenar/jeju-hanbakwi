@@ -1,6 +1,8 @@
 // 오름 검색 · 추천 · 지도 필터 규칙을 담은 순수 함수들. 화면 없이 테스트합니다(test/oreum_rules_test.dart).
 // 웹의 web/src/lib/oreum.ts 와 같은 규칙 · 같은 결과입니다. 한쪽을 고치면 다른 쪽도 고치세요.
 
+import 'location/locator.dart' show LatLng;
+import 'map/jeju_map.dart' show isOnMap;
 import 'models/oreum.dart';
 
 // ── 상세 화면 글자 ─────────────────────────────────────────
@@ -16,13 +18,31 @@ String facilityText(bool? value) {
 String? locationNote(LocationSource? source) =>
     source == LocationSource.manual ? '지도 위치는 대략의 위치예요' : null;
 
-/// 지도 앱 길찾기 주소 (카카오맵). 좌표가 있으면 좌표로, 없으면 지역 + 이름으로 찾기
-Uri directionsUrl(Oreum oreum) {
-  if (oreum.lat != null && oreum.lng != null) {
-    return Uri.parse('https://map.kakao.com/link/to/${Uri.encodeComponent(oreum.name)},${oreum.lat},${oreum.lng}');
+/// 길찾기 출발지로 적는 이름 (웹 directions.ts 의 START_NAME)
+const String startName = '내 위치';
+
+/// 카카오맵 주소에 넣는 '이름,위도,경도' (좌표는 늘 위도, 경도 순서)
+String _place(String name, double lat, double lng) => '${Uri.encodeComponent(name)},$lat,$lng';
+
+/// 지도 앱 길찾기 주소 (카카오맵, 웹 directions.ts 와 같은 규칙).
+/// - 오름 좌표가 있고 출발지(from)가 제주 지도 안이면: 출발지 → 오름
+/// - 오름 좌표만 있으면: 오름까지 (출발지는 카카오맵이 정함)
+/// - 오름 좌표가 없으면: 지역 + 이름으로 찾기
+/// 제주 밖(서울 등)의 위치는 섬까지 길이 이어지지 않아 출발지로 쓰지 않습니다.
+Uri directionsUrl(Oreum oreum, [LatLng? from]) {
+  if (oreum.lat == null || oreum.lng == null) {
+    return Uri.parse('https://map.kakao.com/?q=${Uri.encodeComponent('${oreum.region} ${oreum.name}')}');
   }
-  return Uri.parse('https://map.kakao.com/?q=${Uri.encodeComponent('${oreum.region} ${oreum.name}')}');
+  final to = _place(oreum.name, oreum.lat!, oreum.lng!);
+  if (usesStart(oreum, from)) {
+    return Uri.parse('https://map.kakao.com/link/from/${_place(startName, from!.lat, from.lng)}/to/$to');
+  }
+  return Uri.parse('https://map.kakao.com/link/to/$to');
 }
+
+/// 길찾기에 출발지(내 위치)가 들어갔는지 — 화면 안내 문구용
+bool usesStart(Oreum oreum, LatLng? from) =>
+    oreum.lat != null && oreum.lng != null && from != null && isOnMap(from.lat, from.lng);
 
 // ── 지도 필터 (쉬움 · 보통 · 어려움 · 휴식년, 여러 개를 함께 켬) ──────────
 

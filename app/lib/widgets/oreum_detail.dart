@@ -4,6 +4,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../app_scope.dart';
+import '../brand.dart';
+import '../location/locator.dart' show LatLng;
 import '../models/oreum.dart';
 import '../oreum_rules.dart';
 import '../theme.dart';
@@ -27,7 +30,7 @@ Future<void> showOreumDetail(BuildContext context, {required List<Oreum> oreums,
   );
 }
 
-class OreumDetail extends StatelessWidget {
+class OreumDetail extends StatefulWidget {
   const OreumDetail({super.key, required this.oreums, this.reason, this.scrollController});
 
   /// 보여 줄 오름 (하나 또는 묶음 아이콘의 여럿)
@@ -38,10 +41,33 @@ class OreumDetail extends StatelessWidget {
   final ScrollController? scrollController;
 
   @override
+  State<OreumDetail> createState() => _OreumDetailState();
+}
+
+class _OreumDetailState extends State<OreumDetail> {
+  /// 길찾기 출발지. 위치 권한을 이미 허용했을 때만 채워집니다 (권한 창은 띄우지 않음, 웹 useGrantedLocation)
+  LatLng? _from;
+  bool _asked = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_asked) return;
+    _asked = true;
+    AppScope.of(context).locator.grantedLocation().then((where) {
+      // 시트를 닫은 뒤 늦게 온 위치는 버립니다
+      if (mounted && where != null) setState(() => _from = where);
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final oreums = widget.oreums;
+    final reason = widget.reason;
+    final from = _from;
     final many = oreums.length > 1;
     return ListView(
-      controller: scrollController,
+      controller: widget.scrollController,
       padding: const EdgeInsets.fromLTRB(20, 0, 20, 28),
       children: many
           ? [
@@ -49,22 +75,28 @@ class OreumDetail extends StatelessWidget {
               Text('가까이 모여 있어 한 아이콘으로 묶었어요.', style: bodyText(AppText.caption, color: AppColors.soil600)),
               const SizedBox(height: 14),
               for (var i = 0; i < oreums.length; i++) ...[
-                FeltCard(color: AppColors.cream, stitch: true, child: OreumInfo(oreum: oreums[i], compact: true, index: i + 1)),
+                FeltCard(
+                    color: AppColors.cream,
+                    stitch: true,
+                    child: OreumInfo(oreum: oreums[i], compact: true, index: i + 1, from: from)),
                 const SizedBox(height: 14),
               ],
             ]
-          : [OreumInfo(oreum: oreums.first, reason: reason)],
+          : [OreumInfo(oreum: oreums.first, reason: reason, from: from)],
     );
   }
 }
 
 /// 오름 하나의 정보. 상세 하나일 때는 크게, 묶음일 때는 작게 씁니다.
 class OreumInfo extends StatelessWidget {
-  const OreumInfo({super.key, required this.oreum, this.reason, this.compact = false, this.index});
+  const OreumInfo({super.key, required this.oreum, this.reason, this.compact = false, this.index, this.from});
   final Oreum oreum;
   final String? reason;
   final bool compact;
   final int? index;
+
+  /// 길찾기 출발지 (위치 권한을 이미 허용했을 때만)
+  final LatLng? from;
 
   @override
   Widget build(BuildContext context) {
@@ -136,15 +168,22 @@ class OreumInfo extends StatelessWidget {
         SizedBox(height: compact ? 12 : 20),
         compact
             ? OutlinedButton.icon(
-                onPressed: () => _openDirections(oreum),
+                onPressed: () => _openDirections(oreum, from),
                 icon: const Icon(Icons.navigation, size: 16),
                 label: Text('${oreum.name} 길찾기', overflow: TextOverflow.ellipsis),
               )
             : FilledButton.icon(
-                onPressed: () => _openDirections(oreum),
+                onPressed: () => _openDirections(oreum, from),
                 icon: const Icon(Icons.navigation, size: 18),
                 label: const Text('길찾기'),
               ),
+        // 출발지를 내 위치로 넣었을 때만 알려 줍니다 (위치는 우리 서버가 아니라 카카오맵으로만 넘어감)
+        if (usesStart(oreum, from))
+          Padding(
+            padding: EdgeInsets.only(top: compact ? 4 : 6),
+            child: Text(Brand.myLocation.startNote,
+                textAlign: TextAlign.center, style: bodyText(AppText.caption, color: AppColors.soil600)),
+          ),
       ],
     );
   }
@@ -211,7 +250,8 @@ class OreumInfo extends StatelessWidget {
 }
 
 /// 카카오맵 길찾기를 바깥 앱(또는 브라우저)으로 엽니다
-Future<void> _openDirections(Oreum oreum) => launchUrl(directionsUrl(oreum), mode: LaunchMode.externalApplication);
+Future<void> _openDirections(Oreum oreum, LatLng? from) =>
+    launchUrl(directionsUrl(oreum, from), mode: LaunchMode.externalApplication);
 
 /// 382.0 → "382", 1.7 → "1.7" (웹과 같은 글자)
 String _num(double v) => v == v.roundToDouble() ? v.toInt().toString() : v.toString();

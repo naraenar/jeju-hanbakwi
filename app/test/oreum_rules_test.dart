@@ -114,12 +114,40 @@ void main() {
       expect(locationNote(null), isNull);
     });
 
-    test('길찾기: 좌표가 있으면 좌표로, 없으면 지역 + 이름으로 찾기', () {
-      final withPos = oreumOf(name: '새별', lat: 33.4, lng: 126.5);
-      expect(directionsUrl(withPos).toString(), startsWith('https://map.kakao.com/link/to/'));
-      expect(directionsUrl(withPos).toString(), endsWith(',33.4,126.5'));
-      final noPos = oreumOf(name: '가메옥', region: '제주시 구좌읍', lat: null, lng: null);
-      expect(Uri.decodeComponent(directionsUrl(noPos).query), 'q=제주시 구좌읍 가메옥');
+  });
+
+  // 웹 directions.test.ts 와 같은 다섯 경우
+  group('길찾기 (카카오맵)', () {
+    final darangshi = oreumOf(name: '다랑쉬', region: '제주시 구좌읍', lat: 33.475208, lng: 126.819862);
+    final noPlace = oreumOf(name: '가메옥', region: '제주시 구좌읍', lat: null, lng: null);
+
+    test('내 위치를 모르면 도착지만', () {
+      expect(directionsUrl(darangshi).toString(),
+          'https://map.kakao.com/link/to/%EB%8B%A4%EB%9E%91%EC%89%AC,33.475208,126.819862');
+      expect(directionsUrl(darangshi, null), directionsUrl(darangshi));
+    });
+
+    test('제주 안의 내 위치가 있으면 출발지(내 위치) → 오름, 좌표는 위도, 경도', () {
+      expect(Uri.decodeComponent(directionsUrl(darangshi, jejuCityHall).toString()),
+          'https://map.kakao.com/link/from/내 위치,33.4996,126.5312/to/다랑쉬,33.475208,126.819862');
+      expect(usesStart(darangshi, jejuCityHall), isTrue);
+    });
+
+    test('제주 밖의 위치는 출발지로 쓰지 않는다 (섬까지 길이 이어지지 않음)', () {
+      expect(directionsUrl(darangshi, seoulCityHall), directionsUrl(darangshi));
+      expect(usesStart(darangshi, seoulCityHall), isFalse);
+    });
+
+    test('오름 좌표가 없으면 지역 + 이름으로 찾기 (내 위치가 있어도)', () {
+      expect(Uri.decodeComponent(directionsUrl(noPlace, jejuCityHall).toString()), 'https://map.kakao.com/?q=제주시 구좌읍 가메옥');
+      expect(usesStart(noPlace, jejuCityHall), isFalse);
+    });
+
+    test('이름의 빈칸 · 쉼표는 주소에 넣을 수 있게 바꾼다', () {
+      final url = directionsUrl(oreumOf(name: '거린(족은)오름, 동', lat: 33.475208, lng: 126.819862)).toString();
+      expect(url, isNot(contains(' ')));
+      expect(url, contains(',33.475208,126.819862'));
+      expect(url.split('/to/')[1].split(','), hasLength(3));
     });
   });
 

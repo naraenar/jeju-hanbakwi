@@ -25,6 +25,8 @@ class Brand {
     outside: '지금은 제주 밖에 있어서 지도에 그리지 못했어요.',
     denied: '위치 권한을 허용하면 내 위치가 보여요.',
     unavailable: '내 위치를 찾지 못했어요. 잠시 뒤 다시 눌러 주세요.',
+    // 길찾기 출발지를 내 위치로 넣었을 때만 (웹 OreumDetail)
+    startNote: '출발지: 내 위치 · 위치는 카카오맵으로만 넘어가요',
   );
 
   static const String footerNote =

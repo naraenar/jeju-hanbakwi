@@ -40,4 +40,38 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('내 위치를 찾지 못했어요. 잠시 뒤 다시 눌러 주세요.'), findsOneWidget);
   });
+
+  // 길찾기 출발지: 권한 창은 띄우지 않고(locate 안 부름), 이미 허용한 위치가 제주 안일 때만 안내
+  Future<void> openSaebyeol(WidgetTester tester) async {
+    await tester.tap(find.bySemanticsLabel(RegExp('^애월읍 오름')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel('새별 (쉬움)'));
+    await tester.pumpAndSettle();
+  }
+
+  const startNote = '출발지: 내 위치 · 위치는 카카오맵으로만 넘어가요';
+
+  testWidgets('위치를 이미 허용했으면 길찾기 출발지가 내 위치', (tester) async {
+    final locator = FakeLocator(granted: jejuCityHall);
+    await pumpApp(tester, locator: locator);
+    await openSaebyeol(tester);
+    expect((locator.grantedCalls, locator.locateCalls), (1, 0));
+    expect(find.text(startNote), findsOneWidget);
+  });
+
+  testWidgets('허용하지 않았으면 도착지만 (안내 없음)', (tester) async {
+    final locator = FakeLocator();
+    await pumpApp(tester, locator: locator);
+    await openSaebyeol(tester);
+    expect((locator.grantedCalls, locator.locateCalls), (1, 0));
+    expect(find.text('길찾기'), findsOneWidget);
+    expect(find.text(startNote), findsNothing);
+  });
+
+  testWidgets('허용했어도 제주 밖이면 도착지만', (tester) async {
+    await pumpApp(tester, locator: FakeLocator(granted: seoulCityHall));
+    await openSaebyeol(tester);
+    expect(find.text('길찾기'), findsOneWidget);
+    expect(find.text(startNote), findsNothing);
+  });
 }
