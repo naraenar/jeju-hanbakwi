@@ -57,7 +57,7 @@ class _HomeShellState extends State<HomeShell> {
     _oreums = OreumsController(api: scope.api)..load();
     _sun = SunSpotsController(api: scope.api, clock: scope.clock)..load();
     _me = MyLocationController(locator: scope.locator)..addListener(_onLocationChanged);
-    _chat = ChatController(api: scope.api);
+    _chat = ChatController(api: scope.api, store: scope.chatStore, clock: scope.clock)..load();
     _shell = scope.shell..addListener(_onShellChanged);
   }
 

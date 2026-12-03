@@ -58,6 +58,17 @@ void main() {
       ]),
       throwsA(isA<ApiException>().having((e) => e.message, 'message', '챗봇이 잠시 쉬고 있어요. 조금 뒤에 다시 물어봐 주세요.')),
     );
+    expect(seen.headers.containsKey('X-Gemini-Key'), isFalse);
+
+    // 본인 키는 머리글로, 거절(400)은 키 확인 안내
+    status = 400;
+    await expectLater(
+      api.postChat([
+        {'role': 'user', 'text': '안녕'},
+      ], apiKey: 'my-key'),
+      throwsA(isA<ApiException>().having((e) => e.statusCode, 'statusCode', 400)),
+    );
+    expect(seen.headers['X-Gemini-Key'], 'my-key');
   });
 
   test('getOreums: GET /oreums 의 items 를 읽고 snake_case 를 바꾼다', () async {

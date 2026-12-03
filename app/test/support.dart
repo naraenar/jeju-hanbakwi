@@ -5,6 +5,7 @@ import 'package:jeju_hanbakwi/location/locator.dart';
 import 'package:jeju_hanbakwi/models/chat.dart';
 import 'package:jeju_hanbakwi/models/oreum.dart';
 import 'package:jeju_hanbakwi/models/sun_times.dart';
+import 'package:jeju_hanbakwi/storage/chat_store.dart';
 
 /// 서버가 돌려주는 오름 한 곳 (docs/api.md 의 Oreum 모양)
 Map<String, dynamic> oreumJson({
@@ -172,10 +173,15 @@ class FakeApi extends ApiClient {
     ],
   };
 
+  /// 질문마다 받은 본인 키 (없으면 null). 'wrong' 은 Gemini 가 거절한 키처럼 400
+  final List<String?> chatKeys = [];
+
   @override
-  Future<ChatTurn> postChat(List<Map<String, String>> messages) async {
+  Future<ChatTurn> postChat(List<Map<String, String>> messages, {String? apiKey}) async {
     chatRequests.add(messages);
+    chatKeys.add(apiKey);
     if (fail || chatFail) throw const ApiException('챗봇이 잠시 쉬고 있어요. 조금 뒤에 다시 물어봐 주세요.', statusCode: 503);
+    if (apiKey == 'wrong') throw const ApiException('입력한 Gemini API 키를 쓸 수 없어요. 키를 다시 확인해 주세요.', statusCode: 400);
     return ChatTurn.fromReply(chatReply);
   }
 
@@ -211,5 +217,24 @@ class FakeLocator extends Locator {
   Future<LatLng?> grantedLocation() async {
     grantedCalls++;
     return granted;
+  }
+}
+
+/// 가짜 챗봇 저장소: 기기 대신 메모리에 적습니다
+class FakeChatStore extends ChatStore {
+  FakeChatStore([Map<String, String>? values]) : values = values ?? {};
+
+  final Map<String, String> values;
+
+  @override
+  Future<String?> read(String name) async => values[name];
+
+  @override
+  Future<void> write(String name, String? value) async {
+    if (value == null) {
+      values.remove(name);
+    } else {
+      values[name] = value;
+    }
   }
 }

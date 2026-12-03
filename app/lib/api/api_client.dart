@@ -52,13 +52,18 @@ class ApiClient {
 
   /// 오름 챗봇 (POST /chat). 대화는 서버에 저장되지 않아 앱이 들고 있다가 통째로 보냅니다.
   /// Gemini 가 검색까지 하면 느릴 수 있어 60초까지 기다립니다.
-  Future<ChatTurn> postChat(List<Map<String, String>> messages) async {
+  Future<ChatTurn> postChat(List<Map<String, String>> messages, {String? apiKey}) async {
     final http.Response response;
     try {
       response = await _client
           .post(
             Uri.parse('$baseUrl/chat'),
-            headers: {'Accept': 'application/json', 'Content-Type': 'application/json'},
+            // 본인 키가 있으면 머리글로 보냅니다. 서버는 이 키로만 Gemini 를 부르고 저장하지 않습니다 (docs/api.md)
+            headers: {
+              'Accept': 'application/json',
+              'Content-Type': 'application/json',
+              if (apiKey != null) 'X-Gemini-Key': apiKey,
+            },
             body: jsonEncode({'messages': messages}),
           )
           .timeout(const Duration(seconds: 60));
@@ -67,6 +72,9 @@ class ApiClient {
     }
     if (response.statusCode == 503) {
       throw const ApiException('챗봇이 잠시 쉬고 있어요. 조금 뒤에 다시 물어봐 주세요.', statusCode: 503);
+    }
+    if (response.statusCode == 400) {
+      throw const ApiException('입력한 Gemini API 키를 쓸 수 없어요. 키를 다시 확인해 주세요.', statusCode: 400);
     }
     return ChatTurn.fromReply(_decode(response) as Map<String, dynamic>);
   }

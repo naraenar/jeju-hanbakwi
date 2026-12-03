@@ -8,6 +8,7 @@ import '../brand.dart';
 import '../controllers/chat_controller.dart';
 import '../models/chat.dart';
 import '../theme.dart';
+import 'chat_key_form.dart';
 import 'dolharubang.dart';
 
 /// 오른쪽 아래 떠 있는 "돌하르방에게 묻기" 버튼
@@ -82,7 +83,7 @@ class _ChatViewState extends State<ChatView> {
         // 새 말이 늘 아래에 보이게 거꾸로 쌓습니다 (reverse)
         final items = <Widget>[
           _Bubble.model(child: Text(Brand.chat.hello, style: bodyText(AppText.body, color: AppColors.soil800))),
-          if (chat.turns.isEmpty)
+          if (chat.turns.isEmpty && !chat.needsKey)
             Wrap(spacing: 8, runSpacing: 8, children: [
               for (final q in Brand.chat.examples)
                 ActionChip(
@@ -134,32 +135,50 @@ class _ChatViewState extends State<ChatView> {
             ),
           ),
           const Divider(height: 1, color: AppColors.soil200),
-          Padding(
-            padding: EdgeInsets.fromLTRB(12, 8, 12, 8 + MediaQuery.viewInsetsOf(context).bottom),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Row(children: [
-                Expanded(
-                  child: TextField(
-                    controller: _draft,
-                    maxLength: maxChatText,
-                    textInputAction: TextInputAction.send,
-                    onSubmitted: _submit,
-                    style: bodyText(AppText.body, color: AppColors.soil900),
-                    decoration: InputDecoration(hintText: Brand.chat.placeholder, counterText: '', isDense: true),
+          if (chat.needsKey)
+            Padding(
+              padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+              child: ChatKeyForm(onSave: chat.saveKey),
+            )
+          else
+            Padding(
+              padding: EdgeInsets.fromLTRB(12, 8, 12, 8 + MediaQuery.viewInsetsOf(context).bottom),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Row(children: [
+                  Expanded(
+                    child: TextField(
+                      controller: _draft,
+                      maxLength: maxChatText,
+                      textInputAction: TextInputAction.send,
+                      onSubmitted: _submit,
+                      style: bodyText(AppText.body, color: AppColors.soil900),
+                      decoration: InputDecoration(hintText: Brand.chat.placeholder, counterText: '', isDense: true),
+                    ),
                   ),
-                ),
-                const SizedBox(width: 8),
-                IconButton.filled(
-                  onPressed: sending ? null : () => _submit(_draft.text),
-                  tooltip: '보내기',
-                  style: IconButton.styleFrom(backgroundColor: AppColors.green500, foregroundColor: AppColors.soil900),
-                  icon: const Icon(Icons.arrow_upward),
-                ),
+                  const SizedBox(width: 8),
+                  IconButton.filled(
+                    onPressed: sending ? null : () => _submit(_draft.text),
+                    tooltip: '보내기',
+                    style: IconButton.styleFrom(backgroundColor: AppColors.green500, foregroundColor: AppColors.soil900),
+                    icon: const Icon(Icons.arrow_upward),
+                  ),
+                ]),
+                const SizedBox(height: 4),
+                // 서버 키로는 하루 3번 — 남은 횟수를 미리 알려 줍니다. 본인 키로 묻는 중이면 지울 수 있게
+                Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: 6, children: [
+                  if (chat.hasKey) ...[
+                    Text(Brand.chat.usingKey, style: bodyText(11, color: AppColors.green800)),
+                    InkWell(
+                      onTap: chat.forgetKey,
+                      child: Text(Brand.chat.forgetKey,
+                          style: bodyText(11, color: AppColors.soil600).copyWith(decoration: TextDecoration.underline)),
+                    ),
+                  ] else
+                    Text('${Brand.chat.remaining} ${chat.remaining}번', style: bodyText(11, color: AppColors.green800)),
+                  Text('· ${Brand.chat.note}', style: bodyText(11, color: AppColors.soil500)),
+                ]),
               ]),
-              const SizedBox(height: 4),
-              Text(Brand.chat.note, style: bodyText(11, color: AppColors.soil500)),
-            ]),
-          ),
+            ),
         ]);
       },
     );

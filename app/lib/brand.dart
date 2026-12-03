@@ -39,6 +39,18 @@ class Brand {
     thinking: '돌하르방이 생각하는 중…',
     links: '후기 · 더 보기',
     note: 'AI 답이라 틀릴 수 있어요. 난이도 · 시간은 어림값이에요.',
+    // 하루 3번 · 본인 키 (웹 brand.ts 와 같음)
+    remaining: '오늘 남은 질문',
+    usingKey: '내 Gemini 키로 묻는 중',
+    forgetKey: '키 지우기',
+    keyTitle: '오늘 질문 3번을 다 썼어요',
+    keyBody: '내일 다시 3번 물을 수 있어요. 지금 더 물으려면 본인의 Gemini API 키를 넣어 주세요.',
+    keyGet: 'Google AI Studio 에서 키 만들기',
+    keyGetUrl: 'https://aistudio.google.com/apikey',
+    keyPlaceholder: 'Gemini API 키 붙여 넣기',
+    keySave: '키 넣기',
+    keyInvalid: '키 모양이 맞지 않아요. 빈칸 없이 붙여 넣어 주세요.',
+    keyNote: '키는 이 기기에만 저장돼요. 질문할 때 우리 서버를 거쳐 Gemini 에만 쓰이고, 서버에는 남지 않아요.',
   );
 
   static const String footerNote =
