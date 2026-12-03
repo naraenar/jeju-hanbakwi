@@ -1,9 +1,15 @@
 // 지도 탭 · 상세 시트 화면 테스트 (가짜 서버).
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:jeju_hanbakwi/brand.dart';
+import 'package:jeju_hanbakwi/theme.dart';
+import 'package:jeju_hanbakwi/widgets/site_footer.dart';
+
 import 'screen_support.dart';
 
 void main() {
+  footerTests();
+
   testWidgets('첫 화면: 대표 메시지, 지도 위 오름 수, 시·읍·면 이름표', (tester) async {
     await pumpApp(tester);
     expect(find.text('오늘은 어느 오롬?'), findsOneWidget);
@@ -73,5 +79,19 @@ void main() {
     expect(tester.getRect(find.text('지도 자료 ')).top, greaterThanOrEqualTo(map.bottom));
     expect(tester.getRect(find.text('지도 자료 ')).top - map.bottom, lessThan(12));
     expect((rect.right - map.right).abs(), lessThan(1));
+  });
+}
+
+void footerTests() {
+  testWidgets('바닥글: 오롬 이름은 한 줄, 그 아래 자료 안내 (휴대폰 폭)', (tester) async {
+    await pumpApp(tester);
+    final name = find.descendant(of: find.byType(SiteFooter), matching: find.text(Brand.name));
+    final note = find.descendant(of: find.byType(SiteFooter), matching: find.text(Brand.footerNote));
+    await tester.ensureVisible(note);
+    expect(name, findsOneWidget);
+    expect(note, findsOneWidget);
+    // 한 줄: 높이가 글자 한 줄 정도
+    expect(tester.getSize(name).height, lessThan(AppText.cardTitle * 2));
+    expect(tester.getRect(note).top, greaterThan(tester.getRect(name).bottom));
   });
 }
