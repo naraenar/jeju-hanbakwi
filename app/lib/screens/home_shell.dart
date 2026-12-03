@@ -212,7 +212,8 @@ class _HomeShellState extends State<HomeShell> {
           ],
         ),
         // 오름 챗봇: 오름 자료를 받은 뒤에 (답의 오름 버튼으로 상세를 열려면 오름 자료가 있어야 함, 웹과 같음)
-        floatingActionButton: ListenableBuilder(
+        // "돌하르방에게 묻기"는 지도 탭에서만 (목록 · 마이 메뉴에서는 카드를 가려서 — 사용자 요청)
+        floatingActionButton: _shell.tab != 0 ? null : ListenableBuilder(
           listenable: oreums,
           builder: (context, _) => !oreums.loading && oreums.error == null
               ? ChatButton(onPressed: () => showChatSheet(context, chat: _chat, onOpen: (id) => _shell.open([id])))
