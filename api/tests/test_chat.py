@@ -34,8 +34,9 @@ class FakeGemini:
     def __init__(self, text="", sources=None):
         self.text, self.sources, self.calls = text, sources or [], []
 
-    def __call__(self, system, contents):
+    def __call__(self, system, contents, api_key=None):
         self.calls.append((system, contents))
+        self.api_key = api_key
         return {"text": self.text, "sources": self.sources}
 
 
@@ -123,7 +124,7 @@ def test_search_falls_back_when_quota_is_429(monkeypatch):
 
     calls = []
 
-    def fake_post(system, contents, search):
+    def fake_post(system, contents, search, api_key):
         calls.append(search)
         status = 429 if search else 200
         body = {"candidates": [{"content": {"parts": [{"text": "네"}]}}]}
@@ -215,3 +216,70 @@ def test_chat_without_gemini_is_503(client):
     res = client.post("/chat", json={"messages": [{"role": "user", "text": "안녕"}]})
     assert res.status_code == 503
     assert res.json() == {"detail": "챗봇이 잠시 쉬고 있어요. 조금 뒤에 다시 물어봐 주세요."}
+
+
+def fake_gemini_post(monkeypatch, status, calls):
+    """_post 를 바꿔 끼워, 어떤 키 · 검색으로 불렀는지 기억하고 정한 상태 코드를 돌려줍니다."""
+    import services.gemini as gemini
+
+    def fake_post(system, contents, search, api_key):
+        calls.append((search, api_key))
+        code = status(search)
+        body = {"candidates": [{"content": {"parts": [{"text": "네"}]}}]}
+        return httpx.Response(code, json=body, request=httpx.Request("POST", "https://g.example"))
+
+    monkeypatch.setattr(gemini.settings, "gemini_api_key", "server-key")
+    monkeypatch.setattr(gemini, "_post", fake_post)
+    monkeypatch.setitem(gemini._search, "off_until", 0.0)
+    return gemini
+
+
+def test_user_key_is_used_and_does_not_turn_off_server_search(monkeypatch):
+    calls = []
+    gemini = fake_gemini_post(monkeypatch, lambda search: 429 if search else 200, calls)
+    assert gemini.generate("s", [], api_key="user-key") == {"text": "네", "sources": []}
+    assert calls == [(True, "user-key"), (False, "user-key")]
+    assert gemini._search["off_until"] == 0.0  # 본인 키의 429 는 서버 키의 검색을 끄지 않음
+
+
+def test_rejected_user_key_is_its_own_error(monkeypatch):
+    from services.gemini import GeminiKeyRejected
+
+    gemini = fake_gemini_post(monkeypatch, lambda search: 400, [])
+    try:
+        gemini.generate("s", [], api_key="wrong")
+        raise AssertionError("멈추지 않았습니다")
+    except GeminiKeyRejected:
+        pass
+    try:
+        gemini.generate("s", [])  # 서버 키가 막히면 사용자가 고칠 수 없으니 그냥 쉬는 중
+        raise AssertionError("멈추지 않았습니다")
+    except GeminiUnavailable:
+        pass
+
+
+def test_chat_endpoint_passes_user_key(client):
+    gemini = FakeGemini("「새별오름」 어떠세요?")
+    main.app.dependency_overrides[get_chat_model] = lambda: gemini
+    main.app.dependency_overrides[get_sun_times_service] = lambda: lambda: SUN
+    question = {"messages": [{"role": "user", "text": "가볍게 오를 곳"}]}
+    assert client.post("/chat", json=question, headers={"X-Gemini-Key": " user-key "}).status_code == 200
+    assert gemini.api_key == "user-key"
+    assert client.post("/chat", json=question, headers={"X-Gemini-Key": ""}).status_code == 200
+    assert gemini.api_key is None  # 빈 머리글은 서버 키
+    res = client.post("/chat", json=question, headers={"X-Gemini-Key": "k" * 101})
+    assert res.status_code == 400 and len(gemini.calls) == 2  # 너무 긴 키는 Gemini 에 넘기지 않음
+
+
+def test_chat_with_rejected_user_key_is_400(client):
+    from services.gemini import GeminiKeyRejected
+
+    def rejected(system, contents, api_key=None):
+        raise GeminiKeyRejected("400")
+
+    main.app.dependency_overrides[get_chat_model] = lambda: rejected
+    main.app.dependency_overrides[get_sun_times_service] = lambda: lambda: SUN
+    question = {"messages": [{"role": "user", "text": "안녕"}]}
+    res = client.post("/chat", json=question, headers={"X-Gemini-Key": "wrong"})
+    assert res.status_code == 400
+    assert res.json() == {"detail": "입력한 Gemini API 키를 쓸 수 없어요. 키를 다시 확인해 주세요."}
