@@ -14,7 +14,7 @@ import { COASTLINE, HALLASAN, inset, MAP_HEIGHT, MAP_WIDTH, project, shrink, smo
 import {
   clusterDistance, isInView, MAX_SCALE, MIN_SCALE, REGION_MODE_MAX_SCALE, toViewBox, toViewPercent,
 } from "@/lib/map-view";
-import { groupByRegion, spreadLabels, type LabelBox } from "@/lib/region-group";
+import { groupByRegion, spreadLabels, type Obstacle } from "@/lib/region-group";
 import { REGION_BORDERS, REGION_CENTERS } from "@/lib/jeju-regions";
 import {
   DEFAULT_MAP_FILTERS, DIFFICULTY_LABEL, hasLocation, MAP_FILTER_LABEL, MAP_FILTERS, mapFilterPrefix, matchesMapFilter,
@@ -69,7 +69,7 @@ export function JejuMap({ oreums, selectedIds, highlightIds, onSelect, onBackgro
   const compactLabels = boxWidth > 0 && boxWidth < 520;
   // 화면에 그려진 이름표 크기와, 이름표가 피할 고정 요소(오름 수 · 내 위치 · 필터 · 확대 버튼 · 출처)의 자리.
   // 처음 한 번은 어림값으로 놓고, 그린 뒤 실제 크기를 재서 다시 폅니다 (아래 useLayoutEffect)
-  const [measured, setMeasured] = useState<{ labels: Record<string, { w: number; h: number }>; obstacles: LabelBox[] }>({
+  const [measured, setMeasured] = useState<{ labels: Record<string, { w: number; h: number }>; obstacles: Obstacle[] }>({
     labels: {},
     obstacles: [],
   });
@@ -156,7 +156,9 @@ export function JejuMap({ oreums, selectedIds, highlightIds, onSelect, onBackgro
     });
     const obstacles = [...el.querySelectorAll<HTMLElement>("[data-label-obstacle]")].map((o) => {
       const r = o.getBoundingClientRect();
-      return { x: Math.round(r.left - origin.left + r.width / 2), y: Math.round(r.top - origin.top + r.height / 2), w: Math.round(r.width), h: Math.round(r.height) };
+      const box = { x: Math.round(r.left - origin.left + r.width / 2), y: Math.round(r.top - origin.top + r.height / 2), w: Math.round(r.width), h: Math.round(r.height) };
+      // 내 위치 인형(data-label-obstacle="center")은 겹친 이름표를 지도 가운데 쪽으로 비키게
+      return o.dataset.labelObstacle === "center" ? { ...box, toCenter: true } : box;
     });
     const next = { labels, obstacles };
     const key = JSON.stringify(next);
@@ -164,7 +166,8 @@ export function JejuMap({ oreums, selectedIds, highlightIds, onSelect, onBackgro
     measuredKey.current = key;
     // 그린 결과를 재야 알 수 있는 값이라 effect 안에서 상태를 고칩니다 (값이 같으면 위에서 멈춤)
     setMeasured(next);
-  }, [boxRef, regionMode, regionLabels, view.scale, meNote, filters]);
+    // view.x · view.y 도 넣는 까닭: 섬 전체로 돌아갈 때 배율이 먼저 다 바뀌고 자리만 움직이는 동안에도 인형 자리가 바뀌어서
+  }, [boxRef, regionMode, regionLabels, view.x, view.y, view.scale, meNote, filters, meKey]);
   // "우도" 글자는 섬 위쪽(북쪽 끝 위)에 — 섬 안에는 망동산 아이콘이 있어서
   const udoLabel = project(UDO_COASTLINE[0][0] + 0.009, UDO_COASTLINE[0][1]);
   const zoomed = view.scale > MIN_SCALE;
@@ -425,10 +428,10 @@ export function JejuMap({ oreums, selectedIds, highlightIds, onSelect, onBackgro
           }`}
         >
           {[
+            // 섬 전체 보기는 + 위에. 섬 전체일 때는 필요 없어서 감춥니다 (휴대폰에서 지도가 작아 버튼 자리를 아낌)
+            ...(zoomed ? [{ label: "섬 전체 보기", icon: Maximize2, onClick: reset, disabled: false }] : []),
             { label: "지도 확대", icon: Plus, onClick: zoomIn, disabled: view.scale >= MAX_SCALE },
             { label: "지도 축소", icon: Minus, onClick: zoomOut, disabled: !zoomed },
-            // 섬 전체일 때는 필요 없어서 감춥니다 (휴대폰에서 지도가 작아 버튼 자리를 아낌)
-            ...(zoomed ? [{ label: "섬 전체 보기", icon: Maximize2, onClick: reset, disabled: false }] : []),
           ].map(({ label, icon: Icon, onClick, disabled }) => (
             <button
               key={label}

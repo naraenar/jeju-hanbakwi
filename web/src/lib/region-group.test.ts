@@ -84,6 +84,14 @@ describe("spreadLabels", () => {
     expect(overlap(l, button)).toBe(false);
   });
 
+  it("내 위치(toCenter)와 겹친 이름표는 지도 가운데 쪽으로 비켜난다", () => {
+    // 지도 왼쪽 위의 인형: 이름표가 인형보다 살짝 왼쪽에 있어도 바깥(왼쪽)이 아니라 가운데(아래 · 오른쪽)로
+    const me = { x: 100, y: 80, w: 40, h: 50, toCenter: true };
+    const [l] = spreadLabels([{ x: 95, y: 80, w: 60, h: 20 }], { w: 400, h: 300 }, [me]);
+    expect(overlap(l, me)).toBe(false);
+    expect(Math.hypot(l.x - 200, l.y - 150)).toBeLessThan(Math.hypot(95 - 200, 80 - 150));
+  });
+
   it("상자 밖으로 나가지 않는다", () => {
     const out = spreadLabels([{ x: 5, y: 5, w: 40, h: 20 }, { x: 8, y: 6, w: 40, h: 20 }], { w: 100, h: 60 });
     for (const l of out) {

@@ -45,6 +45,17 @@ export function groupByRegion<T>(
 
 /** 화면 위 이름표 상자 (px). x, y 는 가운데 */
 export type LabelBox = { x: number; y: number; w: number; h: number };
+/** 움직이지 않는 요소. toCenter: 겹친 이름표를 덜 겹친 쪽이 아니라 지도 가운데 쪽으로 비키게 (내 위치 인형 — 바깥으로 밀면 바다로 나가서) */
+export type Obstacle = LabelBox & { toCenter?: boolean };
+
+/** 이름표 l 이 장애물 o 를 넘어 가운데 쪽으로 비켜날 때 x · y 로 각각 옮길 양 (작은 쪽을 고릅니다) */
+function moveTowardCenter(l: LabelBox, o: LabelBox, bounds: { w: number; h: number }, gap: number) {
+  const reachX = (l.w + o.w) / 2 + gap;
+  const reachY = (l.h + o.h) / 2 + gap;
+  const dx = bounds.w / 2 >= o.x ? o.x + reachX - l.x : o.x - reachX - l.x;
+  const dy = bounds.h / 2 >= o.y ? o.y + reachY - l.y : o.y - reachY - l.y;
+  return Math.abs(dy) <= Math.abs(dx) ? { dx: 0, dy } : { dx, dy: 0 };
+}
 
 /**
  * 겹치는 이름표끼리 조금씩 밀어내 자리를 폅니다 (작은 화면에서 구좌읍 · 성산읍 · 조천읍처럼 가까운 지역).
@@ -55,7 +66,7 @@ export type LabelBox = { x: number; y: number; w: number; h: number };
 export function spreadLabels(
   labels: LabelBox[],
   bounds: { w: number; h: number },
-  obstacles: LabelBox[] = [],
+  obstacles: Obstacle[] = [],
   gap = 2,
   rounds = 60,
 ): LabelBox[] {
@@ -73,7 +84,11 @@ export function spreadLabels(
         const oy = (l.h + o.h) / 2 + gap - Math.abs(l.y - o.y);
         if (ox <= 0 || oy <= 0) continue;
         moved = true;
-        if (oy < ox) l.y += l.y < o.y ? -oy : oy;
+        if (o.toCenter) {
+          const { dx, dy } = moveTowardCenter(l, o, bounds, gap);
+          l.x += dx;
+          l.y += dy;
+        } else if (oy < ox) l.y += l.y < o.y ? -oy : oy;
         else l.x += l.x < o.x ? -ox : ox;
         keepInside(l);
       }

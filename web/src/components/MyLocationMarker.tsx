@@ -15,6 +15,8 @@ export function MyLocationMarker({ left, top, behindLabels = false }: Props) {
     <div
       role="img"
       aria-label="내 위치"
+      // 시·읍·면 이름표가 인형을 가리지 않게 비켜 가는 기준 (JejuMap · lib/region-group.ts spreadLabels)
+      data-label-obstacle="center"
       className={`pointer-events-none absolute -translate-x-1/2 -translate-y-full ${behindLabels ? "z-[8]" : "z-[12]"}`}
       style={{ left: `${left}%`, top: `${top}%` }}
     >

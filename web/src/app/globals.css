@@ -240,6 +240,11 @@ body {
   outline: 3px solid var(--color-green-700);
   outline-offset: 3px;
 }
+/* 검색창 글칸은 빼기: 둥근 검색 상자 테두리가 이미 진해져서 포커스를 보여 주는데,
+   위 규칙이 유틸리티(outline-none)보다 강해 글칸에 네모난 초록 테두리가 덧그려졌기 때문 */
+input[type="search"]:focus-visible {
+  outline: none;
+}
 
 /* 움직임을 줄이도록 설정한 사람에게는 튀기·고리·미끄러짐을 끕니다 */
 @media (prefers-reduced-motion: reduce) {
