@@ -139,12 +139,13 @@ export function useMapView(onBackgroundClick?: () => void) {
       moved.current = false;
       return;
     }
-    if (!(e.target as HTMLElement).closest("button")) onBackgroundClick?.();
+    // data-map-button: 버튼이 아니어도 누를 수 있는 지도 위 그림(펠트 비행기)과 그 안내 카드
+    if (!(e.target as Element).closest("button, [data-map-button]")) onBackgroundClick?.();
   }
 
   /** 빈 곳을 두 번 누르면 그 자리를 두 배로 */
   function onDoubleClick(e: MouseEvent<HTMLDivElement>) {
-    if ((e.target as HTMLElement).closest("button")) return;
+    if ((e.target as Element).closest("button, [data-map-button]")) return;
     const { fx, fy } = fractionAt(e.clientX, e.clientY);
     setView((v) => zoomAt(v, 2, fractionToMap(v, fx, fy)));
   }

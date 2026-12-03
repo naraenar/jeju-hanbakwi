@@ -50,12 +50,24 @@ export function planeFrames(from: Point, to: Point, count = 18, flightShare = 40
   return frames;
 }
 
-/** 칸들 → CSS @keyframes 글. SVG 안에서 px 는 지도 그림 단위입니다 */
+/**
+ * 칸들 → CSS @keyframes 글. SVG 안에서 px 는 지도 그림 단위입니다.
+ * 숨은 칸은 visibility 도 hidden: 투명해도 누를 수 있으면, 쉬는 동안 공항 자리의 보이지 않는 비행기가 지도 누르기를 가로채서
+ */
 export function planeKeyframesCss(name: string, frames: PlaneFrame[]): string {
   const steps = frames.map(
-    (f) => `${f.at}%{transform:translate(${f.x}px,${f.y}px) rotate(${f.rotate}deg) scale(${f.scale});opacity:${f.opacity}}`,
+    (f) =>
+      `${f.at}%{transform:translate(${f.x}px,${f.y}px) rotate(${f.rotate}deg) scale(${f.scale});opacity:${f.opacity};visibility:${f.opacity ? "visible" : "hidden"}}`,
   );
   return `@keyframes ${name}{${steps.join("")}}`;
+}
+
+/** 비행기를 누르면 권하는 오름: 공항 바로 옆이라 이착륙이 가까이 보입니다 */
+export const PLANE_SPOT_NAME = "도두봉";
+
+/** 오름 목록에서 비행기 구경 오름 찾기 (자료가 없으면 null — 안내 카드에서 "지도에서 보기" 버튼만 뺍니다) */
+export function findPlaneSpot<T extends { name: string }>(oreums: T[]): T | null {
+  return oreums.find((o) => o.name === PLANE_SPOT_NAME) ?? null;
 }
 
 /** 비행기가 나타나는 간격(초). globals.css 의 .felt-plane 반복 시간과 같아야 합니다 */

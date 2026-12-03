@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { COASTLINE, isInsidePolygon, MAP_WIDTH, project } from "./jeju-map";
 import {
-  airportFlight, JEJU_AIRPORT, PLANE_CYCLE_SECONDS, PLANE_FLIGHT_SECONDS, PLANE_START, planeFrames, planeKeyframesCss,
+  airportFlight, findPlaneSpot, JEJU_AIRPORT, PLANE_CYCLE_SECONDS, PLANE_FLIGHT_SECONDS, PLANE_START, planeFrames, planeKeyframesCss,
 } from "./plane-flight";
 
 describe("JEJU_AIRPORT", () => {
@@ -52,7 +52,20 @@ describe("planeFrames", () => {
 describe("planeKeyframesCss", () => {
   it("칸마다 자세를 적은 @keyframes 를 만든다", () => {
     const css = planeKeyframesCss("fly", [{ at: 0, x: 1, y: 2, rotate: 3, scale: 1, opacity: 1 }]);
-    expect(css).toBe("@keyframes fly{0%{transform:translate(1px,2px) rotate(3deg) scale(1);opacity:1}}");
+    expect(css).toBe("@keyframes fly{0%{transform:translate(1px,2px) rotate(3deg) scale(1);opacity:1;visibility:visible}}");
+  });
+
+  it("숨은 칸은 visibility 도 hidden (쉬는 동안 보이지 않는 비행기가 누르기를 가로채지 않게)", () => {
+    const css = planeKeyframesCss("fly", [{ at: 100, x: 0, y: 0, rotate: 0, scale: 0.2, opacity: 0 }]);
+    expect(css).toContain("opacity:0;visibility:hidden");
+  });
+});
+
+describe("findPlaneSpot", () => {
+  it("오름 목록에서 도두봉을 찾고, 없으면 null", () => {
+    const dodu = { id: 7, name: "도두봉" };
+    expect(findPlaneSpot([{ id: 1, name: "사라봉" }, dodu])).toBe(dodu);
+    expect(findPlaneSpot([{ id: 1, name: "사라봉" }])).toBeNull();
   });
 });
 

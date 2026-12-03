@@ -20,8 +20,10 @@ import {
   DEFAULT_MAP_FILTERS, DIFFICULTY_LABEL, hasLocation, MAP_FILTER_LABEL, MAP_FILTERS, mapFilterPrefix, matchesMapFilter,
   toggleMapFilter, type MapFilter, type Oreum,
 } from "@/lib/oreum";
+import { findPlaneSpot } from "@/lib/plane-flight";
 import { FeltPlane } from "./FeltPlane";
 import { MyLocationMarker } from "./MyLocationMarker";
+import { PlaneSpotCard } from "./PlaneSpotCard";
 import { difficultyBg, difficultyText } from "./ui";
 
 /** 내 위치를 찾지 못했을 때 지도 위에 잠깐 보여 줄 말 */
@@ -172,6 +174,9 @@ export function JejuMap({ oreums, selectedIds, highlightIds, onSelect, onBackgro
   // "우도" 글자는 섬 위쪽(북쪽 끝 위)에 — 섬 안에는 망동산 아이콘이 있어서
   const udoLabel = project(UDO_COASTLINE[0][0] + 0.009, UDO_COASTLINE[0][1]);
   const zoomed = view.scale > MIN_SCALE;
+  // 비행기를 눌렀을 때 뜨는 도두봉 안내 (lib/plane-flight.ts)
+  const [planeSpotOpen, setPlaneSpotOpen] = useState(false);
+  const planeSpot = useMemo(() => findPlaneSpot(oreums), [oreums]);
 
   return (
     <div
@@ -295,10 +300,29 @@ export function JejuMap({ oreums, selectedIds, highlightIds, onSelect, onBackgro
           <text x={peak.x} y={peak.y + 50} textAnchor="middle" fontFamily="var(--font-jua), sans-serif" fontSize="20" fill="#5F4A32">
             한라산
           </text>
-
-          {/* 북쪽 바다에서 공항으로 날아오는 펠트 비행기 (맨 위에 그려 섬 위로 지나가게) */}
-          <FeltPlane />
         </svg>
+
+        {/* 북쪽 바다에서 공항으로 날아오는 펠트 비행기. 시·읍·면 이름표(z-10) 위를 지나가도록 따로 한 겹(z-[12]) —
+            공항 자리에 "제주시" 이름표가 있어 섬 그림 안에 두면 휴대폰에서 거의 가려져 누를 수가 없어서.
+            확대 · 필터 버튼(z-20)보다는 아래. 펠트 필터는 위 svg 의 defs 를 함께 씁니다 */}
+        <svg viewBox={toViewBox(view)} aria-hidden="true" className="pointer-events-none absolute inset-0 z-[12] h-full w-full">
+          <FeltPlane zoom={view.scale} onClick={() => setPlaneSpotOpen(true)} />
+        </svg>
+
+        {/* 비행기를 누르면: 도두봉 비행기 구경 안내. "지도에서 보기"는 도두봉 상세를 열고(지도도 그쪽으로) 카드를 닫습니다 */}
+        {planeSpotOpen && (
+          <PlaneSpotCard
+            onShow={
+              planeSpot
+                ? () => {
+                    setPlaneSpotOpen(false);
+                    onSelect([planeSpot.id]);
+                  }
+                : undefined
+            }
+            onClose={() => setPlaneSpotOpen(false)}
+          />
+        )}
 
         {/* 시·읍·면 이름표 (섬 전체일 때) — 누르면 그 지역의 오름이 모두 보이게 확대합니다 */}
         {regionLabels.map(({ region, left, top }) => {
@@ -400,7 +424,8 @@ export function JejuMap({ oreums, selectedIds, highlightIds, onSelect, onBackgro
         {/* 가장자리 요소(오름 수 · 내 위치 · 범례 · 확대 버튼)는 테두리에서 16px 안쪽:
             바느질 점선(테두리 8px 안쪽, 2px)과 6px 띄웁니다 */}
         {/* 왼쪽 위: 지금 화면의 오름 수 · 내 위치 버튼 · (못 찾았을 때) 안내 */}
-        <div className="absolute left-4 right-16 top-4 z-20 flex flex-wrap items-center gap-1.5 md:right-auto">
+        {/* 줄 자체는 누르기를 통과시키고(빈 틈 아래로 지나가는 비행기 · 지도를 누를 수 있게) 버튼만 받습니다 */}
+        <div className="pointer-events-none absolute left-4 right-16 top-4 z-20 flex flex-wrap items-center gap-1.5 md:right-auto">
           <p data-label-obstacle className="felt pointer-events-none rounded-pill bg-white/90 px-3 py-1 font-display text-caption text-soil-800" aria-live="polite">
             {filters.size === 0
               ? "보고 싶은 난이도를 골라 주세요"
@@ -411,7 +436,7 @@ export function JejuMap({ oreums, selectedIds, highlightIds, onSelect, onBackgro
             data-label-obstacle
             onClick={me.locate}
             disabled={me.state.status === "locating"}
-            className="felt flex items-center gap-1 rounded-pill bg-white/90 px-3 py-1 font-display text-caption text-soil-800 transition-colors hover:bg-green-100 disabled:opacity-60"
+            className="felt pointer-events-auto flex items-center gap-1 rounded-pill bg-white/90 px-3 py-1 font-display text-caption text-soil-800 transition-colors hover:bg-green-100 disabled:opacity-60"
           >
             <LocateFixed size={14} strokeWidth={2.5} className="text-tangerine" aria-hidden="true" />
             {me.state.status === "locating" ? "찾는 중…" : "내 위치"}

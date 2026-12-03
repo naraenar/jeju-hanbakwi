@@ -231,7 +231,12 @@ body {
    칸이 시작되기 전에는 보이지 않게 opacity 0 */
 .felt-plane {
   opacity: 0;
+  visibility: hidden;
   animation: felt-plane-flight 60s step-end 1s infinite;
+  /* 지도 svg 는 누르기를 통과시키지만(pointer-events-none) 비행기만은 누를 수 있게.
+     visible: 투명 과녁도 받되, 숨은(visibility hidden) 동안은 받지 않음 */
+  pointer-events: visible;
+  cursor: pointer;
 }
 
 /* 상세 패널·시트가 부드럽게 나오기 */
