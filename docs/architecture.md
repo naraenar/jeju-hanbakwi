@@ -30,7 +30,7 @@
 |---|---|---|---|
 | 바깥에서 들어오는 곳 | `routers/` 주소 | `app/` 화면 | `screens/` 화면 |
 | 일을 하는 곳 | `services/` | `hooks/` | `controllers/` |
-| 바깥으로 나가는 곳 | `repo.py`(DB), `services/weather.py`, `services/plan_ai.py` | `lib/api.ts`(서버) | `api/api_client.dart`(서버) |
+| 바깥으로 나가는 곳 | `repo.py`(DB), `services/weather.py`, `services/plan_ai.py`, `services/gemini.py` | `lib/api.ts`(서버) | `api/api_client.dart`(서버) |
 | 여러 곳이 함께 쓰는 것 | `schemas.py`, `constants.py`, `config.py`, `deps.py` | `lib/types.ts`, `lib/format.ts`, `lib/brand.ts`, `components/` | `models/`, `format.dart`, `brand.dart`, `theme.dart`, `widgets/` |
 
 규칙은 "위에서 아래로만 부른다"입니다. 화면이 훅을 부르고 훅이 `api.ts` 를 부릅니다. `api.ts` 가 화면을 부르는 일은 없습니다.
@@ -45,7 +45,10 @@ routers/           주소 — 요청을 받아 넘기고 결과를 돌려주기�
   weather.py         /weather
   agent.py           /agent/plan
   me.py              /me, /me/favorites, /me/trips   (로그인 필요)
+  chat.py            /chat (오름 챗봇)
 services/          일
+  chat.py            오름 챗봇: 오름 목록 · 시각 · 날씨를 붙여 묻고, 주소 지우기 · DB 오름 카드 · 후기 검색 링크
+  gemini.py          Gemini 부르기 (검색 할당량이 없으면 검색 없이)
   planner.py         일정 짜기의 입구 (어떤 방식을 어떤 순서로 시도할지)
   plan_ai.py         AI 방식
   plan_rule.py       규칙 방식

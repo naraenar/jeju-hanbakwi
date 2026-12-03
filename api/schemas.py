@@ -2,7 +2,7 @@
 
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 
 class Spot(BaseModel):
@@ -114,3 +114,36 @@ class SunDay(BaseModel):
 
 class SunTimes(BaseModel):
     days: list[SunDay]                      # 오늘, 내일
+
+
+class ChatMessage(BaseModel):
+    role: Literal["user", "model"]          # 사용자 · 챗봇
+    text: str = Field(min_length=1, max_length=500)
+
+
+class ChatRequest(BaseModel):
+    """대화 전체 (화면이 들고 있다가 보냄). 마지막은 사용자 말"""
+
+    messages: list[ChatMessage] = Field(min_length=1, max_length=12)
+
+    @model_validator(mode="after")
+    def last_is_user(self):
+        if self.messages[-1].role != "user":
+            raise ValueError("마지막 말은 사용자(user)여야 합니다.")
+        return self
+
+
+class ChatOreum(BaseModel):
+    id: int
+    name: str
+
+
+class ChatLink(BaseModel):
+    title: str                              # 사이트 이름
+    url: str                                # Google 검색에서 실제로 찾은 쪽
+
+
+class ChatReply(BaseModel):
+    reply: str
+    oreums: list[ChatOreum]                 # 답에 나온 DB 의 오름 (최대 5)
+    links: list[ChatLink]                   # 실제 검색 결과 (최대 5)

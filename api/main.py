@@ -14,7 +14,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from config import settings
-from routers import oreums, spots, sun, system
+from routers import chat, oreums, spots, sun, system
 
 app = FastAPI(title="제주 한 바퀴 API", version="1.1.0")
 
@@ -33,3 +33,4 @@ app.include_router(system.router)   # /health
 app.include_router(spots.router)    # /meta, /spots
 app.include_router(oreums.router)   # /oreums, /oreum-courses
 app.include_router(sun.router)      # /sun-times
+app.include_router(chat.router)     # /chat
