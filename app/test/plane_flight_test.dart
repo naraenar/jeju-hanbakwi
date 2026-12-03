@@ -63,4 +63,12 @@ void main() {
     expect(landing.opacity, 0);
     expect(landing.rotate, inExclusiveRange(45, 90));
   });
+
+  test('1분 반복 가운데 앞 6.4초(약 10.7%)만 날고 나머지는 쉰다', () {
+    final f = airportFlight();
+    expect(planeCycle, const Duration(minutes: 1));
+    expect(f[f.length - 2].at, closeTo(6.4 / 60 * 100, 0.1));
+    expect(f.last.at, 100);
+    expect(f.last.opacity, 0);
+  });
 }

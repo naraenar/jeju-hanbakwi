@@ -14,8 +14,11 @@ const List<double> jejuAirport = [33.507, 126.493];
 /// 비행기가 처음 나타나는 곳: 지도 위쪽 바깥(북쪽 바다), 공항보다 조금 서쪽
 const MapPoint planeStart = MapPoint(360, -60);
 
-/// 한 번 날아오고 쉬는 데까지 걸리는 시간 (웹 globals.css 의 .felt-plane 과 같음)
-const Duration planeCycle = Duration(seconds: 16);
+/// 비행기가 나타나는 간격: 1분에 한 번 (웹의 PLANE_CYCLE_SECONDS · globals.css 의 .felt-plane 과 같음)
+const Duration planeCycle = Duration(seconds: 60);
+
+/// 한 번 날아오는 데 걸리는 시간. 나머지는 숨어서 쉽니다
+const Duration planeFlight = Duration(milliseconds: 6400);
 
 /// 한 칸의 자세. at 은 전체 반복 시간 가운데 몇 % 지점인지, rotate 는 도(°)
 class PlaneFrame {
@@ -75,5 +78,9 @@ int frameAt(List<PlaneFrame> frames, double progress) {
   return index;
 }
 
-/// 지도에 쓰는 비행 칸: 북쪽 바다 → 제주국제공항
-List<PlaneFrame> airportFlight() => planeFrames(planeStart, project(jejuAirport[0], jejuAirport[1]));
+/// 지도에 쓰는 비행 칸: 북쪽 바다 → 제주국제공항, 1분에 한 번
+List<PlaneFrame> airportFlight() => planeFrames(
+      planeStart,
+      project(jejuAirport[0], jejuAirport[1]),
+      flightShare: planeFlight.inMilliseconds / planeCycle.inMilliseconds * 100,
+    );

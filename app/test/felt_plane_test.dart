@@ -18,13 +18,15 @@ void main() {
   testWidgets('날아오는 동안 보이고, 공항에 닿으면 사라져 다음 반복까지 쉰다', (tester) async {
     await tester.pumpWidget(_onMap());
     expect(_plane(), findsOneWidget);
-    // 16초 반복의 앞 40%(6.4초) 동안 날고, 그 뒤로는 숨음
+    // 1분 반복의 앞 6.4초 동안 날고, 그 뒤로는 숨음
     await tester.pump(const Duration(seconds: 3));
     expect(_plane(), findsOneWidget);
-    await tester.pump(const Duration(seconds: 4));
+    await tester.pump(const Duration(seconds: 4)); // 7초
     expect(_plane(), findsNothing);
-    // 다음 반복에서 다시 나타남
-    await tester.pump(const Duration(seconds: 10));
+    await tester.pump(const Duration(seconds: 30)); // 37초: 아직 쉬는 중
+    expect(_plane(), findsNothing);
+    // 1분이 지나 다음 반복에서 다시 나타남
+    await tester.pump(const Duration(seconds: 25)); // 62초
     expect(_plane(), findsOneWidget);
     await tester.pumpWidget(const SizedBox()); // 반복 시계 정리
   });
