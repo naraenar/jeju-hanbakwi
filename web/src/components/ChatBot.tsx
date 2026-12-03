@@ -7,6 +7,7 @@ import { ArrowUp, ExternalLink, RotateCcw, X } from "lucide-react";
 import { BRAND } from "@/lib/brand";
 import { MAX_TEXT, replyParts, type ChatTurn } from "@/lib/chat";
 import { useChat } from "@/hooks/useChat";
+import { ChatKeyForm } from "./ChatKeyForm";
 import { Dolharubang } from "./Dolharubang";
 import { secondaryButton } from "./ui";
 
@@ -68,7 +69,7 @@ export function ChatBot({ onOpen, detailOpen = false }: Props) {
 
           <div className="flex-1 space-y-3 overflow-y-auto px-4 py-4" aria-live="polite">
             <Bubble role="model">{BRAND.chat.hello}</Bubble>
-            {chat.turns.length === 0 && (
+            {chat.turns.length === 0 && !chat.needsKey && (
               <div className="flex flex-wrap gap-2">
                 {BRAND.chat.examples.map((q) => (
                   <button key={q} type="button" onClick={() => submit(q)} className="rounded-pill bg-green-100 px-3 py-1.5 text-left text-caption text-soil-800 hover:bg-green-200">
@@ -103,33 +104,50 @@ export function ChatBot({ onOpen, detailOpen = false }: Props) {
             <div ref={endRef} />
           </div>
 
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              submit(draft);
-            }}
-            className="space-y-1 border-t-2 border-dashed border-soil-200 px-3 pb-3 pt-2"
-          >
-            <div className="flex items-center gap-2">
-              <input
-                value={draft}
-                onChange={(e) => setDraft(e.target.value)}
-                maxLength={MAX_TEXT}
-                placeholder={BRAND.chat.placeholder}
-                aria-label={BRAND.chat.placeholder}
-                className="h-11 min-w-0 flex-1 rounded-pill border-[3px] border-green-300 bg-white px-4 text-body text-soil-900 placeholder:text-soil-500 focus:border-green-600 focus:outline-none"
-              />
-              <button
-                type="submit"
-                disabled={sending || !draft.trim()}
-                aria-label="보내기"
-                className="felt flex size-11 shrink-0 items-center justify-center rounded-full bg-green-500 text-soil-900 hover:bg-green-400 disabled:opacity-40"
-              >
-                <ArrowUp size={20} strokeWidth={2.5} />
-              </button>
-            </div>
-            <p className="px-2 text-[11px] text-soil-500">{BRAND.chat.note}</p>
-          </form>
+          {chat.needsKey ? (
+            <ChatKeyForm onSave={chat.saveKey} />
+          ) : (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                submit(draft);
+              }}
+              className="space-y-1 border-t-2 border-dashed border-soil-200 px-3 pb-3 pt-2"
+            >
+              <div className="flex items-center gap-2">
+                <input
+                  value={draft}
+                  onChange={(e) => setDraft(e.target.value)}
+                  maxLength={MAX_TEXT}
+                  placeholder={BRAND.chat.placeholder}
+                  aria-label={BRAND.chat.placeholder}
+                  className="h-11 min-w-0 flex-1 rounded-pill border-[3px] border-green-300 bg-white px-4 text-body text-soil-900 placeholder:text-soil-500 focus:border-green-600 focus:outline-none"
+                />
+                <button
+                  type="submit"
+                  disabled={sending || !draft.trim()}
+                  aria-label="보내기"
+                  className="felt flex size-11 shrink-0 items-center justify-center rounded-full bg-green-500 text-soil-900 hover:bg-green-400 disabled:opacity-40"
+                >
+                  <ArrowUp size={20} strokeWidth={2.5} />
+                </button>
+              </div>
+              <div className="flex flex-wrap items-center gap-x-2 px-2 text-[11px] text-soil-500">
+                {/* 서버 키로는 하루 3번 — 남은 횟수를 미리 알려 줍니다. 본인 키로 묻는 중이면 지울 수 있게 */}
+                {chat.hasKey ? (
+                  <>
+                    <span className="text-green-800">{BRAND.chat.usingKey}</span>
+                    <button type="button" onClick={chat.forgetKey} className="underline hover:text-soil-800">
+                      {BRAND.chat.forgetKey}
+                    </button>
+                  </>
+                ) : (
+                  <span className="text-green-800">{BRAND.chat.remaining(chat.remaining)}</span>
+                )}
+                <span>· {BRAND.chat.note}</span>
+              </div>
+            </form>
+          )}
         </section>
       )}
     </>

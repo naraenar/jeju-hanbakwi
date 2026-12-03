@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { fetchOreumCourses, fetchOreums, fetchSunTimes, toOreum, type OreumResponse } from "./api";
+import { ChatKeyRejected, fetchOreumCourses, fetchOreums, fetchSunTimes, postChat, toOreum, type OreumResponse } from "./api";
 
 const DARANGSHI: OreumResponse = {
   id: 86, name: "다랑쉬", city: "제주시", region: "제주시 구좌읍", area: "동",
@@ -82,5 +82,25 @@ describe("fetchSunTimes", () => {
   it("날씨 서비스가 멈추면(503) 오류를 던진다 — 화면은 카드를 감춤", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => new Response("{}", { status: 503 })));
     await expect(fetchSunTimes()).rejects.toThrow("503");
+  });
+});
+
+describe("postChat (본인 키)", () => {
+  const question = [{ role: "user" as const, text: "추천해 줘" }];
+  const reply = { reply: "네", oreums: [], links: [] };
+
+  it("본인 키가 있을 때만 X-Gemini-Key 머리글로 보낸다", async () => {
+    const fetchMock = vi.fn(async () => new Response(JSON.stringify(reply)));
+    vi.stubGlobal("fetch", fetchMock);
+    await postChat(question);
+    await postChat(question, "my-key");
+    const headers = fetchMock.mock.calls.map((call) => ((call as unknown[])[1] as RequestInit).headers as Record<string, string>);
+    expect(headers[0]["X-Gemini-Key"]).toBeUndefined();
+    expect(headers[1]["X-Gemini-Key"]).toBe("my-key");
+  });
+
+  it("400 이면 키가 거절됐다는 따로 된 오류", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("{}", { status: 400 })));
+    await expect(postChat(question, "wrong")).rejects.toBeInstanceOf(ChatKeyRejected);
   });
 });

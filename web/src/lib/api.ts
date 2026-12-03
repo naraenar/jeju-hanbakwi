@@ -152,19 +152,24 @@ export async function fetchSunTimes(): Promise<SunDayTimes[]> {
   return toSunDays(await getJson<SunTimesResponse>("/sun-times"));
 }
 
-/** 오름 챗봇 (POST /chat). 대화는 서버에 저장되지 않아 화면이 들고 있다가 통째로 보냅니다 */
-export async function postChat(messages: ChatMessage[]): Promise<ChatReply> {
+/** 사용자가 넣은 본인 Gemini 키를 Gemini 가 받지 않음 (서버의 400). 화면은 키를 지우고 다시 받습니다 */
+export class ChatKeyRejected extends Error {}
+
+/**
+ * 오름 챗봇 (POST /chat). 대화는 서버에 저장되지 않아 화면이 들고 있다가 통째로 보냅니다.
+ * apiKey(사용자 본인 키)가 있으면 X-Gemini-Key 머리글로 보내고, 서버는 그 키로만 Gemini 를 부릅니다.
+ */
+export async function postChat(messages: ChatMessage[], apiKey?: string): Promise<ChatReply> {
+  const headers: Record<string, string> = { "Content-Type": "application/json" };
+  if (apiKey) headers["X-Gemini-Key"] = apiKey;
   let res: Response;
   try {
-    res = await fetch(`${API_URL}/chat`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ messages }),
-    });
+    res = await fetch(`${API_URL}/chat`, { method: "POST", headers, body: JSON.stringify({ messages }) });
   } catch {
     throw new Error("서버에 연결하지 못했어요. 서버가 켜져 있는지 확인해 주세요.");
   }
   if (res.status === 503) throw new Error("챗봇이 잠시 쉬고 있어요. 조금 뒤에 다시 물어봐 주세요.");
+  if (res.status === 400) throw new ChatKeyRejected("입력한 Gemini API 키를 쓸 수 없어요. 키를 다시 확인해 주세요.");
   if (!res.ok) throw new Error(`서버가 오류를 돌려줬어요 (${res.status}).`);
   return (await res.json()) as ChatReply;
 }
