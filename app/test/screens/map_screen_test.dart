@@ -75,7 +75,7 @@ void main() {
     expect(find.text('지도 위 오름 4곳'), findsOneWidget);
   });
 
-  testWidgets('지도 자료 출처는 지도 왼쪽 아래 끝, 추천받기는 그 위', (tester) async {
+  testWidgets('지도 자료 출처는 지도 왼쪽 아래 끝, 추천받기 버튼은 없음', (tester) async {
     await pumpApp(tester);
     final credit = find.text('© OpenStreetMap contributors');
     expect(credit, findsOneWidget);
@@ -83,7 +83,7 @@ void main() {
     final label = tester.getRect(find.text('지도 자료 '));
     expect(label.left - map.left, lessThan(20));
     expect(map.bottom - label.bottom, lessThan(24));
-    expect(tester.getRect(find.text(Brand.recommend)).bottom, lessThan(label.top));
+    expect(find.text('추천받기'), findsNothing);
   });
 }
 

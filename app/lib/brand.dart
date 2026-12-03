@@ -5,7 +5,6 @@ class Brand {
   static const String tagline = '제주 오름 길잡이';
   static const String greeting = '오늘은 어느 오롬?';
   static const String description = '제주의 오름을 지도에서 골라 보세요. 망설여지면 추천받아도 좋아요.';
-  static const String recommend = '추천받기';
   static const String searchPlaceholder = '오름 이름이나 지역을 입력해 보세요';
   /// 일출 · 일몰 명소 추천 문구 (웹 brand.ts 의 sunSpots)
   static const sunSpots = (
