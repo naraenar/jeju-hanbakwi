@@ -185,5 +185,14 @@ void main() {
       final l = spreadLabels([LabelBox(370, 270, 60, 20)], boundsW: 400, boundsH: 300, obstacles: [button]).single;
       expect(overlap(l, button), isFalse);
     });
+
+    test('내 위치(toCenter)와 겹친 이름표는 바깥이 아니라 지도 가운데 쪽으로 비켜난다', () {
+      // 지도 왼쪽 위의 인형: 이름표가 인형보다 살짝 왼쪽에 있어도 바다 쪽(왼쪽)이 아니라 가운데로
+      final me = LabelBox(100, 80, 40, 50, toCenter: true);
+      final l = spreadLabels([LabelBox(95, 80, 60, 20)], boundsW: 400, boundsH: 300, obstacles: [me]).single;
+      expect(overlap(l, me), isFalse);
+      double far(double x, double y) => (Offset(x, y) - const Offset(200, 150)).distance;
+      expect(far(l.x, l.y), lessThan(far(95, 80)));
+    });
   });
 }

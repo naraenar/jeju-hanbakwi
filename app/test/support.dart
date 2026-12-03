@@ -1,6 +1,7 @@
 // 테스트에서 함께 쓰는 도우미: 오름 JSON 만들기, 서버 없이 화면을 시험하는 가짜 ApiClient.
 
 import 'package:jeju_hanbakwi/api/api_client.dart';
+import 'package:jeju_hanbakwi/location/locator.dart';
 import 'package:jeju_hanbakwi/models/oreum.dart';
 import 'package:jeju_hanbakwi/models/sun_times.dart';
 
@@ -161,5 +162,33 @@ class FakeApi extends ApiClient {
   Future<List<CourseLevel>> getOreumCourses() async {
     if (fail) throw _down;
     return [for (final l in coursesJson()['levels'] as List) CourseLevel.fromJson(l as Map<String, dynamic>)];
+  }
+}
+
+/// 제주시청 (지도 안)과 서울시청 (지도 밖)
+const LatLng jejuCityHall = (lat: 33.4996, lng: 126.5312);
+const LatLng seoulCityHall = (lat: 37.5663, lng: 126.9779);
+
+/// 가짜 위치 기능: 정해 둔 결과를 돌려주고, 몇 번 불렸는지 셉니다
+class FakeLocator extends Locator {
+  FakeLocator({this.result = (outcome: LocateOutcome.found, where: jejuCityHall), this.granted});
+
+  LocateResult result;
+
+  /// 이미 허용한 위치 (null 이면 허용 안 함)
+  LatLng? granted;
+  int locateCalls = 0;
+  int grantedCalls = 0;
+
+  @override
+  Future<LocateResult> locate() async {
+    locateCalls++;
+    return result;
+  }
+
+  @override
+  Future<LatLng?> grantedLocation() async {
+    grantedCalls++;
+    return granted;
   }
 }

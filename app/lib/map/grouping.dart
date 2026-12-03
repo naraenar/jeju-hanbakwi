@@ -84,11 +84,23 @@ List<RegionGroup<T>> groupByRegion<T>(
 
 /// 화면 위 이름표 상자 (px). x, y 는 가운데
 class LabelBox {
-  LabelBox(this.x, this.y, this.w, this.h);
+  LabelBox(this.x, this.y, this.w, this.h, {this.toCenter = false});
   double x;
   double y;
   final double w;
   final double h;
+
+  /// 장애물일 때: 겹친 이름표를 덜 겹친 쪽이 아니라 지도 가운데 쪽으로 비키게 (내 위치 인형 — 바깥으로 밀면 바다로 나가서)
+  final bool toCenter;
+}
+
+/// 이름표 l 이 장애물 o 를 넘어 가운데 쪽으로 비켜날 때 x · y 로 각각 옮길 양 (작은 쪽을 고릅니다)
+({double dx, double dy}) _moveTowardCenter(LabelBox l, LabelBox o, double boundsW, double boundsH, double gap) {
+  final reachX = (l.w + o.w) / 2 + gap;
+  final reachY = (l.h + o.h) / 2 + gap;
+  final dx = boundsW / 2 >= o.x ? o.x + reachX - l.x : o.x - reachX - l.x;
+  final dy = boundsH / 2 >= o.y ? o.y + reachY - l.y : o.y - reachY - l.y;
+  return dy.abs() <= dx.abs() ? (dx: 0, dy: dy) : (dx: dx, dy: 0);
 }
 
 /// 겹치는 이름표끼리 조금씩 밀어내 자리를 폅니다 (작은 화면에서 구좌읍 · 성산읍 · 조천읍처럼 가까운 지역).
@@ -117,7 +129,11 @@ List<LabelBox> spreadLabels(
         final oy = (l.h + o.h) / 2 + gap - (l.y - o.y).abs();
         if (ox <= 0 || oy <= 0) continue;
         moved = true;
-        if (oy < ox) {
+        if (o.toCenter) {
+          final m = _moveTowardCenter(l, o, boundsW, boundsH, gap);
+          l.x += m.dx;
+          l.y += m.dy;
+        } else if (oy < ox) {
           l.y += l.y < o.y ? -oy : oy;
         } else {
           l.x += l.x < o.x ? -ox : ox;

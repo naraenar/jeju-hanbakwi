@@ -8,7 +8,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../brand.dart';
 import '../controllers/map_controller.dart';
+import '../controllers/my_location_controller.dart';
 import '../map/grouping.dart';
 import '../map/jeju_map.dart';
 import '../map/jeju_regions.dart';
@@ -19,6 +21,7 @@ import '../theme.dart';
 import 'difficulty_badge.dart';
 import 'felt_paint.dart';
 import 'island_painter.dart';
+import 'tangerine_friend.dart';
 
 /// 지도에 그릴 수 있는 오름과 그 지도 좌표
 class _Located {
@@ -36,6 +39,7 @@ class JejuMap extends StatefulWidget {
     required this.highlightIds,
     required this.onSelect,
     required this.onBackgroundTap,
+    required this.myLocation,
   });
 
   /// 오름 전체 — 위경도가 있는 오름만 아이콘으로 그립니다
@@ -53,6 +57,9 @@ class JejuMap extends StatefulWidget {
 
   /// 지도의 빈 곳을 눌렀을 때 — 열린 상세 닫기
   final VoidCallback onBackgroundTap;
+
+  /// 내 위치 (버튼을 누르면 찾고, 찾으면 감귤 모자 인형을 그림)
+  final MyLocationController myLocation;
 
   @override
   State<JejuMap> createState() => _JejuMapState();
@@ -76,9 +83,16 @@ class _JejuMapState extends State<JejuMap> {
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: widget.controller,
+      listenable: Listenable.merge([widget.controller, widget.myLocation]),
       builder: (context, _) {
         final c = widget.controller;
+        final me = widget.myLocation;
+        final meNote = switch (me.status) {
+          MyLocationStatus.outside => Brand.myLocation.outside,
+          MyLocationStatus.denied => Brand.myLocation.denied,
+          MyLocationStatus.unavailable => Brand.myLocation.unavailable,
+          _ => null,
+        };
         final view = c.view;
         // 켜 둔 필터에 맞는 오름 (상세가 열린 오름은 필터와 상관없이 남겨 둡니다) 중 창 안에 있는 것
         final shown = _located.where((l) => matchesMapFilter(l.oreum, c.filters) || widget.selectedIds.contains(l.oreum.id));
@@ -87,11 +101,16 @@ class _JejuMapState extends State<JejuMap> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _CountPill(
-              text: c.filters.isEmpty
-                  ? '보고 싶은 난이도를 골라 주세요'
-                  : '${c.zoomed ? '이 화면의' : '지도 위'} ${mapFilterPrefix(c.filters)}오름 ${visible.length}곳',
-            ),
+            // 지금 화면의 오름 수 · 내 위치 버튼 · (못 찾았을 때) 안내
+            Wrap(spacing: 6, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
+              _CountPill(
+                text: c.filters.isEmpty
+                    ? '보고 싶은 난이도를 골라 주세요'
+                    : '${c.zoomed ? '이 화면의' : '지도 위'} ${mapFilterPrefix(c.filters)}오름 ${visible.length}곳',
+              ),
+              _LocateButton(locating: me.status == MyLocationStatus.locating, onTap: me.locate),
+              if (meNote != null) _NotePill(text: meNote),
+            ]),
             const SizedBox(height: 8),
             AspectRatio(
               aspectRatio: mapWidth / mapHeight,
@@ -119,12 +138,28 @@ class _JejuMapState extends State<JejuMap> {
       return Offset(f.left * size.width, f.top * size.height);
     }
 
+    // 내 위치 인형: 발끝(아래 가운데)이 내 위치. 섬 전체일 때는 이름표가 인형 위로(인형을 먼저), 확대했을 때는 오름 아이콘 위
+    final where = widget.myLocation.status == MyLocationStatus.ok ? widget.myLocation.where : null;
+    final mePoint = where == null ? null : project(where.lat, where.lng);
+    final mePx = mePoint != null && isInView(view, mePoint) ? toPx(mePoint) : null;
+    final meMarker = [
+      if (mePx != null)
+        Positioned(left: mePx.dx - MyLocationMarker.width / 2, top: mePx.dy - MyLocationMarker.height, child: const MyLocationMarker()),
+    ];
+    // 이름표가 비켜 갈 인형 자리 (지도 가운데 쪽으로 비키게)
+    final meBox = mePx == null
+        ? null
+        : LabelBox(mePx.dx, mePx.dy - MyLocationMarker.height / 2, MyLocationMarker.width, MyLocationMarker.height, toCenter: true);
+
     final layers = <Widget>[
       Positioned.fill(child: CustomPaint(painter: IslandPainter(view: view, regionMode: regionMode))),
-      if (regionMode)
-        ..._regionLabels(size, visible, toPx)
-      else
+      if (regionMode) ...[
+        ...meMarker,
+        ..._regionLabels(size, visible, toPx, meBox),
+      ] else ...[
         ..._markers(size, visible, toPx),
+        ...meMarker,
+      ],
       // 테두리 바느질 점선은 늘 맨 위 (확대해도 섬 그림 · 아이콘이 덮지 않게)
       const Positioned.fill(child: StitchBorder(color: AppColors.soil300)),
       Positioned(right: _ZoomButtons.right, bottom: _ZoomButtons.bottom, child: _ZoomButtons(controller: c)),
@@ -167,7 +202,7 @@ class _JejuMapState extends State<JejuMap> {
   }
 
   /// 섬 전체일 때: 시·읍·면 이름표. 누르면 그 지역 오름이 모두 보이게 확대합니다
-  List<Widget> _regionLabels(Size size, List<_Located> visible, Offset Function(MapPoint) toPx) {
+  List<Widget> _regionLabels(Size size, List<_Located> visible, Offset Function(MapPoint) toPx, LabelBox? meBox) {
     final groups = groupByRegion<_Located>(visible, (l) => l.oreum.region, (l) => l.point);
     // 작은 화면에서는 글자를 줄이고, 그래도 겹치는 이름표는 조금씩 밀어 자리를 폅니다 (spreadLabels)
     final compact = size.width < 520;
@@ -189,6 +224,7 @@ class _JejuMapState extends State<JejuMap> {
     final bottom = size.height - _ZoomButtons.bottom;
     final obstacles = [
       LabelBox(right - _ZoomButtons.size / 2, bottom - buttonsH / 2, _ZoomButtons.size, buttonsH),
+      ?meBox,
     ];
     final spread = spreadLabels(boxes, boundsW: size.width, boundsH: size.height, obstacles: obstacles);
 
@@ -259,17 +295,61 @@ class _CountPill extends StatelessWidget {
   final String text;
 
   @override
-  Widget build(BuildContext context) => Align(
-        alignment: Alignment.centerLeft,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-          decoration: BoxDecoration(
-            color: AppColors.white,
-            borderRadius: BorderRadius.circular(AppRadius.pill),
-            boxShadow: feltShadow,
-          ),
-          child: Semantics(liveRegion: true, child: Text(text, style: displayText(AppText.caption, color: AppColors.soil800))),
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+        decoration: BoxDecoration(
+          color: AppColors.white,
+          borderRadius: BorderRadius.circular(AppRadius.pill),
+          boxShadow: feltShadow,
         ),
+        child: Semantics(liveRegion: true, child: Text(text, style: displayText(AppText.caption, color: AppColors.soil800))),
+      );
+}
+
+/// "내 위치" 버튼 (누를 때만 위치 권한을 묻습니다)
+class _LocateButton extends StatelessWidget {
+  const _LocateButton({required this.locating, required this.onTap});
+  final bool locating;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Material(
+        color: AppColors.white,
+        borderRadius: BorderRadius.circular(AppRadius.pill),
+        elevation: 0,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(AppRadius.pill),
+          onTap: locating ? null : onTap,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+            decoration: BoxDecoration(borderRadius: BorderRadius.circular(AppRadius.pill), boxShadow: feltShadow, color: AppColors.white),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              const Icon(Icons.my_location, size: 14, color: AppColors.tangerine),
+              const SizedBox(width: 4),
+              Text(
+                locating ? Brand.myLocation.locating : Brand.myLocation.button,
+                style: displayText(AppText.caption, color: AppColors.soil800.withValues(alpha: locating ? 0.6 : 1)),
+              ),
+            ]),
+          ),
+        ),
+      );
+}
+
+/// 내 위치를 못 그렸을 때의 안내 (제주 밖 · 권한 거절 · 못 찾음)
+class _NotePill extends StatelessWidget {
+  const _NotePill({required this.text});
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+        decoration: BoxDecoration(
+          color: AppColors.white.withValues(alpha: 0.95),
+          borderRadius: BorderRadius.circular(AppRadius.pill),
+          boxShadow: feltShadow,
+        ),
+        child: Semantics(liveRegion: true, child: Text(text, style: bodyText(AppText.caption))),
       );
 }
 

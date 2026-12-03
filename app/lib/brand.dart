@@ -18,6 +18,15 @@ class Brand {
     tipTitle: '돌하르방의 오름 이야기',
   );
 
+  /// 내 위치 버튼 · 안내 (웹 JejuMap 의 MY_LOCATION_NOTE)
+  static const myLocation = (
+    button: '내 위치',
+    locating: '찾는 중…',
+    outside: '지금은 제주 밖에 있어서 지도에 그리지 못했어요.',
+    denied: '위치 권한을 허용하면 내 위치가 보여요.',
+    unavailable: '내 위치를 찾지 못했어요. 잠시 뒤 다시 눌러 주세요.',
+  );
+
   static const String footerNote =
       '오름 정보는 공공데이터포털의 제주특별자치도 오름현황 등을 바탕으로 했어요. '
       '공공데이터에 위치가 없는 오름의 지도 위치는 © OpenStreetMap contributors 의 자료예요. '

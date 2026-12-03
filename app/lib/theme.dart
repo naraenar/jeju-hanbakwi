@@ -41,6 +41,10 @@ class AppColors {
   static const mapWave = Color(0xFFBFE6F3);
   static const mapSand = Color(0xFFF6EBD2);
   static const tangerine = Color(0xFFFF9A2E);
+  static const tangerineLight = Color(0xFFFFC27A);
+  // 감귤 모자 친구 (내 위치): 하늘색 펠트 옷 · 살빛
+  static const sky = Color(0xFF7CC4E4);
+  static const skin = Color(0xFFF7D7B8);
   static const boat = Color(0xFFFF9F6B);
   static const sun = Color(0xFFFFD15C);
 

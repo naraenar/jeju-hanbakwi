@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import '../app_scope.dart';
 import '../brand.dart';
 import '../controllers/map_controller.dart';
+import '../controllers/my_location_controller.dart';
 import '../controllers/oreums_controller.dart';
 import '../controllers/search_controller.dart';
 import '../controllers/sun_spots_controller.dart';
@@ -32,6 +33,10 @@ class HomeShell extends StatefulWidget {
 class _HomeShellState extends State<HomeShell> {
   OreumsController? _oreums;
   late SunSpotsController _sun;
+  late MyLocationController _me;
+
+  /// 마지막으로 지도를 옮겨 간 내 위치 번호 (지도를 움직일 때마다 되돌리지 않게, 새로 찾았을 때만)
+  int _shownLocation = 0;
   final JejuMapController _map = JejuMapController();
   final OreumSearchController _search = OreumSearchController();
   late ShellController _shell;
@@ -46,6 +51,7 @@ class _HomeShellState extends State<HomeShell> {
     final scope = AppScope.of(context);
     _oreums = OreumsController(api: scope.api)..load();
     _sun = SunSpotsController(api: scope.api, clock: scope.clock)..load();
+    _me = MyLocationController(locator: scope.locator)..addListener(_onLocationChanged);
     _shell = scope.shell..addListener(_onShellChanged);
   }
 
@@ -54,6 +60,7 @@ class _HomeShellState extends State<HomeShell> {
     _shell.removeListener(_onShellChanged);
     _oreums?.dispose();
     _sun.dispose();
+    _me.dispose();
     _map.dispose();
     _search.dispose();
     super.dispose();
@@ -74,6 +81,14 @@ class _HomeShellState extends State<HomeShell> {
     });
   }
 
+  /// 내 위치를 새로 찾으면 그쪽으로 지도를 옮깁니다 (섬 전체일 때는 확대해서)
+  void _onLocationChanged() {
+    final where = _me.where;
+    if (_me.found == _shownLocation || where == null) return;
+    _shownLocation = _me.found;
+    _map.reveal(project(where.lat, where.lng));
+  }
+
   @override
   Widget build(BuildContext context) {
     final oreums = _oreums!;
@@ -82,18 +97,20 @@ class _HomeShellState extends State<HomeShell> {
       builder: (context, _) => Scaffold(
         appBar: AppBar(
           titleSpacing: 16,
-          title: Row(children: [
-            const OreumMark(size: 40),
-            const SizedBox(width: 8),
-            Text(Brand.name, style: displayText(AppText.title)),
-          ]),
+          title: Row(
+            children: [
+              const OreumMark(size: 40),
+              const SizedBox(width: 8),
+              Text(Brand.name, style: displayText(AppText.title)),
+            ],
+          ),
           // 아래쪽 바느질 선
           bottom: const PreferredSize(preferredSize: Size.fromHeight(2), child: _DashedLine()),
         ),
         body: IndexedStack(
           index: _shell.tab,
           children: [
-            MapScreen(oreums: oreums, map: _map, search: _search, sun: _sun),
+            MapScreen(oreums: oreums, map: _map, search: _search, sun: _sun, myLocation: _me),
             CourseScreen(oreums: oreums),
             SearchScreen(oreums: oreums, search: _search),
           ],
@@ -118,10 +135,10 @@ class _DashedLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SizedBox(
-        height: 2,
-        width: double.infinity,
-        child: CustomPaint(painter: _DashedLinePainter()),
-      );
+    height: 2,
+    width: double.infinity,
+    child: CustomPaint(painter: _DashedLinePainter()),
+  );
 }
 
 class _DashedLinePainter extends CustomPainter {

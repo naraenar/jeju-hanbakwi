@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'api/api_client.dart';
+import 'location/locator.dart';
 
 /// 하단 탭 이동과, 어떤 오름의 상세를 열지 들고 있는 작은 컨트롤러.
 /// 코스 · 검색 탭에서 오름을 고르면 지도 탭으로 옮겨 그 오름 상세를 엽니다 (웹에서 지도 쪽으로 스크롤하는 것과 같음).
@@ -42,13 +43,16 @@ class ShellController extends ChangeNotifier {
 /// 화면 어디서든 api 와 탭 컨트롤러를 꺼내 쓰게 해 주는 통로.
 /// (provider 같은 패키지 없이 Flutter 기본 InheritedWidget 만 씁니다.)
 class AppScope extends InheritedWidget {
-  const AppScope({super.key, required this.api, required this.shell, required this.clock, required super.child});
+  const AppScope({super.key, required this.api, required this.shell, required this.clock, required this.locator, required super.child});
 
   final ApiClient api;
   final ShellController shell;
 
   /// 지금 시각 (일출 · 일몰 명소 추천). 테스트에서 정한 시각을 넣으려고 밖에서 받습니다
   final DateTime Function() clock;
+
+  /// 휴대폰 · 웹의 위치 기능 (테스트에서는 가짜)
+  final Locator locator;
 
   static AppScope of(BuildContext context) {
     final scope = context.dependOnInheritedWidgetOfExactType<AppScope>();
