@@ -33,6 +33,10 @@ void main() {
     expect(c.found, 0);
     // 찾기를 마칠 때마다 번호가 올라 같은 결과가 거듭 나와도 화면이 반응할 수 있음
     expect(c.attempts, 3);
+    // 앱을 열 때 저절로 찾은 것과 버튼으로 누른 것을 구분
+    expect(c.byUser, isFalse);
+    await c.locate(byUser: true);
+    expect(c.byUser, isTrue);
   });
 
   test('못 찾았을 때 대신 맞출 곳(제주대학교 아라캠퍼스)은 제주 지도 안', () {

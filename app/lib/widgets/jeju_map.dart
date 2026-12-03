@@ -88,12 +88,8 @@ class _JejuMapState extends State<JejuMap> {
       builder: (context, _) {
         final c = widget.controller;
         final me = widget.myLocation;
-        // 권한 거절은 안내 창(home_shell.dart)으로 알려서 여기엔 글을 두지 않음
-        final meNote = switch (me.status) {
-          MyLocationStatus.outside => Brand.myLocation.outside,
-          MyLocationStatus.unavailable => Brand.myLocation.fallback,
-          _ => null,
-        };
+        // 권한 거절 · 제주 밖은 안내 창 · 토스트(home_shell.dart)로 알려서 지도 위엔 글을 두지 않음
+        final meNote = me.status == MyLocationStatus.unavailable ? Brand.myLocation.fallback : null;
         // 켜 둔 필터에 맞는 오름 (상세가 열린 오름은 필터와 상관없이 남겨 둡니다)
         final shown = _located.where((l) => matchesMapFilter(l.oreum, c.filters) || widget.selectedIds.contains(l.oreum.id));
 
@@ -138,7 +134,7 @@ class _JejuMapState extends State<JejuMap> {
             Positioned(
               left: 12,
               bottom: 22,
-              child: _LocateButton(locating: me.status == MyLocationStatus.locating, onTap: me.locate),
+              child: _LocateButton(locating: me.status == MyLocationStatus.locating, onTap: () => me.locate(byUser: true)),
             ),
           ]);
         });
@@ -354,7 +350,7 @@ class _LocateButton extends StatelessWidget {
       );
 }
 
-/// 내 위치를 못 그렸을 때의 안내 (제주 밖 · 못 찾아 제주대 기준)
+/// 내 위치를 못 찾아 제주대 기준으로 맞췄을 때의 안내
 class _NotePill extends StatelessWidget {
   const _NotePill({required this.text});
   final String text;

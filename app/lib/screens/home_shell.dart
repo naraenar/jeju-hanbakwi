@@ -120,12 +120,22 @@ class _HomeShellState extends State<HomeShell> {
   }
 
   /// 내 위치를 새로 찾으면 그쪽으로 지도를 옮깁니다 (섬 전체일 때는 확대해서).
-  /// 권한이 꺼져 있으면 설정에서 허용하라는 안내 창, 권한은 있는데 못 찾았으면 제주대학교 아라캠퍼스로 맞춥니다
+  /// 권한이 꺼져 있으면: 앱을 열 때는 설정에서 허용하라는 안내 창, 버튼을 눌렀을 때는 토스트 경고만.
+  /// 제주 밖이면 버튼을 눌렀을 때만 토스트 경고. 권한은 있는데 못 찾았으면 제주대학교 아라캠퍼스로 맞춥니다
   void _onLocationChanged() {
     if (_me.attempts != _handledAttempt && _me.status != MyLocationStatus.locating) {
       _handledAttempt = _me.attempts;
-      if (_me.status == MyLocationStatus.denied) _showPermissionDialog();
-      if (_me.status == MyLocationStatus.unavailable) _map.reveal(project(fallbackWhere.lat, fallbackWhere.lng));
+      switch (_me.status) {
+        case MyLocationStatus.denied when _me.byUser:
+          _toast(Brand.myLocation.deniedToast);
+        case MyLocationStatus.denied:
+          _showPermissionDialog();
+        case MyLocationStatus.outside when _me.byUser:
+          _toast(Brand.myLocation.outsideToast);
+        case MyLocationStatus.unavailable:
+          _map.reveal(project(fallbackWhere.lat, fallbackWhere.lng));
+        default:
+      }
     }
     final where = _me.where;
     if (_me.found != _shownLocation && where != null) {
@@ -133,6 +143,19 @@ class _HomeShellState extends State<HomeShell> {
       _map.reveal(project(where.lat, where.lng));
     }
     _maybeShowSun();
+  }
+
+  /// 화면 아래에 잠깐 뜨는 경고 (탭바 위, 3초 뒤 사라짐). 연달아 누르면 앞의 것은 바로 치웁니다
+  void _toast(String text) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(
+        content: Text(text, style: bodyText(AppText.body, color: AppColors.white)),
+        backgroundColor: AppColors.soil900,
+        behavior: SnackBarBehavior.floating,
+        duration: const Duration(seconds: 3),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.inner)),
+      ));
   }
 
   /// 위치 권한이 꺼져 있을 때: 설정에서 허용하라는 안내 창 (휴대폰은 "설정 열기"로 바로 이동)

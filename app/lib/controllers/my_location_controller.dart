@@ -27,8 +27,12 @@ class MyLocationController extends ChangeNotifier with SafeNotifier {
   /// 찾기를 마칠 때마다 올리는 번호: 같은 결과(거절 등)가 거듭 나와도 화면이 매번 반응하게 (권한 안내 창 · 대신 맞추기)
   int attempts = 0;
 
-  Future<void> locate() async {
+  /// 마지막 찾기를 사람이 버튼으로 눌렀는지 (앱을 열 때 저절로 찾은 것과 알리는 방법이 다름)
+  bool byUser = false;
+
+  Future<void> locate({bool byUser = false}) async {
     if (status == MyLocationStatus.locating) return;
+    this.byUser = byUser;
     status = MyLocationStatus.locating;
     notifyListeners();
     final r = await locator.locate();

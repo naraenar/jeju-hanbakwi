@@ -50,7 +50,7 @@ void main() {
     expect(find.text(Brand.myLocation.fallback), findsNothing);
   });
 
-  testWidgets('권한이 없으면 설정에서 허용하라는 안내 창: 설정 열기 · 닫기, 버튼을 누르면 다시 뜸', (tester) async {
+  testWidgets('앱을 열 때 권한이 없으면 안내 창(설정 열기 · 닫기), 그 뒤 버튼을 누르면 창 대신 토스트 경고만', (tester) async {
     final locator = FakeLocator(result: (outcome: LocateOutcome.denied, where: null));
     await pumpApp(tester, locator: locator, keepSunSheet: true);
     // 앱을 열 때: 안내 창이 먼저, 해돋이 · 해넘이 모달은 아직 (겹치지 않게)
@@ -67,14 +67,17 @@ void main() {
     await tester.pumpAndSettle();
     // 지도는 섬 전체 그대로, 지도 위 글 안내는 없음
     expect(find.text('지도 위 오름 4곳'), findsOneWidget);
-    expect(find.text(Brand.myLocation.denied), findsNothing);
+    expect(find.byType(SnackBar), findsNothing);
 
     await tester.tap(find.byTooltip(Brand.myLocation.button));
-    await tester.pumpAndSettle();
-    expect(find.text(Brand.permission.title), findsOneWidget);
-    await tester.tap(find.text(Brand.permission.close));
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
     expect(find.byType(AlertDialog), findsNothing);
+    expect(find.text(Brand.myLocation.deniedToast), findsOneWidget);
+    // 3초 뒤 저절로 사라짐
+    await tester.pump(const Duration(seconds: 4));
+    await tester.pumpAndSettle();
+    expect(find.text(Brand.myLocation.deniedToast), findsNothing);
     expect(locator.settingsCalls, 1);
   });
 
@@ -85,12 +88,16 @@ void main() {
     expect(find.text(Brand.permission.settings), findsNothing);
   });
 
-  testWidgets('제주 밖이면 지도는 섬 전체 그대로 안내 글만', (tester) async {
+  testWidgets('제주 밖: 앱을 열 때는 조용히 섬 전체, 버튼을 누르면 토스트 경고만 (지도 위 글 없음)', (tester) async {
     final locator = FakeLocator(result: (outcome: LocateOutcome.found, where: seoulCityHall));
     await pumpApp(tester, locator: locator);
+    expect(find.byType(SnackBar), findsNothing);
+    expect(find.textContaining('제주 밖'), findsNothing);
     await tester.tap(find.byTooltip(Brand.myLocation.button));
-    await tester.pumpAndSettle();
-    expect(find.text(Brand.myLocation.outside), findsOneWidget);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text(Brand.myLocation.outsideToast), findsOneWidget);
+    expect(find.textContaining('지도에 그리지 못했어요'), findsNothing);
     expect(find.byType(MyLocationMarker), findsNothing);
     expect(find.text('지도 위 오름 4곳'), findsOneWidget);
   });

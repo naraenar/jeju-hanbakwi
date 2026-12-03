@@ -52,6 +52,25 @@ void main() {
     expect(find.textContaining(RegExp(r'^\d+\.\dkm$')), findsNWidgets(4));
   });
 
+  testWidgets('목록: 권한이 없을 때 내 위치 찾기를 누르면 토스트 경고, 줄에는 가나다순 안내만', (tester) async {
+    final locator = FakeLocator(result: (outcome: LocateOutcome.denied, where: null));
+    await pumpApp(tester, locator: locator);
+    // 앱을 열 때 뜬 권한 안내 창을 닫고, 이어 올라온 해돋이 · 해넘이 모달도 닫은 뒤 목록으로
+    await tester.tap(find.text(Brand.permission.close));
+    await tester.pumpAndSettle();
+    await tester.tapAt(const Offset(4, 4));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(Brand.tabs.list));
+    await tester.pumpAndSettle();
+    expect(find.text(Brand.list.byName), findsOneWidget);
+    await tester.tap(find.text(Brand.list.locate));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text(Brand.myLocation.deniedToast), findsOneWidget);
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(find.text(Brand.list.byName), findsOneWidget);
+  });
+
   testWidgets('목록: 검색으로 좁히고, 없으면 예시 검색어, 빈 검색은 전체로', (tester) async {
     await pumpApp(tester);
     await tester.tap(find.text(Brand.tabs.list));

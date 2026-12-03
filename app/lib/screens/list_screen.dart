@@ -116,7 +116,8 @@ class _ListScreenState extends State<ListScreen> {
     );
   }
 
-  /// 순서 안내: 가까운 순이면 한 줄, 아니면 왜 가나다순인지 + "내 위치 찾기" (못 찾았으면 까닭도)
+  /// 순서 안내: 가까운 순이면 한 줄, 아니면 왜 가나다순인지 + "내 위치 찾기" (못 찾았으면 까닭도).
+  /// 권한 없음 · 제주 밖은 버튼을 누를 때 토스트로 알려서(home_shell.dart) 여기서는 가나다순 안내만
   Widget _locationLine(MyLocationController me) {
     if (me.status == MyLocationStatus.ok) {
       return Row(children: [
@@ -126,8 +127,6 @@ class _ListScreenState extends State<ListScreen> {
       ]);
     }
     final note = switch (me.status) {
-      MyLocationStatus.outside => Brand.myLocation.outside,
-      MyLocationStatus.denied => Brand.myLocation.denied,
       MyLocationStatus.unavailable => Brand.myLocation.unavailable,
       _ => Brand.list.byName,
     };
@@ -136,7 +135,7 @@ class _ListScreenState extends State<ListScreen> {
       Expanded(child: Text(note, style: bodyText(AppText.caption, color: AppColors.soil600))),
       const SizedBox(width: 8),
       OutlinedButton.icon(
-        onPressed: locating ? null : me.locate,
+        onPressed: locating ? null : () => me.locate(byUser: true),
         icon: locating
             ? const SizedBox.square(dimension: 14, child: CircularProgressIndicator(strokeWidth: 2))
             : const Icon(Icons.my_location, size: 16, color: AppColors.tangerine),
