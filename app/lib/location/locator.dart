@@ -3,6 +3,7 @@
 // 테스트에서는 이 클래스를 가짜로 바꿔 끼웁니다 (test/support.dart 의 FakeLocator).
 // 웹에서 같은 일을 하는 곳은 web/src/hooks/useMyLocation.ts 입니다.
 
+import 'package:flutter/foundation.dart';
 import 'package:geolocator/geolocator.dart';
 
 /// 위도 · 경도
@@ -35,6 +36,18 @@ class Locator {
     } catch (_) {
       // 시간 초과 · 위치 기능 없음 등: 앱이 죽지 않고 "다시 눌러 주세요" 안내
       return (outcome: LocateOutcome.unavailable, where: null);
+    }
+  }
+
+  /// 휴대폰 설정의 이 앱 화면을 열 수 있는지 (웹은 브라우저마다 달라 열 수 없음 → 안내 글만)
+  bool get canOpenSettings => !kIsWeb;
+
+  /// 위치 권한이 꺼져 있을 때 "설정 열기": 휴대폰 설정의 이 앱 화면을 엽니다. 못 열면 false
+  Future<bool> openSettings() async {
+    try {
+      return await Geolocator.openAppSettings();
+    } catch (_) {
+      return false;
     }
   }
 

@@ -4,6 +4,9 @@ import '../location/locator.dart';
 import '../map/jeju_map.dart';
 import 'safe_notifier.dart';
 
+/// 권한은 있는데 위치를 못 찾았을 때 지도를 대신 맞출 곳: 제주대학교 아라캠퍼스 (사용자 요청)
+const LatLng fallbackWhere = (lat: 33.4556, lng: 126.5620);
+
 /// 내 위치 상태: 처음 · 찾는 중 · 찾음 · 제주 밖 · 권한 거절 · 못 찾음 (웹 useMyLocation 과 같음)
 enum MyLocationStatus { idle, locating, ok, outside, denied, unavailable }
 
@@ -20,6 +23,9 @@ class MyLocationController extends ChangeNotifier with SafeNotifier {
 
   /// 찾을 때마다 올리는 번호: 같은 자리를 다시 찾아도 지도가 그쪽으로 다시 옮겨 가게
   int found = 0;
+
+  /// 찾기를 마칠 때마다 올리는 번호: 같은 결과(거절 등)가 거듭 나와도 화면이 매번 반응하게 (권한 안내 창 · 대신 맞추기)
+  int attempts = 0;
 
   Future<void> locate() async {
     if (status == MyLocationStatus.locating) return;
@@ -42,6 +48,7 @@ class MyLocationController extends ChangeNotifier with SafeNotifier {
       status = r.outcome == LocateOutcome.denied ? MyLocationStatus.denied : MyLocationStatus.unavailable;
       where = null;
     }
+    attempts++;
     notifyListeners();
   }
 }

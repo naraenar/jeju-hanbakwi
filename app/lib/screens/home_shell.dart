@@ -43,6 +43,12 @@ class _HomeShellState extends State<HomeShell> {
 
   /// 마지막으로 지도를 옮겨 간 내 위치 번호 (지도를 움직일 때마다 되돌리지 않게, 새로 찾았을 때만)
   int _shownLocation = 0;
+
+  /// 마지막으로 반응한 위치 찾기 번호 (권한 안내 창 · 제주대 기준 맞추기를 찾기마다 한 번)
+  int _handledAttempt = 0;
+
+  /// 권한 안내 창이 떠 있는 동안은 해돋이 · 해넘이 모달을 미룹니다 (창 두 개가 겹치지 않게)
+  bool _permissionOpen = false;
   final JejuMapController _map = JejuMapController();
   final OreumSearchController _search = OreumSearchController();
   late ShellController _shell;
@@ -102,6 +108,8 @@ class _HomeShellState extends State<HomeShell> {
   void _maybeShowSun() {
     final oreums = _oreums;
     if (_sunShown || oreums == null || oreums.loading || oreums.oreums.isEmpty) return;
+    // 앱을 열 때 위치를 찾는 중(권한 창이 뜰 수 있음)이거나 권한 안내 창이 떠 있으면 그 뒤에
+    if (_me.status == MyLocationStatus.locating || _permissionOpen) return;
     if (_sun.card(oreums.oreums) == null) return;
     _sunShown = true;
     // 알림을 받는 도중이라 다음 틀에서 띄웁니다
@@ -111,12 +119,55 @@ class _HomeShellState extends State<HomeShell> {
     });
   }
 
-  /// 내 위치를 새로 찾으면 그쪽으로 지도를 옮깁니다 (섬 전체일 때는 확대해서)
+  /// 내 위치를 새로 찾으면 그쪽으로 지도를 옮깁니다 (섬 전체일 때는 확대해서).
+  /// 권한이 꺼져 있으면 설정에서 허용하라는 안내 창, 권한은 있는데 못 찾았으면 제주대학교 아라캠퍼스로 맞춥니다
   void _onLocationChanged() {
+    if (_me.attempts != _handledAttempt && _me.status != MyLocationStatus.locating) {
+      _handledAttempt = _me.attempts;
+      if (_me.status == MyLocationStatus.denied) _showPermissionDialog();
+      if (_me.status == MyLocationStatus.unavailable) _map.reveal(project(fallbackWhere.lat, fallbackWhere.lng));
+    }
     final where = _me.where;
-    if (_me.found == _shownLocation || where == null) return;
-    _shownLocation = _me.found;
-    _map.reveal(project(where.lat, where.lng));
+    if (_me.found != _shownLocation && where != null) {
+      _shownLocation = _me.found;
+      _map.reveal(project(where.lat, where.lng));
+    }
+    _maybeShowSun();
+  }
+
+  /// 위치 권한이 꺼져 있을 때: 설정에서 허용하라는 안내 창 (휴대폰은 "설정 열기"로 바로 이동)
+  void _showPermissionDialog() {
+    if (_permissionOpen) return;
+    _permissionOpen = true;
+    final locator = AppScope.of(context).locator;
+    // 알림을 받는 도중이라 다음 틀에서 띄웁니다
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      showDialog<void>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text(Brand.permission.title, style: displayText(AppText.cardTitle)),
+          content: Text(
+            locator.canOpenSettings ? Brand.permission.body : Brand.permission.webBody,
+            style: bodyText(AppText.body),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(Brand.permission.close)),
+            if (locator.canOpenSettings)
+              FilledButton(
+                onPressed: () {
+                  Navigator.of(context).pop();
+                  locator.openSettings();
+                },
+                child: Text(Brand.permission.settings),
+              ),
+          ],
+        ),
+      ).whenComplete(() {
+        _permissionOpen = false;
+        if (mounted) _maybeShowSun();
+      });
+    });
   }
 
   @override

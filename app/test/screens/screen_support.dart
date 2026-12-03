@@ -31,7 +31,7 @@ Future<FakeApi> pumpApp(
   await tester.pumpWidget(OreumApp(
     api: api,
     clock: clock ?? seoulAt(12, 0),
-    locator: locator ?? FakeLocator(result: notFound),
+    locator: locator ?? FakeLocator(result: inSeoul),
     chatStore: chatStore ?? FakeChatStore(),
   ));
   await tester.pumpAndSettle();
@@ -43,6 +43,9 @@ Future<FakeApi> pumpApp(
   return api;
 }
 
-/// 위치를 못 찾은 결과 (앱을 열 때 섬 전체로 시작하게)
+/// 제주 밖(서울)에서 연 결과: 지도는 섬 전체 그대로 (화면 테스트의 기본값)
+const LocateResult inSeoul = (outcome: LocateOutcome.found, where: seoulCityHall);
+
+/// 권한은 있는데 위치를 못 찾은 결과 (지도는 제주대학교 아라캠퍼스로 맞춰짐)
 const LocateResult notFound = (outcome: LocateOutcome.unavailable, where: null);
 

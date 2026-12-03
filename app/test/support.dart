@@ -206,6 +206,19 @@ class FakeLocator extends Locator {
   LatLng? granted;
   int locateCalls = 0;
   int grantedCalls = 0;
+  int settingsCalls = 0;
+
+  /// 휴대폰처럼 "설정 열기"가 되는지 (false 면 웹처럼 안내 글만)
+  bool settingsAvailable = true;
+
+  @override
+  bool get canOpenSettings => settingsAvailable;
+
+  @override
+  Future<bool> openSettings() async {
+    settingsCalls++;
+    return true;
+  }
 
   @override
   Future<LocateResult> locate() async {

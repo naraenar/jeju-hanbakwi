@@ -3,6 +3,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jeju_hanbakwi/controllers/my_location_controller.dart';
 import 'package:jeju_hanbakwi/location/locator.dart';
+import 'package:jeju_hanbakwi/map/jeju_map.dart';
 import '../support.dart';
 
 void main() {
@@ -30,5 +31,11 @@ void main() {
     await c.locate();
     expect(c.status, MyLocationStatus.unavailable);
     expect(c.found, 0);
+    // 찾기를 마칠 때마다 번호가 올라 같은 결과가 거듭 나와도 화면이 반응할 수 있음
+    expect(c.attempts, 3);
+  });
+
+  test('못 찾았을 때 대신 맞출 곳(제주대학교 아라캠퍼스)은 제주 지도 안', () {
+    expect(isOnMap(fallbackWhere.lat, fallbackWhere.lng), isTrue);
   });
 }

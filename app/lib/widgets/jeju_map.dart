@@ -88,10 +88,10 @@ class _JejuMapState extends State<JejuMap> {
       builder: (context, _) {
         final c = widget.controller;
         final me = widget.myLocation;
+        // 권한 거절은 안내 창(home_shell.dart)으로 알려서 여기엔 글을 두지 않음
         final meNote = switch (me.status) {
           MyLocationStatus.outside => Brand.myLocation.outside,
-          MyLocationStatus.denied => Brand.myLocation.denied,
-          MyLocationStatus.unavailable => Brand.myLocation.unavailable,
+          MyLocationStatus.unavailable => Brand.myLocation.fallback,
           _ => null,
         };
         // 켜 둔 필터에 맞는 오름 (상세가 열린 오름은 필터와 상관없이 남겨 둡니다)
@@ -112,7 +112,7 @@ class _JejuMapState extends State<JejuMap> {
           final top = MediaQuery.paddingOf(context).top;
           return Stack(children: [
             Positioned.fill(child: _map(context, size, view, visible)),
-            // 위: 지금 화면의 오름 수 · 내 위치 버튼 · (못 찾았을 때) 안내, 그 아래 난이도 필터.
+            // 위: 지금 화면의 오름 수 · (못 그렸을 때) 안내, 그 아래 난이도 필터.
             // 빈 틈은 누르기가 지도로 통과합니다 (Wrap 은 자기 버튼만 받음)
             Positioned(
               left: 12,
@@ -125,7 +125,6 @@ class _JejuMapState extends State<JejuMap> {
                         ? '보고 싶은 난이도를 골라 주세요'
                         : '${view.scale > minScale ? '이 화면의' : '지도 위'} ${mapFilterPrefix(c.filters)}오름 ${visible.length}곳',
                   ),
-                  _LocateButton(locating: me.status == MyLocationStatus.locating, onTap: me.locate),
                   if (meNote != null) _NotePill(text: meNote),
                 ]),
                 const SizedBox(height: 8),
@@ -135,6 +134,12 @@ class _JejuMapState extends State<JejuMap> {
             // ODbL: 오름 위치 일부와 시·읍·면 경계가 OpenStreetMap 자료라 지도 오른쪽 아래 끝에 작게 출처를 밝힙니다
             // ("돌하르방에게 묻기" 버튼(바닥에서 16px 위) 아래 틈에 들어가게)
             const Positioned(right: 8, bottom: 2, child: _MapCredit()),
+            // 내 위치 버튼: 다른 지도 앱처럼 왼쪽 아래 둥근 아이콘 (오른쪽 아래 "돌하르방에게 묻기"와 같은 높이)
+            Positioned(
+              left: 12,
+              bottom: 22,
+              child: _LocateButton(locating: me.status == MyLocationStatus.locating, onTap: me.locate),
+            ),
           ]);
         });
       },
@@ -317,37 +322,39 @@ class _CountPill extends StatelessWidget {
       );
 }
 
-/// "내 위치" 버튼 (누를 때만 위치 권한을 묻습니다)
+/// "내 위치" 버튼: 글 없이 둥근 아이콘만 (뜻은 툴팁 · 읽어 주기로). 찾는 동안은 도는 표시
 class _LocateButton extends StatelessWidget {
   const _LocateButton({required this.locating, required this.onTap});
   final bool locating;
   final VoidCallback onTap;
 
+  static const double size = 44;
+
   @override
-  Widget build(BuildContext context) => Material(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(AppRadius.pill),
-        elevation: 0,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(AppRadius.pill),
-          onTap: locating ? null : onTap,
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-            decoration: BoxDecoration(borderRadius: BorderRadius.circular(AppRadius.pill), boxShadow: feltShadow, color: AppColors.white),
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
-              const Icon(Icons.my_location, size: 14, color: AppColors.tangerine),
-              const SizedBox(width: 4),
-              Text(
-                locating ? Brand.myLocation.locating : Brand.myLocation.button,
-                style: displayText(AppText.caption, color: AppColors.soil800.withValues(alpha: locating ? 0.6 : 1)),
-              ),
-            ]),
+  Widget build(BuildContext context) => Tooltip(
+        message: locating ? Brand.myLocation.locating : Brand.myLocation.button,
+        child: Material(
+          color: AppColors.white,
+          shape: const CircleBorder(),
+          elevation: 0,
+          child: InkWell(
+            customBorder: const CircleBorder(),
+            onTap: locating ? null : onTap,
+            child: Container(
+              width: size,
+              height: size,
+              alignment: Alignment.center,
+              decoration: const BoxDecoration(shape: BoxShape.circle, boxShadow: feltShadow, color: AppColors.white),
+              child: locating
+                  ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                  : const Icon(Icons.my_location, size: 22, color: AppColors.tangerine),
+            ),
           ),
         ),
       );
 }
 
-/// 내 위치를 못 그렸을 때의 안내 (제주 밖 · 권한 거절 · 못 찾음)
+/// 내 위치를 못 그렸을 때의 안내 (제주 밖 · 못 찾아 제주대 기준)
 class _NotePill extends StatelessWidget {
   const _NotePill({required this.text});
   final String text;
