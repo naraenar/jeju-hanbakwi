@@ -3,6 +3,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jeju_hanbakwi/brand.dart';
 import 'package:jeju_hanbakwi/theme.dart';
+import 'package:jeju_hanbakwi/widgets/felt_paint.dart';
 import 'package:jeju_hanbakwi/widgets/site_footer.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -75,14 +76,17 @@ void main() {
     expect(find.text('지도 위 오름 4곳'), findsOneWidget);
   });
 
-  testWidgets('지도 자료 출처는 지도 왼쪽 아래 끝, 추천받기 버튼은 없음', (tester) async {
+  testWidgets('지도 자료 출처는 지도 오른쪽 아래 구석에 작게, 테두리 점선 · 추천받기는 없음', (tester) async {
     await pumpApp(tester);
     final credit = find.text('© OpenStreetMap contributors');
     expect(credit, findsOneWidget);
     final map = tester.getRect(find.bySemanticsLabel('제주 오름 지도. 두 손가락으로 벌려 확대하고 끌어서 옮겨요.'));
-    final label = tester.getRect(find.text('지도 자료 '));
-    expect(label.left - map.left, lessThan(20));
-    expect(map.bottom - label.bottom, lessThan(24));
+    final rect = tester.getRect(credit);
+    expect(map.right - rect.right, lessThan(12));
+    expect(map.bottom - rect.bottom, lessThan(6));
+    // "돌하르방에게 묻기" 버튼과 겹치지 않음
+    expect(tester.getRect(find.byType(FloatingActionButton)).overlaps(rect), isFalse);
+    expect(find.byType(StitchBorder), findsNothing);
     expect(find.text('추천받기'), findsNothing);
   });
 }

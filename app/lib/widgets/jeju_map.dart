@@ -19,7 +19,6 @@ import '../models/oreum.dart';
 import '../oreum_rules.dart';
 import '../theme.dart';
 import 'difficulty_badge.dart';
-import 'felt_paint.dart';
 import 'island_painter.dart';
 import 'tangerine_friend.dart';
 
@@ -133,8 +132,9 @@ class _JejuMapState extends State<JejuMap> {
                 _FilterBar(filters: c.filters, onToggle: c.toggleFilter),
               ]),
             ),
-            // ODbL: 오름 위치 일부와 시·읍·면 경계가 OpenStreetMap 자료라 지도 왼쪽 아래 끝에 출처를 밝힙니다
-            const Positioned(left: 14, bottom: 10, child: _MapCredit()),
+            // ODbL: 오름 위치 일부와 시·읍·면 경계가 OpenStreetMap 자료라 지도 오른쪽 아래 끝에 작게 출처를 밝힙니다
+            // ("돌하르방에게 묻기" 버튼(바닥에서 16px 위) 아래 틈에 들어가게)
+            const Positioned(right: 8, bottom: 2, child: _MapCredit()),
           ]);
         });
       },
@@ -173,8 +173,6 @@ class _JejuMapState extends State<JejuMap> {
         ..._markers(size, visible, toPx),
         ...meMarker,
       ],
-      // 테두리 바느질 점선은 늘 맨 위 (확대해도 섬 그림 · 아이콘이 덮지 않게)
-      const Positioned.fill(child: StitchBorder(color: AppColors.soil300)),
       Positioned(right: _ZoomButtons.right, bottom: _ZoomButtons.bottom, child: _ZoomButtons(controller: c)),
     ];
 
@@ -510,17 +508,17 @@ class _MapCredit extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(top: 4),
+        padding: EdgeInsets.zero,
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            // 화면 가득 지도에서 오른쪽의 "돌하르방에게 묻기" 버튼과 겹치지 않게 작은 글씨로
-            Text('지도 자료 ', style: bodyText(10, color: AppColors.soil600)),
+            // 화면 가득 지도의 오른쪽 아래 구석에 들어가게 작은 글씨로
+            Text('지도 자료 ', style: bodyText(9, color: AppColors.soil600)),
             GestureDetector(
               onTap: () => launchUrl(Uri.parse('https://www.openstreetmap.org/copyright'), mode: LaunchMode.externalApplication),
               child: Text(
                 '© OpenStreetMap contributors',
-                style: bodyText(10, color: AppColors.soil600).copyWith(decoration: TextDecoration.underline),
+                style: bodyText(9, color: AppColors.soil600).copyWith(decoration: TextDecoration.underline),
               ),
             ),
           ],
