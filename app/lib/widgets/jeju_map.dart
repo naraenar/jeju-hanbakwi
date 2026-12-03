@@ -20,6 +20,7 @@ import '../oreum_rules.dart';
 import '../theme.dart';
 import 'difficulty_badge.dart';
 import 'felt_paint.dart';
+import 'felt_plane.dart';
 import 'island_painter.dart';
 import 'tangerine_friend.dart';
 
@@ -153,6 +154,8 @@ class _JejuMapState extends State<JejuMap> {
 
     final layers = <Widget>[
       Positioned.fill(child: CustomPaint(painter: IslandPainter(view: view, regionMode: regionMode))),
+      // 북쪽 바다에서 공항으로 날아오는 펠트 비행기 (섬 그림 위, 아이콘 · 이름표 아래. 누르기는 통과)
+      Positioned.fill(child: FeltPlane(view: view)),
       if (regionMode) ...[
         ...meMarker,
         ..._regionLabels(size, visible, toPx, meBox),

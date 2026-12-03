@@ -15,6 +15,10 @@ Future<FakeApi> pumpApp(WidgetTester tester, {bool fail = false, FakeApi? api, D
   tester.view.physicalSize = Size(width, 900);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
+  // 지도 비행기는 끝없이 반복해서 pumpAndSettle 이 끝나지 않습니다. 화면 테스트는 "애니메이션 줄이기"를 켠 기기로 봅니다
+  // (비행기 자체는 felt_plane_test.dart 에서 따로 봄)
+  tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(disableAnimations: true);
+  addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
   api ??= FakeApi(fail: fail);
   await tester.pumpWidget(OreumApp(api: api, clock: clock ?? seoulAt(12, 0), locator: locator ?? FakeLocator(), chatStore: chatStore ?? FakeChatStore()));
   await tester.pumpAndSettle();
