@@ -95,6 +95,7 @@
 | `skin` · `cheek` | `#F7D7B8` · `#F6A7A0` | 내 위치 그림의 얼굴 · 볼 |
 | `sky` | `#7CC4E4` | 내 위치 그림의 옷 |
 | `camellia` · `camellia-light` · `stamen` | `#D93A4F` · `#F06E7C` · `#FFD54A` | 지도 사라봉 곁 동백꽃의 꽃잎 · 안쪽 꽃잎 · 꽃술 |
+| `grass-stem` · `grass-plume` · `autumn-sky` | `#B8955F` · `#F7EFDC` · `#F3E6C4` | 지도 용눈이오름 곁 억새의 줄기 · 은빛 이삭, 억새 안내 카드의 가을 하늘 |
 | `sunrise-sky` · `sunrise-sun` | `#FFE9CF` · `#FFB23F` | 해돋이 안내 카드의 아침 하늘 · 해 |
 | `sunset-sky` · `sunset-sun` | `#F8D6DE` · `#FF7E5F` | 해넘이 안내 카드의 저녁 하늘 · 노을 해 |
 | `night` · `night-deep` · `moon` | `#3B4778` · `#2C3561` · `#FFF1C1` | 일출 명소 추천(해 뜨기 전)의 밤하늘 · 달과 별 |

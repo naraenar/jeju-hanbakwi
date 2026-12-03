@@ -24,6 +24,10 @@ import { findPlaneSpot } from "@/lib/plane-flight";
 import { findCamelliaSpot } from "@/lib/camellia";
 import { CamelliaFlower } from "./CamelliaFlower";
 import { CamelliaSpotCard } from "./CamelliaSpotCard";
+import { findSpotByName, SILVER_GRASS_SPOT_NAME } from "@/lib/map-spots";
+import { BRAND } from "@/lib/brand";
+import { MapSpotCard } from "./MapSpotCard";
+import { SilverGrass, SilverGrassArt } from "./SilverGrass";
 import { FeltPlane } from "./FeltPlane";
 import { MyLocationMarker } from "./MyLocationMarker";
 import { PlaneSpotCard } from "./PlaneSpotCard";
@@ -183,6 +187,9 @@ export function JejuMap({ oreums, selectedIds, highlightIds, onSelect, onBackgro
   // 사라봉 곁 동백꽃과, 누르면 뜨는 사라봉 추천 (lib/camellia.ts). 필터와 상관없이 늘 그립니다(장식이자 추천이라)
   const [camelliaOpen, setCamelliaOpen] = useState(false);
   const camellia = useMemo(() => findCamelliaSpot(located, (l) => l.oreum.name), [located]);
+  // 용눈이오름 곁 억새와, 누르면 뜨는 용눈이오름 추천 (lib/map-spots.ts). 동백꽃처럼 필터와 상관없이 늘 그립니다
+  const [grassOpen, setGrassOpen] = useState(false);
+  const grass = useMemo(() => findSpotByName(located, (l) => l.oreum.name, SILVER_GRASS_SPOT_NAME), [located]);
 
   return (
     <div
@@ -341,6 +348,23 @@ export function JejuMap({ oreums, selectedIds, highlightIds, onSelect, onBackgro
               onSelect([camellia.oreum.id]);
             }}
             onClose={() => setCamelliaOpen(false)}
+          />
+        )}
+
+        {/* 용눈이오름 곁 억새 → 누르면 용눈이오름 추천 카드 */}
+        {grass && isInView(view, grass.point) && (
+          <SilverGrass {...toViewPercent(view, grass.point)} onClick={() => setGrassOpen(true)} />
+        )}
+        {grass && grassOpen && (
+          <MapSpotCard
+            text={BRAND.silverGrassSpot}
+            art={<SilverGrassArt />}
+            skyClass="bg-autumn-sky"
+            onShow={() => {
+              setGrassOpen(false);
+              onSelect([grass.oreum.id]);
+            }}
+            onClose={() => setGrassOpen(false)}
           />
         )}
 

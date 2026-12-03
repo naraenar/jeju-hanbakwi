@@ -53,6 +53,10 @@
   --color-camellia: #d93a4f;
   --color-camellia-light: #f06e7c;
   --color-stamen: #ffd54a;
+  /* 지도 용눈이오름 곁 억새 (마른 줄기 · 은빛 이삭) 와 억새 안내 카드의 가을 하늘 */
+  --color-grass-stem: #b8955f;
+  --color-grass-plume: #f7efdc;
+  --color-autumn-sky: #f3e6c4;
   /* 해돋이 · 해넘이 안내 (아침 살구빛 하늘, 저녁 분홍빛 하늘과 노을 해) */
   --color-sunrise-sky: #ffe9cf;
   --color-sunrise-sun: #ffb23f;
@@ -256,6 +260,23 @@ body {
   animation: camellia-sway 3.2s ease-in-out infinite;
 }
 
+/* 용눈이오름 억새 (SilverGrass.tsx): 이삭마다 밑동을 축으로 바람에 눕듯 오른쪽으로 크게 기울었다 돌아오기.
+   이삭마다 시작을 어긋나게(animation-delay) 해 한꺼번에 움직이지 않고 물결치듯 */
+@keyframes grass-sway {
+  0%, 100% { transform: rotate(-3deg); }
+  45% { transform: rotate(9deg); }
+  65% { transform: rotate(6deg); }
+}
+.grass-sway {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: grass-sway 2.6s ease-in-out infinite;
+}
+/* 안내 카드 속 억새는 가만히 */
+.grass-still .grass-sway {
+  animation: none;
+}
+
 /* 상세 패널·시트가 부드럽게 나오기 */
 @keyframes slide-up {
   from { transform: translateY(24px); opacity: 0; }
@@ -283,7 +304,8 @@ input[type="search"]:focus-visible {
   }
   .oreum-marker-highlight::before,
   .animate-slide-up,
-  .camellia-sway {
+  .camellia-sway,
+  .grass-sway {
     animation: none;
   }
   /* 날아다니는 비행기는 아예 그리지 않습니다 */
