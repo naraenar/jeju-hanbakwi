@@ -64,6 +64,11 @@ void main() {
     expect(landing.rotate, inExclusiveRange(45, 90));
   });
 
+  test('findPlaneSpot: 오름 목록에서 도두봉을 찾고, 없으면 null', () {
+    expect(findPlaneSpot(['사라봉', '도두봉'], (n) => n), '도두봉');
+    expect(findPlaneSpot(['사라봉'], (n) => n), isNull);
+  });
+
   test('1분 반복 가운데 앞 6.4초(약 10.7%)만 날고 나머지는 쉰다', () {
     final f = airportFlight();
     expect(planeCycle, const Duration(minutes: 1));

@@ -15,6 +15,7 @@ import '../map/grouping.dart';
 import '../map/jeju_map.dart';
 import '../map/jeju_regions.dart';
 import '../map/map_view.dart';
+import '../map/plane_flight.dart';
 import '../models/oreum.dart';
 import '../oreum_rules.dart';
 import '../theme.dart';
@@ -22,6 +23,7 @@ import 'difficulty_badge.dart';
 import 'felt_paint.dart';
 import 'felt_plane.dart';
 import 'island_painter.dart';
+import 'plane_spot_card.dart';
 import 'tangerine_friend.dart';
 
 /// 지도에 그릴 수 있는 오름과 그 지도 좌표
@@ -75,10 +77,17 @@ class _JejuMapState extends State<JejuMap> {
 
   static List<_Located> _locate(List<Oreum> list) => [for (final o in list) if (o.hasLocation) _Located(o)];
 
+  // 비행기를 눌렀을 때 뜨는 도두봉 안내 (map/plane_flight.dart)
+  bool _planeSpotOpen = false;
+  late Oreum? _planeSpot = findPlaneSpot(widget.oreums, (o) => o.name);
+
   @override
   void didUpdateWidget(JejuMap old) {
     super.didUpdateWidget(old);
-    if (!identical(old.oreums, widget.oreums)) _located = _locate(widget.oreums);
+    if (!identical(old.oreums, widget.oreums)) {
+      _located = _locate(widget.oreums);
+      _planeSpot = findPlaneSpot(widget.oreums, (o) => o.name);
+    }
   }
 
   @override
@@ -154,8 +163,6 @@ class _JejuMapState extends State<JejuMap> {
 
     final layers = <Widget>[
       Positioned.fill(child: CustomPaint(painter: IslandPainter(view: view, regionMode: regionMode))),
-      // 북쪽 바다에서 공항으로 날아오는 펠트 비행기 (섬 그림 위, 아이콘 · 이름표 아래. 누르기는 통과)
-      Positioned.fill(child: FeltPlane(view: view)),
       if (regionMode) ...[
         ...meMarker,
         ..._regionLabels(size, visible, toPx, meBox),
@@ -163,9 +170,30 @@ class _JejuMapState extends State<JejuMap> {
         ..._markers(size, visible, toPx),
         ...meMarker,
       ],
+      // 북쪽 바다에서 공항으로 날아오는 펠트 비행기. 이름표 · 아이콘 위를 지나가게(공항 자리에 "제주시" 이름표가 있어
+      // 아래에 두면 거의 가려져 누를 수 없어서), 확대 버튼보다는 아래. 누르면 도두봉 비행기 구경 안내
+      Positioned.fill(child: FeltPlane(view: view, onTap: () => setState(() => _planeSpotOpen = true))),
       // 테두리 바느질 점선은 늘 맨 위 (확대해도 섬 그림 · 아이콘이 덮지 않게)
       const Positioned.fill(child: StitchBorder(color: AppColors.soil300)),
       Positioned(right: _ZoomButtons.right, bottom: _ZoomButtons.bottom, child: _ZoomButtons(controller: c)),
+      // 비행기를 눌렀을 때: 지도 가운데 도두봉 안내. "지도에서 보기"는 카드를 닫고 도두봉 상세를 엽니다(지도도 그쪽으로)
+      if (_planeSpotOpen)
+        Positioned.fill(
+          child: Padding(
+            padding: const EdgeInsets.all(10),
+            child: Center(
+              child: PlaneSpotCard(
+                onShow: _planeSpot == null
+                    ? null
+                    : () {
+                        setState(() => _planeSpotOpen = false);
+                        widget.onSelect([_planeSpot!.id]);
+                      },
+                onClose: () => setState(() => _planeSpotOpen = false),
+              ),
+            ),
+          ),
+        ),
     ];
 
     return Semantics(

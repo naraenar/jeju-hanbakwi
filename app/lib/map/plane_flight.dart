@@ -14,6 +14,17 @@ const List<double> jejuAirport = [33.507, 126.493];
 /// 비행기가 처음 나타나는 곳: 지도 위쪽 바깥(북쪽 바다), 공항보다 조금 서쪽
 const MapPoint planeStart = MapPoint(360, -60);
 
+/// 비행기를 누르면 권하는 오름: 공항 바로 옆이라 이착륙이 가까이 보입니다 (웹의 PLANE_SPOT_NAME)
+const String planeSpotName = '도두봉';
+
+/// 오름 목록에서 비행기 구경 오름 찾기 (자료가 없으면 null — 안내 카드에서 "지도에서 보기" 버튼만 뺍니다)
+T? findPlaneSpot<T>(Iterable<T> oreums, String Function(T) nameOf) {
+  for (final o in oreums) {
+    if (nameOf(o) == planeSpotName) return o;
+  }
+  return null;
+}
+
 /// 비행기가 나타나는 간격: 1분에 한 번 (웹의 PLANE_CYCLE_SECONDS · globals.css 의 .felt-plane 과 같음)
 const Duration planeCycle = Duration(seconds: 60);
 
