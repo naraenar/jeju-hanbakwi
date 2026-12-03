@@ -12,6 +12,7 @@ import { useOreums } from "@/hooks/useOreums";
 import { useOreumSearch } from "@/hooks/useOreumSearch";
 import { useRecommend } from "@/hooks/useRecommend";
 import { useSunSpots } from "@/hooks/useSunTimes";
+import { ChatBot } from "./ChatBot";
 import { JejuMap } from "./JejuMap";
 import { LoadError, MapLoading } from "./LoadStates";
 import { OreumDetail } from "./OreumDetail";
@@ -176,6 +177,8 @@ export function OreumHome({ forceStatus, sunPreview, spotsPreview, nowClock = "1
       </main>
 
       <RecommendDialog rec={rec} onOpen={(o, reason) => openById(o.id, reason)} />
+      {/* 오름 챗봇: 오름 자료를 받은 뒤에 (답의 오름 카드를 눌러 상세를 열려면 오름 자료가 있어야 함) */}
+      {status === "ready" && <ChatBot onOpen={(id) => openById(id)} detailOpen={selectedOreums.length > 0} />}
     </>
   );
 }

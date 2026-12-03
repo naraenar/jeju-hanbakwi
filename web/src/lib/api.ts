@@ -1,6 +1,7 @@
 // 우리 서버(api)를 부르는 곳. 화면 파일은 fetch 를 직접 부르지 않고 여기 함수만 씁니다.
 // 서버는 snake_case(relative_height), 화면은 camelCase(relativeHeight)라서 여기서 이름을 바꿉니다.
 // 주소와 응답 모양은 docs/api.md 의 Oreum · /oreum-courses · /sun-times 와 같습니다.
+import type { ChatMessage, ChatReply } from "./chat";
 import type { Area, CourseLevel, Difficulty, Oreum } from "./oreum";
 import type { SunDayTimes, SunWeatherAt } from "./sun";
 
@@ -149,4 +150,21 @@ export function toSunDays(r: SunTimesResponse): SunDayTimes[] {
 /** 오늘 · 내일 해돋이 · 해넘이 시각과 그 무렵 날씨 (GET /sun-times) */
 export async function fetchSunTimes(): Promise<SunDayTimes[]> {
   return toSunDays(await getJson<SunTimesResponse>("/sun-times"));
+}
+
+/** 오름 챗봇 (POST /chat). 대화는 서버에 저장되지 않아 화면이 들고 있다가 통째로 보냅니다 */
+export async function postChat(messages: ChatMessage[]): Promise<ChatReply> {
+  let res: Response;
+  try {
+    res = await fetch(`${API_URL}/chat`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ messages }),
+    });
+  } catch {
+    throw new Error("서버에 연결하지 못했어요. 서버가 켜져 있는지 확인해 주세요.");
+  }
+  if (res.status === 503) throw new Error("챗봇이 잠시 쉬고 있어요. 조금 뒤에 다시 물어봐 주세요.");
+  if (!res.ok) throw new Error(`서버가 오류를 돌려줬어요 (${res.status}).`);
+  return (await res.json()) as ChatReply;
 }
