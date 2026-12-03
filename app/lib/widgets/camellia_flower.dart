@@ -53,7 +53,7 @@ class _CamelliaFlowerState extends State<CamelliaFlower> with SingleTickerProvid
   @override
   Widget build(BuildContext context) {
     final still = MediaQuery.disableAnimationsOf(context);
-    final art = SizedBox.square(dimension: 36, child: CustomPaint(painter: _CamelliaPainter()));
+    final art = SizedBox.square(dimension: 28, child: CustomPaint(painter: _CamelliaPainter()));
     return Semantics(
       button: true,
       label: Brand.camelliaSpot.flowerLabel,
