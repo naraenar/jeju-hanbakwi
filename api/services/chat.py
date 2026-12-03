@@ -67,10 +67,33 @@ def oreum_lines(oreums: list[dict]) -> str:
     return "\n".join(lines)
 
 
+def _span(minutes: int) -> str:
+    hours, mins = divmod(minutes, 60)
+    return f"{hours}시간 {mins}분" if hours else f"{mins}분"
+
+
+def sun_state(now: datetime, today: dict) -> str | None:
+    """지금 해가 떠 있는지와 남은 시간. 오늘 날짜의 자료가 아니면 None"""
+    if today["date"] != f"{now:%Y-%m-%d}":
+        return None
+    minute = now.hour * 60 + now.minute
+    rise = int(today["sunrise"][:2]) * 60 + int(today["sunrise"][3:])
+    sett = int(today["sunset"][:2]) * 60 + int(today["sunset"][3:])
+    if minute < rise:
+        return f"해: 아직 해 뜨기 전 (해돋이까지 {_span(rise - minute)})"
+    if minute < sett:
+        return f"해: 해가 떠 있음 (해넘이까지 {_span(sett - minute)}). 왕복 시간 + 30분 안에 내려올 수 있으면 오늘 올라도 됨"
+    return "해: 오늘 해는 이미 짐 (오늘 오르기에는 늦음, 내일 낮을 권할 것)"
+
+
 def situation(now: datetime, sun: dict | None) -> str:
     """지금 한국 시각과 오늘 · 내일 해돋이 · 해넘이 무렵 날씨."""
     lines = [f"지금: {now:%Y-%m-%d}({WEEKDAYS[now.weekday()]}) {now:%H:%M} (한국 시각)"]
     if sun:
+        # 실측에서 14시인데 "해가 기울고 있으니 내일"이라고 답해서, 해가 떠 있는지 · 남은 시간을 서버가 계산해 줍니다
+        sun_line = sun_state(now, sun["days"][0])
+        if sun_line:
+            lines.append(sun_line)
         # 실측에서 해돋이 무렵 예보를 '지금 날씨'로 읽어서, 무렵 예보뿐이라고 적어 둡니다
         lines.append("날씨: 지금 날씨는 따로 없고, 해돋이 · 해넘이 시각 무렵의 예보만 있음")
         for label, day in zip(("오늘", "내일"), sun["days"]):

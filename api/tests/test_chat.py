@@ -6,7 +6,7 @@ import httpx
 
 import main
 from deps import get_chat_model, get_sun_times_service
-from services.chat import answer, asked_oreums, mentioned_oreums, situation, strip_urls, wants_reviews
+from services.chat import answer, asked_oreums, mentioned_oreums, situation, strip_urls, sun_state, wants_reviews
 from services.gemini import GeminiUnavailable, generate, read_response
 from services.sun_times import SunTimesUnavailable
 from tests.fakes import FakeRepo
@@ -47,7 +47,8 @@ def test_gives_gemini_the_oreum_list_time_and_weather():
     gemini = FakeGemini("「새별오름」 어떠세요?")
     ask([{"role": "user", "text": "오늘 어디 갈까?"}], gemini)
     system, contents = gemini.calls[0]
-    assert "지금: 2026-12-03(목) 14:05 (한국 시각)\n날씨: 지금 날씨는 따로 없고" in system
+    assert "지금: 2026-12-03(목) 14:05 (한국 시각)\n해: 해가 떠 있음 (해넘이까지 3시간 19분)" in system
+    assert "날씨: 지금 날씨는 따로 없고" in system
     assert "오늘: 해돋이 07:22(성산 기준, 맑음 3.1℃) · 해넘이 17:24(수월봉 기준, 흐림 9.4℃)" in system
     assert "새별오름 | 제주시 애월읍 | 서쪽 | 보통 | 오르는 높이 119m | 왕복 35분" in system
     assert "알오름" in system  # 위치 없는 오름도 이야기는 할 수 있게
@@ -145,6 +146,15 @@ def test_strip_urls_drops_lines_left_empty():
     text = "아래 링크에서 볼 수 있어요.\n\n- 네이버 블로그 새별오름 후기 검색: https://x.y/1\n- 유튜브 새별오름 영상 검색: https://x.y/2"
     assert strip_urls(text) == "아래 링크에서 볼 수 있어요."
     assert strip_urls("주의: 미끄러워요") == "주의: 미끄러워요"  # 주소가 없던 줄은 그대로
+
+
+def test_sun_state_before_during_after():
+    today = SUN["days"][0]  # 2026-12-03 해돋이 07:22 · 해넘이 17:24
+    at = lambda h, m, d=3: datetime(2026, 12, d, h, m, tzinfo=KST)  # noqa: E731
+    assert sun_state(at(6, 50), today) == "해: 아직 해 뜨기 전 (해돋이까지 32분)"
+    assert sun_state(at(16, 54), today).startswith("해: 해가 떠 있음 (해넘이까지 30분)")
+    assert sun_state(at(18, 0), today).startswith("해: 오늘 해는 이미 짐")
+    assert sun_state(at(12, 0, d=4), today) is None  # 오늘 자료가 아님
 
 
 def test_situation_without_sun():
