@@ -22,6 +22,7 @@ import '../widgets/felt_paint.dart';
 import '../widgets/oreum_art.dart';
 import '../widgets/oreum_detail.dart';
 import '../widgets/sun_sheet.dart';
+import '../widgets/toast.dart';
 import 'list_screen.dart';
 import 'map_screen.dart';
 import 'my_menu_screen.dart';
@@ -145,18 +146,8 @@ class _HomeShellState extends State<HomeShell> {
     _maybeShowSun();
   }
 
-  /// 화면 아래에 잠깐 뜨는 경고 (탭바 위, 3초 뒤 사라짐). 연달아 누르면 앞의 것은 바로 치웁니다
-  void _toast(String text) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(
-        content: Text(text, style: bodyText(AppText.body, color: AppColors.white)),
-        backgroundColor: AppColors.soil900,
-        behavior: SnackBarBehavior.floating,
-        duration: const Duration(seconds: 3),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.inner)),
-      ));
-  }
+  /// 탭바 위에 겹쳐 잠깐 뜨는 경고 (widgets/toast.dart)
+  void _toast(String text) => showToast(context, text);
 
   /// 위치 권한이 꺼져 있을 때: 설정에서 허용하라는 안내 창 (휴대폰은 "설정 열기"로 바로 이동)
   void _showPermissionDialog() {

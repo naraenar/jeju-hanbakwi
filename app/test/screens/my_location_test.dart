@@ -67,13 +67,20 @@ void main() {
     await tester.pumpAndSettle();
     // 지도는 섬 전체 그대로, 지도 위 글 안내는 없음
     expect(find.text('지도 위 오름 4곳'), findsOneWidget);
-    expect(find.byType(SnackBar), findsNothing);
+    expect(find.text(Brand.myLocation.deniedToast), findsNothing);
 
     await tester.tap(find.byTooltip(Brand.myLocation.button));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.byType(AlertDialog), findsNothing);
     expect(find.text(Brand.myLocation.deniedToast), findsOneWidget);
+    // 토스트는 탭바 위에 겹쳐 뜸 (지도 쪽 확대 버튼을 가리지 않게)
+    final toast = tester.getRect(find.text(Brand.myLocation.deniedToast));
+    final bar = tester.getRect(find.byType(NavigationBar));
+    expect(toast.top, greaterThan(bar.top));
+    expect(toast.bottom, lessThan(bar.bottom));
+    // 머티리얼 SnackBar(탭바 위 지도 쪽에 뜸)는 쓰지 않음
+    expect(find.byType(SnackBar), findsNothing);
     // 3초 뒤 저절로 사라짐
     await tester.pump(const Duration(seconds: 4));
     await tester.pumpAndSettle();
@@ -91,7 +98,7 @@ void main() {
   testWidgets('제주 밖: 앱을 열 때는 조용히 섬 전체, 버튼을 누르면 토스트 경고만 (지도 위 글 없음)', (tester) async {
     final locator = FakeLocator(result: (outcome: LocateOutcome.found, where: seoulCityHall));
     await pumpApp(tester, locator: locator);
-    expect(find.byType(SnackBar), findsNothing);
+    expect(find.text(Brand.myLocation.outsideToast), findsNothing);
     expect(find.textContaining('제주 밖'), findsNothing);
     await tester.tap(find.byTooltip(Brand.myLocation.button));
     await tester.pump();

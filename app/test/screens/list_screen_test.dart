@@ -69,6 +69,10 @@ void main() {
     expect(find.text(Brand.myLocation.deniedToast), findsOneWidget);
     expect(find.byType(AlertDialog), findsNothing);
     expect(find.text(Brand.list.byName), findsOneWidget);
+    // 토스트가 떠 있어도 탭바는 눌림 (토스트는 누르기를 막지 않음)
+    await tester.tap(find.text(Brand.tabs.map));
+    await tester.pumpAndSettle();
+    expect(find.text('지도 위 오름 4곳'), findsOneWidget);
   });
 
   testWidgets('목록: 검색으로 좁히고, 없으면 예시 검색어, 빈 검색은 전체로', (tester) async {
