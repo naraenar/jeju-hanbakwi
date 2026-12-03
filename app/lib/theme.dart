@@ -44,6 +44,29 @@ class AppColors {
   static const boat = Color(0xFFFF9F6B);
   static const sun = Color(0xFFFFD15C);
 
+  // 일출 · 일몰 명소 카드 (웹 globals.css 와 같은 값, docs/design.md)
+  // 일출: 남색 → 자줏빛 → 붉은색 → 붉은 주황 / 일몰: 남색 → 보라 → 연보라 → 분홍
+  static const skyNavy = Color(0xFF4A5894);
+  static const sunrisePlum = Color(0xFF9A5A8C);
+  static const sunriseRed = Color(0xFFE0605A);
+  static const sunriseEmber = Color(0xFFF4874F);
+  static const twilightPurple = Color(0xFF8B6CB8);
+  static const twilightMauve = Color(0xFFC58FC4);
+  static const twilightPink = Color(0xFFF6B3C8);
+  static const sunriseSky = Color(0xFFFFE9CF);
+  static const sunriseSun = Color(0xFFFFB23F);
+  static const sunsetSun = Color(0xFFFF7E5F);
+  static const moon = Color(0xFFFFF1C1);
+  // 흐림 · 비
+  static const cloudySky = Color(0xFFDFE3EA);
+  static const cloudGrey = Color(0xFFB9BFCA);
+  static const rain = Color(0xFF7FA7CF);
+  // 돌하르방 (현무암 펠트)
+  static const stone = Color(0xFF8F8E88);
+  static const stoneDark = Color(0xFF66655F);
+  static const stoneLight = Color(0xFFB5B3AB);
+  static const cheek = Color(0xFFF6A7A0);
+
   static const error = Color(0xFFD9534F);
 }
 

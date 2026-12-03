@@ -12,6 +12,7 @@ import '../brand.dart';
 import '../controllers/map_controller.dart';
 import '../controllers/oreums_controller.dart';
 import '../controllers/search_controller.dart';
+import '../controllers/sun_spots_controller.dart';
 import '../map/jeju_map.dart';
 import '../theme.dart';
 import '../widgets/felt_paint.dart';
@@ -30,6 +31,7 @@ class HomeShell extends StatefulWidget {
 
 class _HomeShellState extends State<HomeShell> {
   OreumsController? _oreums;
+  late SunSpotsController _sun;
   final JejuMapController _map = JejuMapController();
   final OreumSearchController _search = OreumSearchController();
   late ShellController _shell;
@@ -43,6 +45,7 @@ class _HomeShellState extends State<HomeShell> {
     if (_oreums != null) return;
     final scope = AppScope.of(context);
     _oreums = OreumsController(api: scope.api)..load();
+    _sun = SunSpotsController(api: scope.api, clock: scope.clock)..load();
     _shell = scope.shell..addListener(_onShellChanged);
   }
 
@@ -50,6 +53,7 @@ class _HomeShellState extends State<HomeShell> {
   void dispose() {
     _shell.removeListener(_onShellChanged);
     _oreums?.dispose();
+    _sun.dispose();
     _map.dispose();
     _search.dispose();
     super.dispose();
@@ -89,7 +93,7 @@ class _HomeShellState extends State<HomeShell> {
         body: IndexedStack(
           index: _shell.tab,
           children: [
-            MapScreen(oreums: oreums, map: _map, search: _search),
+            MapScreen(oreums: oreums, map: _map, search: _search, sun: _sun),
             CourseScreen(oreums: oreums),
             SearchScreen(oreums: oreums, search: _search),
           ],

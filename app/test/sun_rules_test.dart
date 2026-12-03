@@ -124,4 +124,32 @@ void main() {
       expect(rain.spots, hasLength(3));
     });
   });
+
+  group('skyBands (펠트 하늘 띠, 웹 sun-sky.test.ts 와 같은 경우)', () {
+    test('남색은 맨 위에만, 카드 높이의 1/3 을 넘지 않는다', () {
+      for (final sky in SkyMood.values) {
+        for (final clear in [true, false]) {
+          final bands = skyBands(sky, clear);
+          if (!bands.any((b) => b.tone == SkyTone.navy)) continue;
+          expect(bands.first.tone, SkyTone.navy);
+          expect(bands[1].top, lessThanOrEqualTo(100 / 3 + 0.5));
+        }
+      }
+    });
+    test('일몰은 남색 → 보라 → 분홍, 일출은 붉은 주황으로 끝나고 새벽은 남색이 더 짧다', () {
+      expect([for (final b in skyBands(SkyMood.sunset, true)) b.tone],
+          [SkyTone.navy, SkyTone.twilightPurple, SkyTone.twilightMauve, SkyTone.twilightPink]);
+      expect(skyBands(SkyMood.night, true).last.tone, SkyTone.sunriseEmber);
+      expect(skyBands(SkyMood.dawn, true).last.tone, SkyTone.sunriseEmber);
+      expect(skyBands(SkyMood.dawn, true)[1].top, lessThan(skyBands(SkyMood.night, true)[1].top));
+    });
+    test('띠는 위에서 아래로 차례대로', () {
+      for (final sky in SkyMood.values) {
+        for (final clear in [true, false]) {
+          final tops = [for (final b in skyBands(sky, clear)) b.top];
+          expect(tops, [...tops]..sort());
+        }
+      }
+    });
+  });
 }

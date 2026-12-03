@@ -42,10 +42,13 @@ class ShellController extends ChangeNotifier {
 /// 화면 어디서든 api 와 탭 컨트롤러를 꺼내 쓰게 해 주는 통로.
 /// (provider 같은 패키지 없이 Flutter 기본 InheritedWidget 만 씁니다.)
 class AppScope extends InheritedWidget {
-  const AppScope({super.key, required this.api, required this.shell, required super.child});
+  const AppScope({super.key, required this.api, required this.shell, required this.clock, required super.child});
 
   final ApiClient api;
   final ShellController shell;
+
+  /// 지금 시각 (일출 · 일몰 명소 추천). 테스트에서 정한 시각을 넣으려고 밖에서 받습니다
+  final DateTime Function() clock;
 
   static AppScope of(BuildContext context) {
     final scope = context.dependOnInheritedWidgetOfExactType<AppScope>();

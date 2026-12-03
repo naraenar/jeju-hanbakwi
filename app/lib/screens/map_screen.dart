@@ -8,17 +8,22 @@ import '../brand.dart';
 import '../controllers/map_controller.dart';
 import '../controllers/oreums_controller.dart';
 import '../controllers/search_controller.dart';
+import '../controllers/sun_spots_controller.dart';
 import '../theme.dart';
 import '../widgets/jeju_map.dart';
 import '../widgets/recommend_sheet.dart';
 import '../widgets/site_footer.dart';
 import '../widgets/state_views.dart';
+import '../widgets/sun_spots_card.dart';
 
 class MapScreen extends StatelessWidget {
-  const MapScreen({super.key, required this.oreums, required this.map, required this.search});
+  const MapScreen({super.key, required this.oreums, required this.map, required this.search, required this.sun});
   final OreumsController oreums;
   final JejuMapController map;
   final OreumSearchController search;
+
+  /// 일출 · 일몰 명소 추천 (지도 아래)
+  final SunSpotsController sun;
 
   Future<void> _recommend(BuildContext context) async {
     final shell = AppScope.of(context).shell;
@@ -30,7 +35,7 @@ class MapScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final shell = AppScope.of(context).shell;
     return ListenableBuilder(
-      listenable: Listenable.merge([oreums, map, search, shell]),
+      listenable: Listenable.merge([oreums, map, search, shell, sun]),
       builder: (context, _) {
         final ready = !oreums.loading && oreums.error == null;
         return SingleChildScrollView(
@@ -73,6 +78,13 @@ class MapScreen extends StatelessWidget {
                           onSelect: (ids) => shell.selectedIds.join() == ids.join() ? shell.close() : shell.open(ids),
                           onBackgroundTap: shell.close,
                         ),
+                      // 일출 · 일몰 명소 추천 (지도 아래). 오름 자료를 받은 뒤에 보여 줍니다.
+                      // 해돋이 · 해넘이 정보를 받는 중이면 자리만 잡고, 날씨 서비스가 멈췄으면 카드를 감춥니다
+                      if (ready && oreums.oreums.isNotEmpty) ...switch (sun.card(oreums.oreums)) {
+                        final card? => [const SizedBox(height: 40), SunSpotsView(card: card, onOpen: (id) => shell.open([id]))],
+                        null when sun.status == SunSpotsStatus.loading => [const SizedBox(height: 40), const SunSpotsPlaceholder()],
+                        null => const <Widget>[],
+                      },
                     ],
                   ),
                 ),

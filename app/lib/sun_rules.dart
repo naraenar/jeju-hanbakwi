@@ -214,3 +214,31 @@ SunPicks<T> pickSpots<T>(List<T> oreums, String Function(T) nameOf, SunEvent kin
     tip: clear ? '' : oreumTips[bad]!,
   );
 }
+
+// ── 카드 하늘 ──
+
+/// 하늘 띠 색 이름 (실제 색은 theme.dart 에서 고릅니다)
+enum SkyTone { navy, sunrisePlum, sunriseRed, sunriseEmber, twilightPurple, twilightMauve, twilightPink, cloudySky, stone, cloudGrey }
+
+/// 하늘을 이루는 펠트 띠: 위에서부터 겹쳐 오린 천 조각. top 은 띠가 시작하는 높이(카드 높이의 %). 웹 sun-sky.ts 와 같습니다.
+/// 남색은 맨 위 1/3 안에만 둡니다(어두운 색이 많으면 무거워 보여서). 흐림 · 비는 해 쪽 색 대신 회색 띠.
+typedef SkyBand = ({SkyTone tone, double top});
+
+List<SkyBand> skyBands(SkyMood sky, bool clear) {
+  const navy = (tone: SkyTone.navy, top: 0.0);
+  if (sky == SkyMood.sunset) {
+    return clear
+        ? const [
+            navy,
+            (tone: SkyTone.twilightPurple, top: 30.0),
+            (tone: SkyTone.twilightMauve, top: 54.0),
+            (tone: SkyTone.twilightPink, top: 76.0),
+          ]
+        : const [(tone: SkyTone.cloudySky, top: 0.0)];
+  }
+  final start = sky == SkyMood.night ? 33.0 : 25.0;
+  if (!clear) return [navy, (tone: SkyTone.stone, top: start), (tone: SkyTone.cloudGrey, top: start + 27)];
+  return sky == SkyMood.night
+      ? const [navy, (tone: SkyTone.sunrisePlum, top: 33.0), (tone: SkyTone.sunriseRed, top: 60.0), (tone: SkyTone.sunriseEmber, top: 82.0)]
+      : const [navy, (tone: SkyTone.sunrisePlum, top: 25.0), (tone: SkyTone.sunriseRed, top: 45.0), (tone: SkyTone.sunriseEmber, top: 65.0)];
+}

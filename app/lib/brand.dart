@@ -7,6 +7,17 @@ class Brand {
   static const String description = '제주의 오름을 지도에서 골라 보세요. 망설여지면 추천받아도 좋아요.';
   static const String recommend = '추천받기';
   static const String searchPlaceholder = '오름 이름이나 지역을 입력해 보세요';
+  /// 일출 · 일몰 명소 추천 문구 (웹 brand.ts 의 sunSpots)
+  static const sunSpots = (
+    sunrise: (heading: '해돋이 보기 좋은 오름', event: '해돋이', lead: '해 뜨기 전에 동쪽 오름에 올라 해를 맞아 보시게.'),
+    sunset: (heading: '노을 보기 좋은 오름', event: '해넘이', lead: '해 지기 전에 서쪽 오름에 올라 노을을 보시게.'),
+    // 흐리거나 비 올 때 (명소 대신 다른 오름)
+    cloudy: '구름이 해를 가려 보기 어려워요',
+    rain: '무렵에 비 소식이 있어요',
+    altHeading: '대신 이런 오름은 어떠시오?',
+    tipTitle: '돌하르방의 오름 이야기',
+  );
+
   static const String footerNote =
       '오름 정보는 공공데이터포털의 제주특별자치도 오름현황 등을 바탕으로 했어요. '
       '공공데이터에 위치가 없는 오름의 지도 위치는 © OpenStreetMap contributors 의 자료예요. '
