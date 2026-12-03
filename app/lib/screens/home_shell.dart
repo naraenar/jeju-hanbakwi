@@ -1,9 +1,9 @@
-// 앱의 기본 틀: 머리글(로고) + 하단 탭(지도 · 코스 · 검색).
-// 웹은 한 페이지에 지도 → 코스 → 검색을 차례로 두고, 앱은 같은 내용을 세 탭으로 나눴습니다.
+// 앱의 기본 틀: 머리글(로고) + 하단 탭(지도 · 목록 · 마이 메뉴).
+// 목록은 내 위치에서 가까운 순 + 검색, 마이 메뉴는 아직 비워 둡니다(사용자 요청).
 // (지도를 손가락으로 끌 때 페이지 스크롤과 엉키지 않게, 지도는 자기 탭을 가집니다)
 //
-// 세 탭이 함께 쓰는 상태(오름 자료 · 지도 창 · 검색어)를 여기서 만들어 넘깁니다.
-// 코스 · 검색에서 오름을 고르면 ShellController.open → 지도 탭으로 옮기고 → 아래에서 상세 시트가 올라옵니다.
+// 탭들이 함께 쓰는 상태(오름 자료 · 지도 창 · 검색어 · 내 위치)를 여기서 만들어 넘깁니다.
+// 목록에서 오름을 고르면 ShellController.open → 지도 탭으로 옮기고 → 아래에서 상세 시트가 올라옵니다.
 
 import 'package:material_ui/material_ui.dart';
 
@@ -21,9 +21,9 @@ import '../widgets/chat_sheet.dart';
 import '../widgets/felt_paint.dart';
 import '../widgets/oreum_art.dart';
 import '../widgets/oreum_detail.dart';
-import 'course_screen.dart';
+import 'list_screen.dart';
 import 'map_screen.dart';
-import 'search_screen.dart';
+import 'my_menu_screen.dart';
 
 class HomeShell extends StatefulWidget {
   const HomeShell({super.key});
@@ -118,8 +118,8 @@ class _HomeShellState extends State<HomeShell> {
           index: _shell.tab,
           children: [
             MapScreen(oreums: oreums, map: _map, search: _search, sun: _sun, myLocation: _me),
-            CourseScreen(oreums: oreums),
-            SearchScreen(oreums: oreums, search: _search),
+            ListScreen(oreums: oreums, search: _search, myLocation: _me),
+            const MyMenuScreen(),
           ],
         ),
         // 오름 챗봇: 오름 자료를 받은 뒤에 (답의 오름 버튼으로 상세를 열려면 오름 자료가 있어야 함, 웹과 같음)
@@ -132,10 +132,10 @@ class _HomeShellState extends State<HomeShell> {
         bottomNavigationBar: NavigationBar(
           selectedIndex: _shell.tab,
           onDestinationSelected: _shell.goTab,
-          destinations: const [
-            NavigationDestination(icon: Icon(Icons.map_outlined), selectedIcon: Icon(Icons.map), label: '지도'),
-            NavigationDestination(icon: Icon(Icons.terrain_outlined), selectedIcon: Icon(Icons.terrain), label: '코스'),
-            NavigationDestination(icon: Icon(Icons.search), label: '검색'),
+          destinations: [
+            NavigationDestination(icon: const Icon(Icons.map_outlined), selectedIcon: const Icon(Icons.map), label: Brand.tabs.map),
+            NavigationDestination(icon: const Icon(Icons.list_alt_outlined), selectedIcon: const Icon(Icons.list_alt), label: Brand.tabs.list),
+            NavigationDestination(icon: const Icon(Icons.person_outline), selectedIcon: const Icon(Icons.person), label: Brand.tabs.my),
           ],
         ),
       ),

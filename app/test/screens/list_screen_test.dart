@@ -1,0 +1,81 @@
+// 목록 탭 화면 테스트 (가짜 서버 · 가짜 위치): 가나다순 → 내 위치 찾기 → 가까운 순, 검색으로 좁히기.
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:jeju_hanbakwi/brand.dart';
+
+import 'screen_support.dart';
+
+/// 목록 줄의 오름 이름들 (위에서부터)
+List<String> _rowNames(WidgetTester tester) {
+  const names = ['다랑쉬', '아끈다랑쉬', '성산일출봉', '새별', '가메옥'];
+  final found = [for (final n in names) if (find.text(n).evaluate().isNotEmpty) n];
+  found.sort((a, b) => tester.getTopLeft(find.text(a)).dy.compareTo(tester.getTopLeft(find.text(b)).dy));
+  return found;
+}
+
+void main() {
+  testWidgets('탭바는 지도 · 목록 · 마이 메뉴, 마이 메뉴는 준비 중 안내', (tester) async {
+    await pumpApp(tester);
+    expect(find.text(Brand.tabs.map), findsOneWidget);
+    expect(find.text(Brand.tabs.list), findsOneWidget);
+    expect(find.text(Brand.tabs.my), findsOneWidget);
+    await tester.tap(find.text(Brand.tabs.my));
+    await tester.pumpAndSettle();
+    expect(find.text(Brand.myMenu.empty), findsOneWidget);
+  });
+
+  testWidgets('목록: 처음엔 가나다순, 내 위치를 찾으면 가까운 순과 거리', (tester) async {
+    await pumpApp(tester);
+    await tester.tap(find.text(Brand.tabs.list));
+    await tester.pumpAndSettle();
+    expect(find.text('오름 5곳'), findsOneWidget);
+    expect(find.text(Brand.list.byName), findsOneWidget);
+    // 위치 없는 가메옥은 맨 뒤
+    expect(_rowNames(tester), ['다랑쉬', '새별', '성산일출봉', '아끈다랑쉬', '가메옥']);
+
+    // 제주시청에서: 서쪽 새별(약 22km)이 동쪽 다랑쉬(약 27km)보다 가까움
+    await tester.tap(find.text(Brand.list.locate));
+    await tester.pumpAndSettle();
+    expect(find.text(Brand.list.near), findsOneWidget);
+    expect(_rowNames(tester), ['새별', '다랑쉬', '아끈다랑쉬', '성산일출봉', '가메옥']);
+    expect(find.textContaining(RegExp(r'^\d+\.\dkm$')), findsNWidgets(4));
+  });
+
+  testWidgets('목록: 검색으로 좁히고, 없으면 예시 검색어, 빈 검색은 전체로', (tester) async {
+    await pumpApp(tester);
+    await tester.tap(find.text(Brand.tabs.list));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField), '구좌');
+    await tester.testTextInput.receiveAction(TextInputAction.search);
+    await tester.pumpAndSettle();
+    expect(find.text("'구좌' 오름 3곳"), findsOneWidget);
+    expect(find.text('제주시 구좌읍 · 지도 위치 없음'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), '한라');
+    await tester.testTextInput.receiveAction(TextInputAction.search);
+    await tester.pumpAndSettle();
+    expect(find.text("'한라'에 맞는 오름이 없어요"), findsOneWidget);
+    await tester.tap(find.text('애월'));
+    await tester.pumpAndSettle();
+    expect(find.text("'애월' 오름 1곳"), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), '');
+    await tester.tap(find.widgetWithText(FilledButton, '검색'));
+    await tester.pumpAndSettle();
+    expect(find.text('오름 5곳'), findsOneWidget);
+  });
+
+  testWidgets('검색 결과는 지도 이름표에 고리로 표시된다', (tester) async {
+    await pumpApp(tester);
+    await tester.tap(find.text(Brand.tabs.list));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), '새별');
+    await tester.testTextInput.receiveAction(TextInputAction.search);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(Brand.tabs.map));
+    await tester.pumpAndSettle();
+    expect(find.bySemanticsLabel(RegExp('^애월읍 오름 1곳, 검색 결과 1곳')), findsOneWidget);
+  });
+}

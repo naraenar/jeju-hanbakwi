@@ -1,6 +1,8 @@
 // 오름 검색 · 추천 · 지도 필터 규칙을 담은 순수 함수들. 화면 없이 테스트합니다(test/oreum_rules_test.dart).
 // 웹의 web/src/lib/oreum.ts 와 같은 규칙 · 같은 결과입니다. 한쪽을 고치면 다른 쪽도 고치세요.
 
+import 'dart:math' as math;
+
 import 'location/locator.dart' show LatLng;
 import 'map/jeju_map.dart' show isOnMap;
 import 'models/oreum.dart';
@@ -97,6 +99,40 @@ List<Oreum> searchOreums(List<Oreum> oreums, String query) {
   final byRegion = oreums.where((o) => !byName.contains(o) && normalize(o.region).contains(q)).toList()..sort(_byName);
   return [...byName, ...byRegion];
 }
+
+// ── 목록 탭: 가까운 순 ─────────────────────────────────────
+
+/// 두 위경도 사이의 거리(km). 지구를 공으로 보는 하버사인 식 — 제주 안 거리에는 충분히 정확합니다
+double distanceKm(LatLng a, LatLng b) {
+  const earthKm = 6371.0;
+  double rad(double deg) => deg * math.pi / 180;
+  final dLat = rad(b.lat - a.lat);
+  final dLng = rad(b.lng - a.lng);
+  final h = math.pow(math.sin(dLat / 2), 2) + math.cos(rad(a.lat)) * math.cos(rad(b.lat)) * math.pow(math.sin(dLng / 2), 2);
+  return 2 * earthKm * math.asin(math.sqrt(h));
+}
+
+/// 목록의 한 줄: 오름과 내 위치에서의 거리(km, 모르면 null)
+typedef NearOreum = ({Oreum oreum, double? km});
+
+/// 목록 탭 순서. 내 위치(here)를 알면 가까운 순, 모르면 가나다순.
+/// 지도 위치가 없는 오름은 거리를 잴 수 없어 맨 뒤(가나다순)에 둡니다
+List<NearOreum> byDistance(List<Oreum> oreums, LatLng? here) {
+  final located = [
+    for (final o in oreums)
+      if (o.hasLocation) (oreum: o, km: here == null ? null : distanceKm(here, (lat: o.lat!, lng: o.lng!))),
+  ];
+  if (here == null) {
+    located.sort((a, b) => _byName(a.oreum, b.oreum));
+  } else {
+    located.sort((a, b) => a.km!.compareTo(b.km!));
+  }
+  final unlocated = oreums.where((o) => !o.hasLocation).toList()..sort(_byName);
+  return [...located, for (final o in unlocated) (oreum: o, km: null)];
+}
+
+/// 거리 글자: 1km 안은 m 단위(100m 단위로 반올림), 그 위는 소수 첫째 자리까지 km
+String distanceText(double km) => km < 1 ? '${(km * 10).round() * 100}m' : '${km.toStringAsFixed(1)}km';
 
 // ── 추천 (F4) ─────────────────────────────────────────────
 

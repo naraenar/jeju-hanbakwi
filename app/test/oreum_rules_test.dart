@@ -184,4 +184,32 @@ void main() {
       expect(mapFilterPrefix(MapFilter.values.reversed.toSet()), '쉬움·보통·어려움·휴식년 ');
     });
   });
+
+  group('목록: 가까운 순', () {
+    test('distanceKm: 성산일출봉 ~ 새별오름은 약 56km, 같은 자리는 0', () {
+      const seongsan = (lat: 33.4581, lng: 126.9426);
+      const saebyeol = (lat: 33.3664, lng: 126.3577);
+      expect(distanceKm(seongsan, saebyeol), closeTo(55.3, 1.5));
+      expect(distanceKm(seongsan, seongsan), 0);
+    });
+
+    test('byDistance: 내 위치를 알면 가까운 순, 위치 없는 오름은 맨 뒤', () {
+      // 성산일출봉 바로 옆에서
+      final list = byDistance(sampleOreums(), (lat: 33.46, lng: 126.94));
+      expect(names(list.map((n) => n.oreum)), ['성산일출봉', '아끈다랑쉬', '다랑쉬', '새별', '가메옥']);
+      expect(list.first.km, lessThan(1));
+      expect(list.last.km, isNull);
+    });
+
+    test('byDistance: 내 위치를 모르면 가나다순, 거리는 비움', () {
+      final list = byDistance(sampleOreums(), null);
+      expect(names(list.map((n) => n.oreum)), ['다랑쉬', '새별', '성산일출봉', '아끈다랑쉬', '가메옥']);
+      expect(list.every((n) => n.km == null), isTrue);
+    });
+
+    test('distanceText: 1km 안은 m, 그 위는 km', () {
+      expect(distanceText(0.34), '300m');
+      expect(distanceText(2.345), '2.3km');
+    });
+  });
 }

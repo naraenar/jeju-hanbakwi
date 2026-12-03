@@ -9,6 +9,7 @@
 | 할 일 | 단위 테스트 | 로컬 확인 |
 |---|---|---|
 | 앱: 지도 비행기 · 동백꽃과 안내 카드를 통째로 뺌 (`felt_plane` · `plane_spot_card` · `camellia_*` · `map/plane_flight` · `map/camellia` 와 그 테스트, `brand.dart` 문구, `theme.dart` 동백꽃 색). 끝없이 도는 애니메이션이 없어져 화면 테스트의 "애니메이션 줄이기" 설정도 뺌 | ✅ analyze 0 · 테스트 130건 | ✅ 로컬 api 로 빌드한 앱 웹(3200) 375px: 지도에 비행기 · 동백꽃이 없고 지도 · 이름표 · 확대 버튼은 그대로 |
+| 앱: 탭바를 지도 · 목록 · 마이 메뉴로. 목록(`screens/list_screen.dart`, 예전 검색 탭을 넓힘): 위에 검색창, 내 위치를 알면 가까운 순 + 줄마다 거리, 모르면 가나다순 + "내 위치 찾기"(못 찾으면 까닭), 위치 없는 오름은 맨 뒤, 빈 검색은 전체로. 순서 · 거리는 `oreum_rules.dart` 의 `distanceKm` · `byDistance` · `distanceText`. 마이 메뉴(`my_menu_screen.dart`)는 "준비 중" 안내만. 코스 탭(`course_screen.dart`)은 뺌. 문구 `brand.dart` `tabs` · `list` · `myMenu` | ✅ `oreum_rules_test.dart` 4건(거리 · 가까운 순 · 가나다순 · 거리 글자), `list_screen_test.dart` 4건(탭 이름 · 마이 메뉴, 가나다순 → 내 위치 → 가까운 순과 거리, 검색 · 없음 · 빈 검색, 지도 고리) · analyze 0 · 테스트 135건 | ✅ 로컬 api 로 빌드한 앱 웹(3200) 375px: 탭 세 개, 목록 368곳 가나다순 · 내 위치 찾기 버튼, 마이 메뉴 준비 중 / ⏳ 브라우저에서 실제 위치 권한으로 가까운 순은 보지 않음(가짜 위치 테스트로만). 서버의 코스 불러오기(`loadCourses`)는 아직 남아 있음 — 쓰지 않으면 다음에 정리 |
 
 ## 오롬 — 사라봉 곁 펠트 동백꽃 (2026-12-03, `my-jeju` 브랜치, 웹 → 앱)
 

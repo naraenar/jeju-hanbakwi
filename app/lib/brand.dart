@@ -29,6 +29,15 @@ class Brand {
     startNote: '출발지: 내 위치 · 위치는 카카오맵으로만 넘어가요',
   );
 
+  /// 하단 탭 이름과, 목록 · 마이 메뉴 탭의 문구 (앱만)
+  static const tabs = (map: '지도', list: '목록', my: '마이 메뉴');
+  static const list = (
+    near: '내 위치에서 가까운 순이에요',
+    byName: '가나다순이에요. 내 위치를 찾으면 가까운 순으로 보여 줘요.',
+    locate: '내 위치 찾기',
+  );
+  static const myMenu = (title: '마이 메뉴', empty: '아직 준비 중이에요. 곧 채울게요.');
+
   /// 오름 챗봇 (웹 brand.ts 의 chat)
   static const chat = (
     open: '돌하르방에게 묻기',

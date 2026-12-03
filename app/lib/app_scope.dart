@@ -5,7 +5,7 @@ import 'location/locator.dart';
 import 'storage/chat_store.dart';
 
 /// 하단 탭 이동과, 어떤 오름의 상세를 열지 들고 있는 작은 컨트롤러.
-/// 코스 · 검색 탭에서 오름을 고르면 지도 탭으로 옮겨 그 오름 상세를 엽니다 (웹에서 지도 쪽으로 스크롤하는 것과 같음).
+/// 목록 탭에서 오름을 고르면 지도 탭으로 옮겨 그 오름 상세를 엽니다 (웹에서 지도 쪽으로 스크롤하는 것과 같음).
 class ShellController extends ChangeNotifier {
   int tab = 0;
 
