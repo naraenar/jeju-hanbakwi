@@ -24,7 +24,8 @@ import { findPlaneSpot } from "@/lib/plane-flight";
 import { findCamelliaSpot } from "@/lib/camellia";
 import { CamelliaFlower } from "./CamelliaFlower";
 import { CamelliaSpotCard } from "./CamelliaSpotCard";
-import { findSpotByName, SILVER_GRASS_SPOT_NAME } from "@/lib/map-spots";
+import { findSpotByName, HORSE_SPOT_NAME, SILVER_GRASS_SPOT_NAME } from "@/lib/map-spots";
+import { FeltHorse, HorseArt } from "./FeltHorse";
 import { BRAND } from "@/lib/brand";
 import { MapSpotCard } from "./MapSpotCard";
 import { SilverGrass, SilverGrassArt } from "./SilverGrass";
@@ -190,6 +191,9 @@ export function JejuMap({ oreums, selectedIds, highlightIds, onSelect, onBackgro
   // 용눈이오름 곁 억새와, 누르면 뜨는 용눈이오름 추천 (lib/map-spots.ts). 동백꽃처럼 필터와 상관없이 늘 그립니다
   const [grassOpen, setGrassOpen] = useState(false);
   const grass = useMemo(() => findSpotByName(located, (l) => l.oreum.name, SILVER_GRASS_SPOT_NAME), [located]);
+  // 따라비 곁을 걸어다니는 조랑말과, 누르면 뜨는 따라비 추천
+  const [horseOpen, setHorseOpen] = useState(false);
+  const horse = useMemo(() => findSpotByName(located, (l) => l.oreum.name, HORSE_SPOT_NAME), [located]);
 
   return (
     <div
@@ -365,6 +369,23 @@ export function JejuMap({ oreums, selectedIds, highlightIds, onSelect, onBackgro
               onSelect([grass.oreum.id]);
             }}
             onClose={() => setGrassOpen(false)}
+          />
+        )}
+
+        {/* 따라비 곁 조랑말 → 누르면 따라비 추천 카드 */}
+        {horse && isInView(view, horse.point) && (
+          <FeltHorse {...toViewPercent(view, horse.point)} onClick={() => setHorseOpen(true)} />
+        )}
+        {horse && horseOpen && (
+          <MapSpotCard
+            text={BRAND.horseSpot}
+            art={<HorseArt />}
+            skyClass="bg-meadow"
+            onShow={() => {
+              setHorseOpen(false);
+              onSelect([horse.oreum.id]);
+            }}
+            onClose={() => setHorseOpen(false)}
           />
         )}
 

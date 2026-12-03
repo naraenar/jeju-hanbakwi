@@ -57,6 +57,11 @@
   --color-grass-stem: #b8955f;
   --color-grass-plume: #f7efdc;
   --color-autumn-sky: #f3e6c4;
+  /* 지도 따라비 곁 조랑말 (밤색 몸 · 짙은 갈기와 발굽 · 밝은 주둥이) 와 말 안내 카드의 풀밭 */
+  --color-horse: #9a6a43;
+  --color-horse-dark: #4a3426;
+  --color-horse-muzzle: #d4a77b;
+  --color-meadow: #dff0c8;
   /* 해돋이 · 해넘이 안내 (아침 살구빛 하늘, 저녁 분홍빛 하늘과 노을 해) */
   --color-sunrise-sky: #ffe9cf;
   --color-sunrise-sun: #ffb23f;
@@ -277,6 +282,41 @@ body {
   animation: none;
 }
 
+/* 따라비 조랑말 (FeltHorse.tsx): 오른쪽으로 몇 걸음 → 쉬기 → 돌아서서 → 왼쪽으로 몇 걸음 → 쉬기.
+   걷는 거리는 14px 정도로 "살짝씩". 돌아설 때는 좌우만 뒤집습니다(scaleX) */
+@keyframes horse-walk {
+  0%, 8% { transform: translateX(0) scaleX(1); }
+  40%, 48% { transform: translateX(14px) scaleX(1); }
+  50%, 58% { transform: translateX(14px) scaleX(-1); }
+  90%, 98% { transform: translateX(0) scaleX(-1); }
+  100% { transform: translateX(0) scaleX(1); }
+}
+.horse-walk {
+  animation: horse-walk 10s linear infinite;
+}
+/* 걸음마다 몸이 살짝 들썩 */
+@keyframes horse-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-1.2px); }
+}
+.horse-bob {
+  animation: horse-bob 0.5s ease-in-out infinite;
+}
+/* 앞뒤 다리 한 쌍씩 번갈아 (엉덩이 · 어깨 높이를 축으로) */
+@keyframes horse-leg {
+  0%, 100% { transform: rotate(-9deg); }
+  50% { transform: rotate(9deg); }
+}
+.horse-leg-a,
+.horse-leg-b {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: horse-leg 0.5s ease-in-out infinite;
+}
+.horse-leg-b {
+  animation-delay: -0.25s;
+}
+
 /* 상세 패널·시트가 부드럽게 나오기 */
 @keyframes slide-up {
   from { transform: translateY(24px); opacity: 0; }
@@ -305,7 +345,11 @@ input[type="search"]:focus-visible {
   .oreum-marker-highlight::before,
   .animate-slide-up,
   .camellia-sway,
-  .grass-sway {
+  .grass-sway,
+  .horse-walk,
+  .horse-bob,
+  .horse-leg-a,
+  .horse-leg-b {
     animation: none;
   }
   /* 날아다니는 비행기는 아예 그리지 않습니다 */
