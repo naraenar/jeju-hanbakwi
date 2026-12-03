@@ -22,6 +22,11 @@ void main() {
     expect(find.text(Brand.tabs.map), findsOneWidget);
     expect(find.text(Brand.tabs.list), findsOneWidget);
     expect(find.text(Brand.tabs.my), findsOneWidget);
+    // 탭바 위쪽에 그림자(위로 번짐)가 있어 지도와 경계가 보임
+    final bar = tester.widget<DecoratedBox>(find.byKey(const ValueKey('tab-bar')));
+    final shadow = (bar.decoration as BoxDecoration).boxShadow!.single;
+    expect(shadow.offset.dy, lessThan(0));
+    expect(tester.getRect(find.byKey(const ValueKey('tab-bar'))).top, tester.getRect(find.byType(NavigationBar)).top);
     await tester.tap(find.text(Brand.tabs.my));
     await tester.pumpAndSettle();
     expect(find.text(Brand.myMenu.empty), findsOneWidget);

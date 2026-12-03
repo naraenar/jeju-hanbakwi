@@ -153,14 +153,19 @@ class _HomeShellState extends State<HomeShell> {
               ? ChatButton(onPressed: () => showChatSheet(context, chat: _chat, onOpen: (id) => _shell.open([id])))
               : const SizedBox.shrink(),
         ),
-        bottomNavigationBar: NavigationBar(
-          selectedIndex: _shell.tab,
-          onDestinationSelected: _shell.goTab,
-          destinations: [
-            NavigationDestination(icon: const Icon(Icons.map_outlined), selectedIcon: const Icon(Icons.map), label: Brand.tabs.map),
-            NavigationDestination(icon: const Icon(Icons.list_alt_outlined), selectedIcon: const Icon(Icons.list_alt), label: Brand.tabs.list),
-            NavigationDestination(icon: const Icon(Icons.person_outline), selectedIcon: const Icon(Icons.person), label: Brand.tabs.my),
-          ],
+        // 탭바 위에 그림자를 깔아 지도와의 경계를 보여 줌 (탭바가 지도 위에 떠 있는 느낌)
+        bottomNavigationBar: DecoratedBox(
+          key: const ValueKey('tab-bar'),
+          decoration: const BoxDecoration(color: AppColors.white, boxShadow: tabBarShadow),
+          child: NavigationBar(
+            selectedIndex: _shell.tab,
+            onDestinationSelected: _shell.goTab,
+            destinations: [
+              NavigationDestination(icon: const Icon(Icons.map_outlined), selectedIcon: const Icon(Icons.map), label: Brand.tabs.map),
+              NavigationDestination(icon: const Icon(Icons.list_alt_outlined), selectedIcon: const Icon(Icons.list_alt), label: Brand.tabs.list),
+              NavigationDestination(icon: const Icon(Icons.person_outline), selectedIcon: const Icon(Icons.person), label: Brand.tabs.my),
+            ],
+          ),
         ),
       ),
     );

@@ -121,6 +121,11 @@ const List<BoxShadow> feltShadow = [
   BoxShadow(color: Color(0x1F2F2418), offset: Offset(0, 3), blurRadius: 8),
 ];
 
+/// 탭바 위쪽 그림자: 탭바가 지도보다 한 겹 위에 떠 있는 것처럼 경계를 보여 줌
+const List<BoxShadow> tabBarShadow = [
+  BoxShadow(color: Color(0x262F2418), offset: Offset(0, -2), blurRadius: 12),
+];
+
 ThemeData buildTheme() {
   final scheme = ColorScheme.fromSeed(seedColor: AppColors.green500, brightness: Brightness.light).copyWith(
     primary: AppColors.green500,
