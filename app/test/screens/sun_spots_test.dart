@@ -15,8 +15,21 @@ FakeApi sunApi() => FakeApi(oreums: [
       oreumOf(id: 502, name: '거문오름', region: '제주시 조천읍', difficulty: 'normal', minutes: 60, lat: 33.45, lng: 126.71),
     ]);
 
-/// 바텀 모달 안에서 내려 보기 (지도 · 목록이 아니라 모달의 목록을)
-Finder get _sheetList => find.descendant(of: find.byType(BottomSheet), matching: find.byType(Scrollable)).first;
+/// 명소 · 다른 오름 9곳이 다 있고 해돋이 · 해넘이 하늘을 정한 오름 자료 (카드 세 장이 꽉 차는 가장 긴 모달)
+FakeApi fullSunApi(String sky) {
+  const names = ['지미봉', '용눈이오름', '새별오름', '수월봉', '송악산', '거문오름', '물영아리', '민오름'];
+  return FakeApi(oreums: [
+    ...sampleOreums(),
+    for (var i = 0; i < names.length; i++) oreumOf(id: 600 + i, name: names[i], difficulty: 'normal', minutes: 40),
+  ])
+    ..sunDays = [sunDayJson(riseSky: sky, setSky: sky), sunDayJson(date: '2026-12-03', sunrise: '07:22', riseSky: sky, setSky: sky)];
+}
+
+/// 모달 안 스크롤이 내려갈 거리 (0 이면 스크롤 없이 한눈에 다 보임)
+double _sheetOverflow(WidgetTester tester) => tester
+    .state<ScrollableState>(find.descendant(of: find.byType(BottomSheet), matching: find.byType(Scrollable)).first)
+    .position
+    .maxScrollExtent;
 
 void main() {
   testWidgets('앱을 열면 바텀 모달: 낮에는 해넘이까지 남은 시간, 흐리면 명소 대신 다른 오름과 오름 이야기', (tester) async {
@@ -24,7 +37,10 @@ void main() {
     await pumpApp(tester, api: sunApi(), clock: seoulAt(15, 12), keepSunSheet: true);
     expect(find.byType(BottomSheet), findsOneWidget);
     expect(find.text('오늘 해넘이 오후 5:24'), findsOneWidget);
-    await tester.scrollUntilVisible(find.text('대신 이런 오름은 어떠시오?'), 200, scrollable: _sheetList);
+    // 휴대폰 높이(400×900)에서 스크롤 없이 다 보이고, 닫기 X 버튼은 없음
+    expect(_sheetOverflow(tester), 0);
+    expect(find.byIcon(Icons.close), findsNothing);
+    expect(find.text('대신 이런 오름은 어떠시오?'), findsOneWidget);
     expect(find.textContaining('2시간 12분', findRichText: true), findsOneWidget);
     expect(find.text('오늘 해넘이는 구름이 해를 가려 보기 어려워요.'), findsOneWidget);
     expect(find.text('해넘이 무렵 흐림 · 9℃'), findsOneWidget);
@@ -32,9 +48,9 @@ void main() {
     expect(find.text('돌하르방의 오름 이야기'), findsOneWidget);
   });
 
-  testWidgets('닫으면 지도만 남고, 탭을 오가도 다시 뜨지 않는다 (앱을 열 때 한 번)', (tester) async {
+  testWidgets('끌어내려 닫으면 지도만 남고, 탭을 오가도 다시 뜨지 않는다 (앱을 열 때 한 번)', (tester) async {
     await pumpApp(tester, api: sunApi(), keepSunSheet: true);
-    await tester.tap(find.byTooltip(Brand.sunSheet.close));
+    await tester.fling(find.byType(BottomSheet), const Offset(0, 500), 2000);
     await tester.pumpAndSettle();
     expect(find.byType(BottomSheet), findsNothing);
     await tester.tap(find.text(Brand.tabs.list));
@@ -44,13 +60,19 @@ void main() {
     expect(find.byType(BottomSheet), findsNothing);
   });
 
+  testWidgets('모달 바깥(지도)을 눌러도 닫힌다', (tester) async {
+    await pumpApp(tester, api: sunApi(), keepSunSheet: true);
+    await tester.tapAt(const Offset(4, 4));
+    await tester.pumpAndSettle();
+    expect(find.byType(BottomSheet), findsNothing);
+  });
+
   testWidgets('해 진 뒤에는 내일 해돋이 명소, 명소를 누르면 모달을 닫고 그 오름 상세', (tester) async {
     await pumpApp(tester, api: sunApi(), clock: seoulAt(22, 40), keepSunSheet: true);
-    await tester.scrollUntilVisible(find.text('해돋이 보기 좋은 오름'), 200, scrollable: _sheetList);
+    expect(_sheetOverflow(tester), 0);
+    expect(find.text('해돋이 보기 좋은 오름'), findsOneWidget);
     expect(find.text('내일 해돋이 오전 7:22'), findsOneWidget);
-    final spot = find.descendant(of: find.byType(SunSpotsView), matching: find.text('성산일출봉'));
-    await tester.scrollUntilVisible(spot, 200, scrollable: _sheetList);
-    await tester.tap(spot);
+    await tester.tap(find.descendant(of: find.byType(SunSpotsView), matching: find.text('성산일출봉')));
     await tester.pumpAndSettle();
     expect(find.byType(SunSpotsView), findsNothing);
     expect(find.text('길찾기'), findsOneWidget);
@@ -64,7 +86,24 @@ void main() {
 
   testWidgets('넓은 화면(900px)에서는 명소 세 칸, 넘침 없음', (tester) async {
     await pumpApp(tester, api: sunApi(), clock: seoulAt(22, 40), width: 900, keepSunSheet: true);
-    await tester.scrollUntilVisible(find.text('해돋이 보기 좋은 오름'), 200, scrollable: _sheetList);
+    expect(find.text('해돋이 보기 좋은 오름'), findsOneWidget);
+    expect(_sheetOverflow(tester), 0);
     expect(tester.takeException(), isNull);
   });
+
+  // 휴대폰 화면(상태바를 뺀 높이)에서 가장 긴 경우(흐린 날 다른 오름 세 곳 + 오름 이야기)도 스크롤 없이 한눈에
+  for (final (w, h) in [(375.0, 812.0), (390.0, 763.0), (360.0, 740.0)]) {
+    for (final sky in ['clear', 'cloudy']) {
+      for (final (hour, minute) in [(15, 12), (22, 40)]) {
+        testWidgets('휴대폰 ${w.round()}×${h.round()} · $sky · $hour:$minute: 모달이 스크롤 없이 다 보임', (tester) async {
+          await pumpApp(tester, api: fullSunApi(sky), clock: seoulAt(hour, minute), width: w, keepSunSheet: true);
+          tester.view.physicalSize = Size(w, h);
+          await tester.pumpAndSettle();
+          expect(find.byType(SunSpotsView), findsOneWidget);
+          expect(_sheetOverflow(tester), 0);
+          expect(tester.takeException(), isNull);
+        });
+      }
+    }
+  }
 }

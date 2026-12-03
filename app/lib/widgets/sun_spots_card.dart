@@ -1,4 +1,4 @@
-// 일출 · 일몰 명소 추천 카드 (지도 아래). 웹 components/SunSpots.tsx 를 옮겼습니다.
+// 일출 · 일몰 명소 추천 카드 (앱을 열면 올라오는 바텀 모달 안, sun_sheet.dart). 웹 components/SunSpots.tsx 를 옮겼습니다.
 // 돌하르방이 펠트 말풍선으로 알려 줍니다. 지금 시각(sun_rules.dart spotPlanAt)으로 하늘이 바뀝니다:
 //   해 뜬 뒤 ~ 해 지기 전: 남색 → 보라 → 분홍 노을 하늘 + 일몰 명소
 //   해 진 뒤 ~ 해 뜨기 1시간 전: 남색(위 1/3, 달 · 별) → 아래로 갈수록 붉은 하늘 + 일출 명소
@@ -18,7 +18,7 @@ import 'difficulty_badge.dart';
 import 'dolharubang.dart';
 import 'felt_paint.dart';
 
-/// 웹의 sm(640px): 이보다 좁으면 말풍선 위 · 돌하르방 아래, 명소 카드는 가로형 한 줄씩
+/// 웹의 sm(640px): 이보다 좁으면(휴대폰) 바텀 모달 한 화면에 다 들어가게 촘촘히 — 돌하르방은 작게 제목 옆, 명소는 작은 타일 세 칸
 const double _wide = 640;
 
 Color _toneColor(SkyTone t) => switch (t) {
@@ -62,11 +62,22 @@ class SunSpotsView extends StatelessWidget {
           LayoutBuilder(builder: (context, box) {
             final wide = box.maxWidth >= _wide;
             return Padding(
-              padding: EdgeInsets.all(wide ? 24 : 16),
+              padding: EdgeInsets.all(wide ? 24 : 12),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 _GuideRow(card: card, wide: wide, dark: dark),
-                const SizedBox(height: 16),
-                _Pill(text: clear ? copy.heading : Brand.sunSpots.altHeading),
+                SizedBox(height: wide ? 16 : 6),
+                // 휴대폰: 작은 돌하르방을 섹션 제목 옆 빈자리에 (말풍선은 화면 폭 가득 — 칩이 한 줄에 들어가 모달이 짧아짐)
+                if (wide)
+                  _Pill(text: clear ? copy.heading : Brand.sunSpots.altHeading)
+                else
+                  Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                    Padding(
+                      padding: const EdgeInsets.only(left: 12),
+                      child: Dolharubang(width: 40, waving: true, talking: true, onDark: dark),
+                    ),
+                    const SizedBox(width: 10),
+                    Flexible(child: _Pill(text: clear ? copy.heading : Brand.sunSpots.altHeading)),
+                  ]),
                 const SizedBox(height: 8),
                 _SpotGrid(wide: wide, children: [
                   if (clear)
@@ -88,7 +99,7 @@ class SunSpotsView extends StatelessWidget {
                         extra: [TextSpan(text: '${a.note}   ')],
                       ),
                 ]),
-                if (!clear) ...[const SizedBox(height: 12), _TipBox(tip: card.picks.tip)],
+                if (!clear) ...[SizedBox(height: wide ? 12 : 8), _TipBox(tip: card.picks.tip, wide: wide)],
               ]),
             );
           }),
@@ -100,7 +111,7 @@ class SunSpotsView extends StatelessWidget {
   }
 }
 
-/// 돌하르방 + 말풍선. 휴대폰: 말풍선 위 · 돌하르방 아래 왼쪽(꼬리 아래로) / 넓은 화면: 돌하르방 왼쪽 · 말풍선 오른쪽(꼬리 왼쪽으로)
+/// 돌하르방 + 말풍선. 휴대폰: 말풍선만(꼬리 아래로 — 돌하르방은 아래 섹션 제목 옆) / 넓은 화면: 돌하르방 왼쪽 · 말풍선 오른쪽(꼬리 왼쪽으로)
 class _GuideRow extends StatelessWidget {
   const _GuideRow({required this.card, required this.wide, required this.dark});
   final SunSpotsCard card;
@@ -110,15 +121,9 @@ class _GuideRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (!wide) {
-      return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Stack(clipBehavior: Clip.none, children: [
-          _Bubble(card: card),
-          const Positioned(left: 48, bottom: -13, child: _Tail(down: true)),
-        ]),
-        Padding(
-          padding: const EdgeInsets.only(left: 16, top: 4),
-          child: Dolharubang(width: 64, waving: true, talking: true, onDark: dark),
-        ),
+      return Stack(clipBehavior: Clip.none, children: [
+        _Bubble(card: card, wide: false),
+        const Positioned(left: 24, bottom: -13, child: _Tail(down: true)),
       ]);
     }
     return Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
@@ -130,7 +135,7 @@ class _GuideRow extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.only(bottom: 8),
             child: Stack(clipBehavior: Clip.none, children: [
-              _Bubble(card: card),
+              _Bubble(card: card, wide: true),
               const Positioned(left: -11, bottom: 48, child: _Tail(down: false)),
             ]),
           ),
@@ -142,8 +147,9 @@ class _GuideRow extends StatelessWidget {
 
 /// 말풍선: 시각 칩 → 남은 시간(가장 크게) → 한마디 → 그 무렵 날씨 · 옷차림 · 챙길 것 · 돌하르방 한마디
 class _Bubble extends StatelessWidget {
-  const _Bubble({required this.card});
+  const _Bubble({required this.card, required this.wide});
   final SunSpotsCard card;
+  final bool wide;
 
   @override
   Widget build(BuildContext context) {
@@ -173,7 +179,7 @@ class _Bubble extends StatelessWidget {
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(14),
+      padding: EdgeInsets.all(wide ? 14 : 12),
       decoration: BoxDecoration(color: AppColors.white, borderRadius: BorderRadius.circular(AppRadius.card), boxShadow: feltShadow),
       child: Stack(children: [
         const Positioned.fill(child: StitchBorder(color: AppColors.soil300, inset: -6)),
@@ -210,11 +216,11 @@ class _Bubble extends StatelessWidget {
           ),
           const SizedBox(height: 2),
           Text(lead, style: bodyText(AppText.body)),
-          const SizedBox(height: 12),
+          SizedBox(height: wide ? 12 : 8),
           // 그 무렵 날씨 · 옷차림 · 챙길 것 · 한마디
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.all(12),
+            padding: EdgeInsets.all(wide ? 12 : 10),
             decoration: BoxDecoration(color: AppColors.cream, borderRadius: BorderRadius.circular(AppRadius.inner)),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Wrap(spacing: 6, runSpacing: 6, children: [
@@ -303,7 +309,7 @@ class _Pill extends StatelessWidget {
       );
 }
 
-/// 명소 카드 세 장: 넓은 화면은 세 칸, 휴대폰은 한 줄씩
+/// 명소 카드 세 장을 세 칸에. 휴대폰도 세 칸(작은 타일) — 한 줄씩 쌓으면 모달이 화면보다 길어져서
 class _SpotGrid extends StatelessWidget {
   const _SpotGrid({required this.wide, required this.children});
   final bool wide;
@@ -311,15 +317,10 @@ class _SpotGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (!wide) {
-      return Column(children: [
-        for (var i = 0; i < children.length; i++) ...[if (i > 0) const SizedBox(height: 12), children[i]],
-      ]);
-    }
     return IntrinsicHeight(
       child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         for (var i = 0; i < 3; i++) ...[
-          if (i > 0) const SizedBox(width: 12),
+          if (i > 0) SizedBox(width: wide ? 12 : 8),
           Expanded(child: i < children.length ? children[i] : const SizedBox()),
         ],
       ]),
@@ -339,18 +340,23 @@ class _SpotCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // 휴대폰 타일은 좁아서 이름 아래에 난이도, 지역 줄은 뺌 (지역은 오름 상세에 있음)
+    final name = Text(oreum.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: bodyText(AppText.body, color: AppColors.soil900));
+    final badge = DifficultyBadge(difficulty: oreum.difficulty, restricted: oreum.restricted);
     final info = Padding(
-      padding: const EdgeInsets.all(12),
+      padding: EdgeInsets.all(wide ? 12 : 8),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-        Row(children: [
-          Flexible(
-            child: Text(oreum.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: bodyText(AppText.body, color: AppColors.soil900)),
-          ),
-          const SizedBox(width: 6),
-          DifficultyBadge(difficulty: oreum.difficulty, restricted: oreum.restricted),
-        ]),
-        const SizedBox(height: 2),
-        Text(oreum.region, maxLines: 1, overflow: TextOverflow.ellipsis, style: bodyText(AppText.caption, color: AppColors.soil600)),
+        if (wide)
+          Row(children: [Flexible(child: name), const SizedBox(width: 6), badge])
+        else ...[
+          name,
+          const SizedBox(height: 2),
+          badge,
+        ],
+        if (wide) ...[
+          const SizedBox(height: 2),
+          Text(oreum.region, maxLines: 1, overflow: TextOverflow.ellipsis, style: bodyText(AppText.caption, color: AppColors.soil600)),
+        ],
         const SizedBox(height: 4),
         Text.rich(
           TextSpan(children: [...extra, _icon(Icons.schedule), TextSpan(text: ' 왕복 ${oreum.minutes}분')]),
@@ -367,17 +373,10 @@ class _SpotCard extends StatelessWidget {
       child: InkWell(
         onTap: () => onOpen(oreum.id),
         child: Stack(children: [
-          wide
-              ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  AspectRatio(aspectRatio: 160 / 84, child: picture),
-                  info,
-                ])
-              : IntrinsicHeight(
-                  child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                    SizedBox(width: 120, child: picture),
-                    Expanded(child: info),
-                  ]),
-                ),
+          Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            AspectRatio(aspectRatio: wide ? 160 / 84 : 160 / 64, child: picture),
+            info,
+          ]),
           const Positioned.fill(child: StitchBorder(radius: 22, color: AppColors.soil300, inset: 5)),
         ]),
       ),
@@ -393,25 +392,29 @@ InlineSpan _icon(IconData icon) => WidgetSpan(
 
 /// 흐리거나 비 올 때 돌하르방의 오름 이야기
 class _TipBox extends StatelessWidget {
-  const _TipBox({required this.tip});
+  const _TipBox({required this.tip, required this.wide});
   final String tip;
+  final bool wide;
 
   @override
   Widget build(BuildContext context) => Container(
         width: double.infinity,
-        padding: const EdgeInsets.all(12),
+        padding: EdgeInsets.all(wide ? 12 : 10),
         decoration: BoxDecoration(
           color: AppColors.white.withValues(alpha: 0.9),
           borderRadius: BorderRadius.circular(AppRadius.inner),
           boxShadow: feltShadow,
         ),
+        // 휴대폰은 책 그림 칸을 빼 글이 넓게 — 줄 수가 줄어 모달이 짧아짐
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Padding(padding: EdgeInsets.only(top: 2), child: Icon(Icons.menu_book, size: 18, color: AppColors.green700)),
-          const SizedBox(width: 8),
+          if (wide) ...[
+            const Padding(padding: EdgeInsets.only(top: 2), child: Icon(Icons.menu_book, size: 18, color: AppColors.green700)),
+            const SizedBox(width: 8),
+          ],
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(Brand.sunSpots.tipTitle, style: bodyText(AppText.caption, color: AppColors.green800)),
-              Text(tip, style: bodyText(AppText.body, color: AppColors.soil800)),
+              Text(tip, style: bodyText(wide ? AppText.body : AppText.caption, color: AppColors.soil800)),
             ]),
           ),
         ]),

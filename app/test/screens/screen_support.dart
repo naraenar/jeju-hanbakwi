@@ -2,7 +2,6 @@
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jeju_hanbakwi/app.dart';
-import 'package:jeju_hanbakwi/brand.dart';
 import 'package:jeju_hanbakwi/location/locator.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -36,9 +35,9 @@ Future<FakeApi> pumpApp(
     chatStore: chatStore ?? FakeChatStore(),
   ));
   await tester.pumpAndSettle();
-  final close = find.byTooltip(Brand.sunSheet.close);
-  if (!keepSunSheet && close.evaluate().isNotEmpty) {
-    await tester.tap(close);
+  // 해돋이 · 해넘이 모달은 바깥(화면 맨 위 왼쪽)을 눌러 닫습니다
+  if (!keepSunSheet && find.byType(BottomSheet).evaluate().isNotEmpty) {
+    await tester.tapAt(const Offset(4, 4));
     await tester.pumpAndSettle();
   }
   return api;

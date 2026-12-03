@@ -37,9 +37,6 @@ class Brand {
   );
   static const myMenu = (title: '마이 메뉴', empty: '아직 준비 중이에요. 곧 채울게요.');
 
-  /// 앱을 열면 올라오는 해돋이 · 해넘이 바텀 모달 (sun_sheet.dart)
-  static const sunSheet = (close: '해돋이 · 해넘이 안내 닫기',);
-
   /// 오름 챗봇 (웹 brand.ts 의 chat)
   static const chat = (
     open: '돌하르방에게 묻기',
