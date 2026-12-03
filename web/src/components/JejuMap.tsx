@@ -20,6 +20,7 @@ import {
   DEFAULT_MAP_FILTERS, DIFFICULTY_LABEL, hasLocation, MAP_FILTER_LABEL, MAP_FILTERS, mapFilterPrefix, matchesMapFilter,
   toggleMapFilter, type MapFilter, type Oreum,
 } from "@/lib/oreum";
+import { FeltPlane } from "./FeltPlane";
 import { MyLocationMarker } from "./MyLocationMarker";
 import { difficultyBg, difficultyText } from "./ui";
 
@@ -295,6 +296,8 @@ export function JejuMap({ oreums, selectedIds, highlightIds, onSelect, onBackgro
             한라산
           </text>
 
+          {/* 북쪽 바다에서 공항으로 날아오는 펠트 비행기 (맨 위에 그려 섬 위로 지나가게) */}
+          <FeltPlane />
         </svg>
 
         {/* 시·읍·면 이름표 (섬 전체일 때) — 누르면 그 지역의 오름이 모두 보이게 확대합니다 */}
