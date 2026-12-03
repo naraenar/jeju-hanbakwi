@@ -1,4 +1,4 @@
-// 제주 지도 그림 (바다 · 물결 · 구름 · 배 · 우도 · 섬 · 중산간 · 시·읍·면 경계 · 한라산).
+// 제주 지도 그림 (바다 · 물결 · 배 · 우도 · 섬 · 중산간 · 시·읍·면 경계 · 한라산). 구름은 사용자 요청으로 앱에서 뺐습니다(웹은 그대로).
 // 웹의 components/JejuMap.tsx 의 SVG 부분을 Canvas 로 옮겼습니다. 숫자(지도 단위 1000 × 620)는 웹과 같습니다.
 // 웹의 "가위로 오린 듯한 가장자리" 필터는 Canvas 에 없어서, 그림자와 바느질 점선으로 펠트 느낌만 살렸습니다.
 
@@ -77,16 +77,6 @@ class IslandPainter extends CustomPainter {
         ..quadraticBezierTo(x + 3 * h, y + a, x + 4 * h, y);
     }
     canvas.drawPath(dashed(waves, 6, 7), stitchPaint(3, opacity: 0.9));
-
-    // 구름 두 조각 (그림자 → 흰 펠트)
-    final clouds = Path()
-      ..addOval(Rect.fromCenter(center: const Offset(150, 60), width: 104, height: 40))
-      ..addOval(Rect.fromCenter(center: const Offset(178, 46), width: 60, height: 44))
-      ..addOval(Rect.fromCenter(center: const Offset(122, 52), width: 44, height: 32))
-      ..addOval(Rect.fromCenter(center: const Offset(830, 72), width: 92, height: 36))
-      ..addOval(Rect.fromCenter(center: const Offset(856, 58), width: 52, height: 40));
-    canvas.drawPath(clouds.shift(const Offset(0, 5)), shadow);
-    canvas.drawPath(clouds, white);
 
     // 작은 배 — 남서쪽 바다
     canvas.save();
