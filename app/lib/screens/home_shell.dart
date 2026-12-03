@@ -21,6 +21,7 @@ import '../widgets/chat_sheet.dart';
 import '../widgets/felt_paint.dart';
 import '../widgets/oreum_art.dart';
 import '../widgets/oreum_detail.dart';
+import '../widgets/sun_sheet.dart';
 import 'list_screen.dart';
 import 'map_screen.dart';
 import 'my_menu_screen.dart';
@@ -46,6 +47,9 @@ class _HomeShellState extends State<HomeShell> {
   final OreumSearchController _search = OreumSearchController();
   late ShellController _shell;
 
+  /// 이번에 앱을 연 뒤 해돋이 · 해넘이 모달을 띄웠는지 (앱을 열 때마다 한 번만)
+  bool _sunShown = false;
+
   /// 마지막으로 연 상세 요청 번호 (같은 요청으로 시트를 두 번 열지 않게)
   int _shownRequest = 0;
 
@@ -54,9 +58,15 @@ class _HomeShellState extends State<HomeShell> {
     super.didChangeDependencies();
     if (_oreums != null) return;
     final scope = AppScope.of(context);
-    _oreums = OreumsController(api: scope.api)..load();
-    _sun = SunSpotsController(api: scope.api, clock: scope.clock)..load();
+    _oreums = OreumsController(api: scope.api)
+      ..addListener(_maybeShowSun)
+      ..load();
+    _sun = SunSpotsController(api: scope.api, clock: scope.clock)
+      ..addListener(_maybeShowSun)
+      ..load();
+    // 다른 지도 앱처럼 앱을 열면 바로 내 위치를 찾아 지도를 그쪽으로 (권한을 묻는 것도 이때). 못 찾으면 섬 전체 + 안내
     _me = MyLocationController(locator: scope.locator)..addListener(_onLocationChanged);
+    _me.locate();
     _chat = ChatController(api: scope.api, store: scope.chatStore, clock: scope.clock)..load();
     _shell = scope.shell..addListener(_onShellChanged);
   }
@@ -88,6 +98,19 @@ class _HomeShellState extends State<HomeShell> {
     });
   }
 
+  /// 오름 자료와 해돋이 · 해넘이 자료가 다 오면 한 번: 바텀 모달로 안내 (날씨 서비스가 멈췄으면 띄우지 않음)
+  void _maybeShowSun() {
+    final oreums = _oreums;
+    if (_sunShown || oreums == null || oreums.loading || oreums.oreums.isEmpty) return;
+    if (_sun.card(oreums.oreums) == null) return;
+    _sunShown = true;
+    // 알림을 받는 도중이라 다음 틀에서 띄웁니다
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      showSunSheet(context, sun: _sun, oreums: oreums.oreums, onOpen: (id) => _shell.open([id]));
+    });
+  }
+
   /// 내 위치를 새로 찾으면 그쪽으로 지도를 옮깁니다 (섬 전체일 때는 확대해서)
   void _onLocationChanged() {
     final where = _me.where;
@@ -102,7 +125,8 @@ class _HomeShellState extends State<HomeShell> {
     return ListenableBuilder(
       listenable: _shell,
       builder: (context, _) => Scaffold(
-        appBar: AppBar(
+        // 지도 탭은 화면 가득 지도라 머리글을 감춥니다 (목록 · 마이 메뉴에만)
+        appBar: _shell.tab == 0 ? null : AppBar(
           titleSpacing: 16,
           title: Row(
             children: [
@@ -117,7 +141,7 @@ class _HomeShellState extends State<HomeShell> {
         body: IndexedStack(
           index: _shell.tab,
           children: [
-            MapScreen(oreums: oreums, map: _map, search: _search, sun: _sun, myLocation: _me),
+            MapScreen(oreums: oreums, map: _map, search: _search, myLocation: _me),
             ListScreen(oreums: oreums, search: _search, myLocation: _me),
             const MyMenuScreen(),
           ],

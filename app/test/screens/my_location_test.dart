@@ -8,17 +8,28 @@ import '../support.dart';
 import 'screen_support.dart';
 
 void main() {
-  testWidgets('누르기 전에는 위치를 읽지 않고, 누르면 제주시청으로 확대해 감귤 모자 인형', (tester) async {
+  testWidgets('앱을 열면 바로 내 위치를 찾아 제주시청으로 확대해 감귤 모자 인형', (tester) async {
     final locator = FakeLocator();
     await pumpApp(tester, locator: locator);
-    expect(locator.locateCalls, 0);
-    expect(find.byType(MyLocationMarker), findsNothing);
-    await tester.tap(find.text('내 위치'));
-    await tester.pumpAndSettle();
     expect(locator.locateCalls, 1);
     expect(find.byType(MyLocationMarker), findsOneWidget);
-    // 섬 전체 → 확대 (이 화면의 …)
+    // 섬 전체가 아니라 내 위치로 확대 (이 화면의 …), 인형은 화면 가운데쯤
     expect(find.textContaining('이 화면의'), findsOneWidget);
+    final me = tester.getCenter(find.byType(MyLocationMarker));
+    expect((me.dx - 200).abs(), lessThan(40));
+  });
+
+  testWidgets('처음에 못 찾았으면 섬 전체로 두고, 내 위치 버튼으로 다시 찾는다', (tester) async {
+    final locator = FakeLocator(result: notFound);
+    await pumpApp(tester, locator: locator);
+    expect(locator.locateCalls, 1);
+    expect(find.byType(MyLocationMarker), findsNothing);
+    expect(find.text('내 위치를 찾지 못했어요. 잠시 뒤 다시 눌러 주세요.'), findsOneWidget);
+    locator.result = (outcome: LocateOutcome.found, where: jejuCityHall);
+    await tester.tap(find.text('내 위치'));
+    await tester.pumpAndSettle();
+    expect(locator.locateCalls, 2);
+    expect(find.byType(MyLocationMarker), findsOneWidget);
   });
 
   testWidgets('제주 밖 · 거절 · 못 찾음은 안내 글만', (tester) async {
@@ -52,24 +63,25 @@ void main() {
   const startNote = '출발지: 내 위치 · 위치는 카카오맵으로만 넘어가요';
 
   testWidgets('위치를 이미 허용했으면 길찾기 출발지가 내 위치', (tester) async {
-    final locator = FakeLocator(granted: jejuCityHall);
+    final locator = FakeLocator(result: notFound, granted: jejuCityHall);
     await pumpApp(tester, locator: locator);
     await openSaebyeol(tester);
-    expect((locator.grantedCalls, locator.locateCalls), (1, 0));
+    // 길찾기는 권한 창을 띄우지 않습니다 (locate 는 앱을 열 때의 한 번뿐)
+    expect((locator.grantedCalls, locator.locateCalls), (1, 1));
     expect(find.text(startNote), findsOneWidget);
   });
 
   testWidgets('허용하지 않았으면 도착지만 (안내 없음)', (tester) async {
-    final locator = FakeLocator();
+    final locator = FakeLocator(result: notFound);
     await pumpApp(tester, locator: locator);
     await openSaebyeol(tester);
-    expect((locator.grantedCalls, locator.locateCalls), (1, 0));
+    expect((locator.grantedCalls, locator.locateCalls), (1, 1));
     expect(find.text('길찾기'), findsOneWidget);
     expect(find.text(startNote), findsNothing);
   });
 
   testWidgets('허용했어도 제주 밖이면 도착지만', (tester) async {
-    await pumpApp(tester, locator: FakeLocator(granted: seoulCityHall));
+    await pumpApp(tester, locator: FakeLocator(result: notFound, granted: seoulCityHall));
     await openSaebyeol(tester);
     expect(find.text('길찾기'), findsOneWidget);
     expect(find.text(startNote), findsNothing);

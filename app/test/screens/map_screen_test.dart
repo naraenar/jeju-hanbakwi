@@ -4,15 +4,21 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:jeju_hanbakwi/brand.dart';
 import 'package:jeju_hanbakwi/theme.dart';
 import 'package:jeju_hanbakwi/widgets/site_footer.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'screen_support.dart';
 
 void main() {
   footerTests();
 
-  testWidgets('첫 화면: 대표 메시지, 지도 위 오름 수, 시·읍·면 이름표', (tester) async {
+  testWidgets('첫 화면: 화면 가득 지도(머리글 없음), 지도 위 오름 수, 시·읍·면 이름표', (tester) async {
     await pumpApp(tester);
-    expect(find.text('오늘은 어느 오롬?'), findsOneWidget);
+    // 지도 탭은 머리글을 감추고 지도가 탭바 위 화면을 다 채웁니다 (가로 400, 탭바 위까지)
+    expect(find.byType(AppBar), findsNothing);
+    final map = tester.getRect(find.bySemanticsLabel('제주 오름 지도. 두 손가락으로 벌려 확대하고 끌어서 옮겨요.'));
+    expect(map.top, 0);
+    expect(map.width, 400);
+    expect(map.height, greaterThan(700));
     // 위치가 있는 4곳만 지도에 (가메옥은 위치 없음)
     expect(find.text('지도 위 오름 4곳'), findsOneWidget);
     expect(find.bySemanticsLabel(RegExp('^구좌읍 오름 2곳')), findsOneWidget);
@@ -69,22 +75,24 @@ void main() {
     expect(find.text('지도 위 오름 4곳'), findsOneWidget);
   });
 
-  testWidgets('지도 자료 출처는 지도 상자 바로 아래 오른쪽', (tester) async {
+  testWidgets('지도 자료 출처는 지도 왼쪽 아래 끝, 추천받기는 그 위', (tester) async {
     await pumpApp(tester);
     final credit = find.text('© OpenStreetMap contributors');
     expect(credit, findsOneWidget);
     final map = tester.getRect(find.bySemanticsLabel('제주 오름 지도. 두 손가락으로 벌려 확대하고 끌어서 옮겨요.'));
-    final rect = tester.getRect(credit);
-    // 지도 밖(아래)이고, 오른쪽 끝을 맞춤
-    expect(tester.getRect(find.text('지도 자료 ')).top, greaterThanOrEqualTo(map.bottom));
-    expect(tester.getRect(find.text('지도 자료 ')).top - map.bottom, lessThan(12));
-    expect((rect.right - map.right).abs(), lessThan(1));
+    final label = tester.getRect(find.text('지도 자료 '));
+    expect(label.left - map.left, lessThan(20));
+    expect(map.bottom - label.bottom, lessThan(24));
+    expect(tester.getRect(find.text(Brand.recommend)).bottom, lessThan(label.top));
   });
 }
 
 void footerTests() {
-  testWidgets('바닥글: 오롬 이름은 한 줄, 그 아래 자료 안내 (휴대폰 폭)', (tester) async {
+  testWidgets('바닥글(목록 탭 끝): 오롬 이름은 한 줄, 그 아래 자료 안내 (휴대폰 폭)', (tester) async {
     await pumpApp(tester);
+    await tester.tap(find.text(Brand.tabs.list));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.byType(SiteFooter), 300, scrollable: find.byType(Scrollable).first);
     final name = find.descendant(of: find.byType(SiteFooter), matching: find.text(Brand.name));
     final note = find.descendant(of: find.byType(SiteFooter), matching: find.text(Brand.footerNote));
     await tester.ensureVisible(note);

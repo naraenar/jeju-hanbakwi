@@ -3,7 +3,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:jeju_hanbakwi/brand.dart';
+import 'package:jeju_hanbakwi/location/locator.dart';
 
+import '../support.dart';
 import 'screen_support.dart';
 
 /// 목록 줄의 오름 이름들 (위에서부터)
@@ -25,16 +27,19 @@ void main() {
     expect(find.text(Brand.myMenu.empty), findsOneWidget);
   });
 
-  testWidgets('목록: 처음엔 가나다순, 내 위치를 찾으면 가까운 순과 거리', (tester) async {
-    await pumpApp(tester);
+  testWidgets('목록: 위치를 모르면 가나다순, 내 위치를 찾으면 가까운 순과 거리', (tester) async {
+    final locator = FakeLocator(result: notFound);
+    await pumpApp(tester, locator: locator);
     await tester.tap(find.text(Brand.tabs.list));
     await tester.pumpAndSettle();
     expect(find.text('오름 5곳'), findsOneWidget);
-    expect(find.text(Brand.list.byName), findsOneWidget);
+    // 앱을 열 때 위치를 못 찾았으면 그 까닭과 "내 위치 찾기"
+    expect(find.text(Brand.myLocation.unavailable), findsOneWidget);
     // 위치 없는 가메옥은 맨 뒤
     expect(_rowNames(tester), ['다랑쉬', '새별', '성산일출봉', '아끈다랑쉬', '가메옥']);
 
     // 제주시청에서: 서쪽 새별(약 22km)이 동쪽 다랑쉬(약 27km)보다 가까움
+    locator.result = (outcome: LocateOutcome.found, where: jejuCityHall);
     await tester.tap(find.text(Brand.list.locate));
     await tester.pumpAndSettle();
     expect(find.text(Brand.list.near), findsOneWidget);

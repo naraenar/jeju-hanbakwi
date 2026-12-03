@@ -56,7 +56,7 @@ class IslandPainter extends CustomPainter {
     canvas.drawRect(Offset.zero & size, Paint()..color = AppColors.mapSea);
 
     // 지금 보이는 창(view)만 화면을 채우도록: 화면 px = (지도 좌표 - 창 왼쪽 위) × k
-    final k = size.width / viewSize(view.scale).w;
+    final k = size.width / viewSize(view.scale, view.aspect).w;
     canvas.save();
     canvas.scale(k);
     canvas.translate(-view.x, -view.y);

@@ -95,43 +95,54 @@ class _JejuMapState extends State<JejuMap> {
           MyLocationStatus.unavailable => Brand.myLocation.unavailable,
           _ => null,
         };
-        final view = c.view;
-        // 켜 둔 필터에 맞는 오름 (상세가 열린 오름은 필터와 상관없이 남겨 둡니다) 중 창 안에 있는 것
+        // 켜 둔 필터에 맞는 오름 (상세가 열린 오름은 필터와 상관없이 남겨 둡니다)
         final shown = _located.where((l) => matchesMapFilter(l.oreum, c.filters) || widget.selectedIds.contains(l.oreum.id));
-        final visible = shown.where((l) => isInView(view, l.point)).toList();
 
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // 지금 화면의 오름 수 · 내 위치 버튼 · (못 찾았을 때) 안내
-            Wrap(spacing: 6, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
-              _CountPill(
-                text: c.filters.isEmpty
-                    ? '보고 싶은 난이도를 골라 주세요'
-                    : '${c.zoomed ? '이 화면의' : '지도 위'} ${mapFilterPrefix(c.filters)}오름 ${visible.length}곳',
-              ),
-              _LocateButton(locating: me.status == MyLocationStatus.locating, onTap: me.locate),
-              if (meNote != null) _NotePill(text: meNote),
-            ]),
-            const SizedBox(height: 8),
-            AspectRatio(
-              aspectRatio: mapWidth / mapHeight,
-              child: LayoutBuilder(builder: (context, box) => _map(context, box.biggest, visible)),
+        // 화면 가득 지도: 상자 모양(기기 · 방향마다 다름)에 맞춘 창으로 그립니다.
+        // 그리는 중에는 컨트롤러 값을 바꿀 수 없어, 이번 틀은 맞춘 창(withAspect)으로 바로 그리고 값은 다음 틀에 넣습니다
+        return LayoutBuilder(builder: (context, box) {
+          final size = box.biggest;
+          final aspect = size.width / size.height;
+          final view = withAspect(c.view, aspect);
+          if (view != c.view) {
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (mounted) c.setAspect(aspect);
+            });
+          }
+          final visible = shown.where((l) => isInView(view, l.point)).toList();
+          final top = MediaQuery.paddingOf(context).top;
+          return Stack(children: [
+            Positioned.fill(child: _map(context, size, view, visible)),
+            // 위: 지금 화면의 오름 수 · 내 위치 버튼 · (못 찾았을 때) 안내, 그 아래 난이도 필터.
+            // 빈 틈은 누르기가 지도로 통과합니다 (Wrap 은 자기 버튼만 받음)
+            Positioned(
+              left: 12,
+              right: 12,
+              top: top + 12,
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Wrap(spacing: 6, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                  _CountPill(
+                    text: c.filters.isEmpty
+                        ? '보고 싶은 난이도를 골라 주세요'
+                        : '${view.scale > minScale ? '이 화면의' : '지도 위'} ${mapFilterPrefix(c.filters)}오름 ${visible.length}곳',
+                  ),
+                  _LocateButton(locating: me.status == MyLocationStatus.locating, onTap: me.locate),
+                  if (meNote != null) _NotePill(text: meNote),
+                ]),
+                const SizedBox(height: 8),
+                _FilterBar(filters: c.filters, onToggle: c.toggleFilter),
+              ]),
             ),
-            // ODbL: 오름 위치 일부와 시·읍·면 경계가 OpenStreetMap 자료라 지도 상자 바로 아래 오른쪽에 출처를 밝힙니다
-            // (지도 안에 두면 휴대폰에서 이름표 · 버튼과 자리를 다퉈서 — 웹과 같은 자리)
-            const _MapCredit(),
-            const SizedBox(height: 10),
-            _FilterBar(filters: c.filters, onToggle: c.toggleFilter),
-          ],
-        );
+            // ODbL: 오름 위치 일부와 시·읍·면 경계가 OpenStreetMap 자료라 지도 왼쪽 아래 끝에 출처를 밝힙니다
+            const Positioned(left: 14, bottom: 10, child: _MapCredit()),
+          ]);
+        });
       },
     );
   }
 
-  Widget _map(BuildContext context, Size size, List<_Located> visible) {
+  Widget _map(BuildContext context, Size size, MapView view, List<_Located> visible) {
     final c = widget.controller;
-    final view = c.view;
     final regionMode = c.regionMode;
 
     /// 지도 좌표 → 지도 상자 안의 px
@@ -169,8 +180,8 @@ class _JejuMapState extends State<JejuMap> {
 
     return Semantics(
       label: '제주 오름 지도. 두 손가락으로 벌려 확대하고 끌어서 옮겨요.',
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(AppRadius.card),
+      // 화면 가득이라 모서리를 둥글리지 않습니다 (바느질 점선은 안쪽에 그대로)
+      child: ClipRect(
         child: GestureDetector(
           // 빈 곳을 누르면 상세 닫기 (아이콘 · 이름표 · 버튼을 누르면 그쪽이 먼저 받습니다)
           behavior: HitTestBehavior.opaque,
@@ -194,7 +205,7 @@ class _JejuMapState extends State<JejuMap> {
     final focus = fractionToMap(start, f0.dx / size.width, f0.dy / size.height);
     var next = zoomAt(start, d.scale, focus);
     // 2) 손가락이 움직인 만큼 창을 반대로 옮기기 (화면 px → 지도 단위)
-    final s = viewSize(next.scale);
+    final s = viewSize(next.scale, next.aspect);
     next = panBy(
       next,
       -(d.localFocalPoint.dx - f0.dx) / size.width * s.w,
@@ -500,16 +511,16 @@ class _MapCredit extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.only(top: 4),
-        // Wrap: 아주 좁은 화면이나 큰 글자 설정에서는 넘치지 않고 둘째 줄로 내려가게
-        child: Wrap(
-          alignment: WrapAlignment.end,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            Text('지도 자료 ', style: bodyText(AppText.caption, color: AppColors.soil600)),
+            // 화면 가득 지도에서 오른쪽의 "돌하르방에게 묻기" 버튼과 겹치지 않게 작은 글씨로
+            Text('지도 자료 ', style: bodyText(10, color: AppColors.soil600)),
             GestureDetector(
               onTap: () => launchUrl(Uri.parse('https://www.openstreetmap.org/copyright'), mode: LaunchMode.externalApplication),
               child: Text(
                 '© OpenStreetMap contributors',
-                style: bodyText(AppText.caption, color: AppColors.soil600).copyWith(decoration: TextDecoration.underline),
+                style: bodyText(10, color: AppColors.soil600).copyWith(decoration: TextDecoration.underline),
               ),
             ),
           ],
@@ -526,7 +537,8 @@ class _ZoomButtons extends StatelessWidget {
   static const double size = 40; // 버튼 지름
   static const double gap = 6; // 버튼 사이
   static const double right = 12; // 지도 오른쪽 끝에서
-  static const double bottom = 10; // 지도 아래 끝에서
+  // 지도 아래 끝에서: 화면 가득 지도라 오른쪽 아래의 "돌하르방에게 묻기" 버튼(약 56px + 여백) 위로 띄웁니다
+  static const double bottom = 88;
 
   @override
   Widget build(BuildContext context) {
