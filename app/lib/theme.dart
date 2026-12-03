@@ -47,11 +47,6 @@ class AppColors {
   static const skin = Color(0xFFF7D7B8);
   static const boat = Color(0xFFFF9F6B);
   static const sun = Color(0xFFFFD15C);
-  // 지도 사라봉 곁 동백꽃 (붉은 꽃잎 · 밝은 안쪽 꽃잎 · 노란 꽃술) 과 안내 카드의 분홍 창 (웹 globals.css 와 같은 값)
-  static const camellia = Color(0xFFD93A4F);
-  static const camelliaLight = Color(0xFFF06E7C);
-  static const stamen = Color(0xFFFFD54A);
-  static const sunsetSky = Color(0xFFF8D6DE);
 
   // 일출 · 일몰 명소 카드 (웹 globals.css 와 같은 값, docs/design.md)
   // 일출: 남색 → 자줏빛 → 붉은색 → 붉은 주황 / 일몰: 남색 → 보라 → 연보라 → 분홍
