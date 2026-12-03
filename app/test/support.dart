@@ -2,6 +2,7 @@
 
 import 'package:jeju_hanbakwi/api/api_client.dart';
 import 'package:jeju_hanbakwi/models/oreum.dart';
+import 'package:jeju_hanbakwi/models/sun_times.dart';
 
 /// 서버가 돌려주는 오름 한 곳 (docs/api.md 의 Oreum 모양)
 Map<String, dynamic> oreumJson({
@@ -111,6 +112,22 @@ Map<String, dynamic> coursesJson() => {
       ],
     };
 
+/// 서버가 돌려주는 하루치 해돋이 · 해넘이 (docs/api.md 의 GET /sun-times 모양)
+Map<String, dynamic> sunDayJson({
+  String date = '2026-12-02',
+  String sunrise = '07:21',
+  String sunset = '17:24',
+  String riseSky = 'clear',
+  String setSky = 'cloudy',
+}) =>
+    {
+      'date': date,
+      'sunrise': sunrise,
+      'sunset': sunset,
+      'sunrise_weather': {'sky': riseSky, 'label': riseSky == 'clear' ? '맑음' : '흐림', 'temp_c': 3.1},
+      'sunset_weather': {'sky': setSky, 'label': setSky == 'clear' ? '맑음' : '흐림', 'temp_c': 9.4},
+    };
+
 /// 서버 없이 화면을 시험하기 위한 가짜 ApiClient. fail 을 켜면 서버가 꺼진 것처럼 오류를 냅니다.
 class FakeApi extends ApiClient {
   FakeApi({List<Oreum>? oreums, this.fail = false})
@@ -128,6 +145,16 @@ class FakeApi extends ApiClient {
     oreumCalls++;
     if (fail) throw _down;
     return oreums;
+  }
+
+  /// 해돋이 · 해넘이: sunFail 을 켜면 날씨 서비스가 멈춘 것처럼(503) 오류
+  bool sunFail = false;
+  List<Map<String, dynamic>> sunDays = [sunDayJson(), sunDayJson(date: '2026-12-03', sunrise: '07:22')];
+
+  @override
+  Future<List<SunDayTimes>> getSunTimes() async {
+    if (fail || sunFail) throw const ApiException('서버가 오류를 돌려줬어요 (503).', statusCode: 503);
+    return [for (final d in sunDays) SunDayTimes.fromJson(d)];
   }
 
   @override

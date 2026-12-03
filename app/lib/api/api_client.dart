@@ -8,6 +8,7 @@ import 'package:http/http.dart' as http;
 
 import '../config.dart';
 import '../models/oreum.dart';
+import '../models/sun_times.dart';
 
 /// 서버가 돌려준 오류(또는 서버에 닿지 못한 상황)를 한국어 메시지로 담습니다.
 class ApiException implements Exception {
@@ -40,6 +41,12 @@ class ApiClient {
   Future<List<CourseLevel>> getOreumCourses() async {
     final json = await _get('/oreum-courses') as Map<String, dynamic>;
     return [for (final l in (json['levels'] as List? ?? const [])) CourseLevel.fromJson(l as Map<String, dynamic>)];
+  }
+
+  /// 오늘 · 내일 해돋이 · 해넘이 시각과 그 무렵 날씨 (GET /sun-times). 날씨 서비스가 멈추면 서버가 503 을 줍니다.
+  Future<List<SunDayTimes>> getSunTimes() async {
+    final json = await _get('/sun-times') as Map<String, dynamic>;
+    return [for (final d in (json['days'] as List? ?? const [])) SunDayTimes.fromJson(d as Map<String, dynamic>)];
   }
 
   Future<dynamic> _get(String path) async {

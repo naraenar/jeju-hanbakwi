@@ -8,6 +8,7 @@ import 'package:http/testing.dart';
 import 'package:jeju_hanbakwi/api/api_client.dart';
 import 'package:jeju_hanbakwi/config.dart';
 import 'package:jeju_hanbakwi/models/oreum.dart';
+import 'package:jeju_hanbakwi/models/sun_times.dart';
 
 import 'support.dart';
 
@@ -67,6 +68,26 @@ void main() {
       broken.getOreums(),
       throwsA(isA<ApiException>().having((e) => e.statusCode, 'statusCode', 500)),
     );
+  });
+
+  test('getSunTimes: GET /sun-times 의 days 를 읽고, 날씨 서비스가 멈추면(503) 오류', () async {
+    late Uri seen;
+    final api = ApiClient(
+      baseUrl: 'http://fake',
+      client: MockClient((req) async {
+        seen = req.url;
+        return jsonResponse({'days': [sunDayJson()]});
+      }),
+    );
+    final days = await api.getSunTimes();
+    expect(seen.toString(), 'http://fake/sun-times');
+    final d = days.single;
+    expect((d.date, d.sunrise, d.sunset), ('2026-12-02', '07:21', '17:24'));
+    expect((d.sunriseWeather.sky, d.sunriseWeather.label, d.sunriseWeather.tempC), (SkyWeather.clear, '맑음', 3.1));
+    expect(d.sunsetWeather.sky, SkyWeather.cloudy);
+
+    final down = ApiClient(baseUrl: 'http://fake', client: MockClient((_) async => jsonResponse({'detail': 'x'}, 503)));
+    await expectLater(down.getSunTimes(), throwsA(isA<ApiException>().having((e) => e.statusCode, 'statusCode', 503)));
   });
 
   test('모르는 난이도 값이 와도 죽지 않고 보통으로 본다', () {
