@@ -14,11 +14,14 @@ import '../controllers/my_location_controller.dart';
 import '../map/grouping.dart';
 import '../map/jeju_map.dart';
 import '../map/jeju_regions.dart';
+import '../map/camellia.dart';
 import '../map/map_view.dart';
 import '../map/plane_flight.dart';
 import '../models/oreum.dart';
 import '../oreum_rules.dart';
 import '../theme.dart';
+import 'camellia_flower.dart';
+import 'camellia_spot_card.dart';
 import 'difficulty_badge.dart';
 import 'felt_paint.dart';
 import 'felt_plane.dart';
@@ -81,12 +84,17 @@ class _JejuMapState extends State<JejuMap> {
   bool _planeSpotOpen = false;
   late Oreum? _planeSpot = findPlaneSpot(widget.oreums, (o) => o.name);
 
+  // 사라봉 곁 동백꽃과, 누르면 뜨는 사라봉 추천 (map/camellia.dart). 필터와 상관없이 늘 그립니다(장식이자 추천이라)
+  bool _camelliaOpen = false;
+  late _Located? _camellia = findCamelliaSpot(_located, (l) => l.oreum.name);
+
   @override
   void didUpdateWidget(JejuMap old) {
     super.didUpdateWidget(old);
     if (!identical(old.oreums, widget.oreums)) {
       _located = _locate(widget.oreums);
       _planeSpot = findPlaneSpot(widget.oreums, (o) => o.name);
+      _camellia = findCamelliaSpot(_located, (l) => l.oreum.name);
     }
   }
 
@@ -161,6 +169,9 @@ class _JejuMapState extends State<JejuMap> {
         ? null
         : LabelBox(mePx.dx, mePx.dy - MyLocationMarker.height / 2, MyLocationMarker.width, MyLocationMarker.height, toCenter: true);
 
+    final camellia = _camellia;
+    final camelliaPx = camellia != null && isInView(view, camellia.point) ? toPx(camellia.point) : null;
+
     final layers = <Widget>[
       Positioned.fill(child: CustomPaint(painter: IslandPainter(view: view, regionMode: regionMode))),
       if (regionMode) ...[
@@ -170,6 +181,13 @@ class _JejuMapState extends State<JejuMap> {
         ..._markers(size, visible, toPx),
         ...meMarker,
       ],
+      // 사라봉 곁 동백꽃: 사라봉 점의 오른쪽 위(오름 아이콘을 덮지 않게). 이름표 · 아이콘보다 위라 섬 전체일 때도 가려지지 않습니다
+      if (camelliaPx != null)
+        Positioned(
+          left: camelliaPx.dx + 8,
+          top: camelliaPx.dy - CamelliaFlower.size * 0.75,
+          child: CamelliaFlower(onTap: () => setState(() => _camelliaOpen = true)),
+        ),
       // 북쪽 바다에서 공항으로 날아오는 펠트 비행기. 이름표 · 아이콘 위를 지나가게(공항 자리에 "제주시" 이름표가 있어
       // 아래에 두면 거의 가려져 누를 수 없어서), 확대 버튼보다는 아래. 누르면 도두봉 비행기 구경 안내
       Positioned.fill(child: FeltPlane(view: view, onTap: () => setState(() => _planeSpotOpen = true))),
@@ -190,6 +208,22 @@ class _JejuMapState extends State<JejuMap> {
                         widget.onSelect([_planeSpot!.id]);
                       },
                 onClose: () => setState(() => _planeSpotOpen = false),
+              ),
+            ),
+          ),
+        ),
+      // 동백꽃을 눌렀을 때: 지도 가운데 사라봉 추천. "지도에서 보기"는 카드를 닫고 사라봉 상세를 엽니다
+      if (_camelliaOpen && camellia != null)
+        Positioned.fill(
+          child: Padding(
+            padding: const EdgeInsets.all(10),
+            child: Center(
+              child: CamelliaSpotCard(
+                onShow: () {
+                  setState(() => _camelliaOpen = false);
+                  widget.onSelect([camellia.oreum.id]);
+                },
+                onClose: () => setState(() => _camelliaOpen = false),
               ),
             ),
           ),

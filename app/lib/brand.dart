@@ -64,6 +64,17 @@ class Brand {
     planeLabel: '날아가는 비행기 — 누르면 비행기 구경 명소 안내',
   );
 
+  /// 지도 동백꽃을 누르면 나오는 사라봉 추천 (웹 brand.ts 의 camelliaSpot)
+  static const camelliaSpot = (
+    tag: '동백꽃 산책 추천',
+    title: '사라봉에 동백꽃 보러 가요',
+    body: '제주항 바로 옆 동네 오름이에요. 겨울부터 이른 봄까지 붉은 동백꽃이 핀 길을 걷고, 꼭대기에서는 제주항 노을도 볼 수 있어요.',
+    tip: '산책길이라 30분이면 올라요',
+    show: '지도에서 사라봉 보기',
+    close: '동백꽃 안내 닫기',
+    flowerLabel: '동백꽃 — 누르면 사라봉 추천',
+  );
+
   static const String footerNote =
       '오름 정보는 공공데이터포털의 제주특별자치도 오름현황 등을 바탕으로 했어요. '
       '공공데이터에 위치가 없는 오름의 지도 위치는 © OpenStreetMap contributors 의 자료예요. '
