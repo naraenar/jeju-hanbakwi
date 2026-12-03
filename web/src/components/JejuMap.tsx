@@ -183,16 +183,15 @@ export function JejuMap({ oreums, selectedIds, highlightIds, onSelect, onBackgro
   const udoLabel = project(UDO_COASTLINE[0][0] + 0.009, UDO_COASTLINE[0][1]);
   const zoomed = view.scale > MIN_SCALE;
   // 비행기를 눌렀을 때 뜨는 도두봉 안내 (lib/plane-flight.ts)
-  const [planeSpotOpen, setPlaneSpotOpen] = useState(false);
+  // 장식(비행기 · 동백꽃 · 억새 · 말)을 눌러 뜨는 추천 카드는 한 번에 한 장만: 다른 장식을 누르면 앞 카드는 닫히고 바뀝니다
+  const [openSpot, setOpenSpot] = useState<"plane" | "camellia" | "grass" | "horse" | null>(null);
+  const closeSpot = () => setOpenSpot(null);
   const planeSpot = useMemo(() => findPlaneSpot(oreums), [oreums]);
   // 사라봉 곁 동백꽃과, 누르면 뜨는 사라봉 추천 (lib/camellia.ts). 필터와 상관없이 늘 그립니다(장식이자 추천이라)
-  const [camelliaOpen, setCamelliaOpen] = useState(false);
   const camellia = useMemo(() => findCamelliaSpot(located, (l) => l.oreum.name), [located]);
   // 용눈이오름 곁 억새와, 누르면 뜨는 용눈이오름 추천 (lib/map-spots.ts). 동백꽃처럼 필터와 상관없이 늘 그립니다
-  const [grassOpen, setGrassOpen] = useState(false);
   const grass = useMemo(() => findSpotByName(located, (l) => l.oreum.name, SILVER_GRASS_SPOT_NAME), [located]);
   // 따라비 곁을 걸어다니는 조랑말과, 누르면 뜨는 따라비 추천
-  const [horseOpen, setHorseOpen] = useState(false);
   const horse = useMemo(() => findSpotByName(located, (l) => l.oreum.name, HORSE_SPOT_NAME), [located]);
 
   return (
@@ -323,69 +322,69 @@ export function JejuMap({ oreums, selectedIds, highlightIds, onSelect, onBackgro
             공항 자리에 "제주시" 이름표가 있어 섬 그림 안에 두면 휴대폰에서 거의 가려져 누를 수가 없어서.
             확대 · 필터 버튼(z-20)보다는 아래. 펠트 필터는 위 svg 의 defs 를 함께 씁니다 */}
         <svg viewBox={toViewBox(view)} aria-hidden="true" className="pointer-events-none absolute inset-0 z-[12] h-full w-full">
-          <FeltPlane zoom={view.scale} onClick={() => setPlaneSpotOpen(true)} />
+          <FeltPlane zoom={view.scale} onClick={() => setOpenSpot("plane")} />
         </svg>
 
         {/* 비행기를 누르면: 도두봉 비행기 구경 안내. "지도에서 보기"는 도두봉 상세를 열고(지도도 그쪽으로) 카드를 닫습니다 */}
-        {planeSpotOpen && (
+        {openSpot === "plane" && (
           <PlaneSpotCard
             onShow={
               planeSpot
                 ? () => {
-                    setPlaneSpotOpen(false);
+                    closeSpot();
                     onSelect([planeSpot.id]);
                   }
                 : undefined
             }
-            onClose={() => setPlaneSpotOpen(false)}
+            onClose={closeSpot}
           />
         )}
 
         {/* 사라봉 곁 동백꽃 → 누르면 사라봉 추천 카드. "지도에서 보기"는 사라봉 상세를 열고 카드를 닫습니다 */}
         {camellia && isInView(view, camellia.point) && (
-          <CamelliaFlower {...toViewPercent(view, camellia.point)} onClick={() => setCamelliaOpen(true)} />
+          <CamelliaFlower {...toViewPercent(view, camellia.point)} onClick={() => setOpenSpot("camellia")} />
         )}
-        {camellia && camelliaOpen && (
+        {camellia && openSpot === "camellia" && (
           <CamelliaSpotCard
             onShow={() => {
-              setCamelliaOpen(false);
+              closeSpot();
               onSelect([camellia.oreum.id]);
             }}
-            onClose={() => setCamelliaOpen(false)}
+            onClose={closeSpot}
           />
         )}
 
         {/* 용눈이오름 곁 억새 → 누르면 용눈이오름 추천 카드 */}
         {grass && isInView(view, grass.point) && (
-          <SilverGrass {...toViewPercent(view, grass.point)} onClick={() => setGrassOpen(true)} />
+          <SilverGrass {...toViewPercent(view, grass.point)} onClick={() => setOpenSpot("grass")} />
         )}
-        {grass && grassOpen && (
+        {grass && openSpot === "grass" && (
           <MapSpotCard
             text={BRAND.silverGrassSpot}
             art={<SilverGrassArt />}
             skyClass="bg-autumn-sky"
             onShow={() => {
-              setGrassOpen(false);
+              closeSpot();
               onSelect([grass.oreum.id]);
             }}
-            onClose={() => setGrassOpen(false)}
+            onClose={closeSpot}
           />
         )}
 
         {/* 따라비 곁 조랑말 → 누르면 따라비 추천 카드 */}
         {horse && isInView(view, horse.point) && (
-          <FeltHorse {...toViewPercent(view, horse.point)} onClick={() => setHorseOpen(true)} />
+          <FeltHorse {...toViewPercent(view, horse.point)} onClick={() => setOpenSpot("horse")} />
         )}
-        {horse && horseOpen && (
+        {horse && openSpot === "horse" && (
           <MapSpotCard
             text={BRAND.horseSpot}
             art={<HorseArt />}
             skyClass="bg-meadow"
             onShow={() => {
-              setHorseOpen(false);
+              closeSpot();
               onSelect([horse.oreum.id]);
             }}
-            onClose={() => setHorseOpen(false)}
+            onClose={closeSpot}
           />
         )}
 
