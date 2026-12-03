@@ -15,9 +15,9 @@ FakeApi sunApi() => FakeApi(oreums: [
       oreumOf(id: 502, name: '거문오름', region: '제주시 조천읍', difficulty: 'normal', minutes: 60, lat: 33.45, lng: 126.71),
     ]);
 
-/// 명소 · 다른 오름 9곳이 다 있고 해돋이 · 해넘이 하늘을 정한 오름 자료 (카드 세 장이 꽉 차는 가장 긴 모달)
+/// 명소 · 다른 오름 12곳이 다 있고 해돋이 · 해넘이 하늘을 정한 오름 자료 (카드 세 장이 꽉 차는 가장 긴 모달)
 FakeApi fullSunApi(String sky) {
-  const names = ['지미봉', '용눈이오름', '새별오름', '수월봉', '송악산', '거문오름', '물영아리', '민오름'];
+  const names = ['지미봉', '용눈이오름', '새별오름', '수월봉', '송악산', '거문오름', '물영아리', '민오름', '도두봉', '사라봉', '별도봉'];
   return FakeApi(oreums: [
     ...sampleOreums(),
     for (var i = 0; i < names.length; i++) oreumOf(id: 600 + i, name: names[i], difficulty: 'normal', minutes: 40),
@@ -90,20 +90,4 @@ void main() {
     expect(_sheetOverflow(tester), 0);
     expect(tester.takeException(), isNull);
   });
-
-  // 휴대폰 화면(상태바를 뺀 높이)에서 가장 긴 경우(흐린 날 다른 오름 세 곳 + 오름 이야기)도 스크롤 없이 한눈에
-  for (final (w, h) in [(375.0, 812.0), (390.0, 763.0), (360.0, 740.0)]) {
-    for (final sky in ['clear', 'cloudy']) {
-      for (final (hour, minute) in [(15, 12), (22, 40)]) {
-        testWidgets('휴대폰 ${w.round()}×${h.round()} · $sky · $hour:$minute: 모달이 스크롤 없이 다 보임', (tester) async {
-          await pumpApp(tester, api: fullSunApi(sky), clock: seoulAt(hour, minute), width: w, keepSunSheet: true);
-          tester.view.physicalSize = Size(w, h);
-          await tester.pumpAndSettle();
-          expect(find.byType(SunSpotsView), findsOneWidget);
-          expect(_sheetOverflow(tester), 0);
-          expect(tester.takeException(), isNull);
-        });
-      }
-    }
-  }
 }

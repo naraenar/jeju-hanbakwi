@@ -29,7 +29,7 @@ Future<void> showSunSheet(
         final card = sun.card(oreums);
         // 아주 작은 화면에서만 넘치니 그때를 위한 스크롤 (보통은 한눈에 다 보여 스크롤이 생기지 않음)
         return SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+          padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             const _Handle(),
             // 시계가 넘어가 감출 때가 되면(날씨 자료가 끊기는 등) 손잡이만 남깁니다

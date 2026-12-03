@@ -62,7 +62,7 @@ class SunSpotsView extends StatelessWidget {
           LayoutBuilder(builder: (context, box) {
             final wide = box.maxWidth >= _wide;
             return Padding(
-              padding: EdgeInsets.all(wide ? 24 : 12),
+              padding: EdgeInsets.all(wide ? 24 : 10),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 _GuideRow(card: card, wide: wide, dark: dark),
                 SizedBox(height: wide ? 16 : 6),
@@ -73,7 +73,7 @@ class SunSpotsView extends StatelessWidget {
                   Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
                     Padding(
                       padding: const EdgeInsets.only(left: 12),
-                      child: Dolharubang(width: 40, waving: true, talking: true, onDark: dark),
+                      child: Dolharubang(width: 34, waving: true, talking: true, onDark: dark),
                     ),
                     const SizedBox(width: 10),
                     Flexible(child: _Pill(text: clear ? copy.heading : Brand.sunSpots.altHeading)),
@@ -179,7 +179,7 @@ class _Bubble extends StatelessWidget {
 
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.all(wide ? 14 : 12),
+      padding: EdgeInsets.all(wide ? 14 : 10),
       decoration: BoxDecoration(color: AppColors.white, borderRadius: BorderRadius.circular(AppRadius.card), boxShadow: feltShadow),
       child: Stack(children: [
         const Positioned.fill(child: StitchBorder(color: AppColors.soil300, inset: -6)),
@@ -220,7 +220,7 @@ class _Bubble extends StatelessWidget {
           // 그 무렵 날씨 · 옷차림 · 챙길 것 · 한마디
           Container(
             width: double.infinity,
-            padding: EdgeInsets.all(wide ? 12 : 10),
+            padding: EdgeInsets.all(wide ? 12 : 8),
             decoration: BoxDecoration(color: AppColors.cream, borderRadius: BorderRadius.circular(AppRadius.inner)),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Wrap(spacing: 6, runSpacing: 6, children: [
@@ -374,7 +374,7 @@ class _SpotCard extends StatelessWidget {
         onTap: () => onOpen(oreum.id),
         child: Stack(children: [
           Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            AspectRatio(aspectRatio: wide ? 160 / 84 : 160 / 64, child: picture),
+            AspectRatio(aspectRatio: wide ? 160 / 84 : 160 / 44, child: picture),
             info,
           ]),
           const Positioned.fill(child: StitchBorder(radius: 22, color: AppColors.soil300, inset: 5)),
