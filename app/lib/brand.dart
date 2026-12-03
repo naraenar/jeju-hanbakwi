@@ -47,7 +47,15 @@ class Brand {
     byName: '가나다순이에요. 내 위치를 찾으면 가까운 순으로 보여 줘요.',
     locate: '내 위치 찾기',
   );
-  static const myMenu = (title: '마이 메뉴', empty: '아직 준비 중이에요. 곧 채울게요.');
+  static const myMenu = (
+    title: '마이 메뉴',
+    empty: '아직 준비 중이에요. 곧 채울게요.',
+    // 자료 출처 안내 (예전 목록 끝 바닥글에서 옮김)
+    sourceTitle: '자료 안내',
+    source: '오름 정보는 공공데이터포털의 제주특별자치도 오름현황 등을 바탕으로 했어요. '
+        '공공데이터에 위치가 없는 오름의 지도 위치는 © OpenStreetMap contributors 의 자료예요. '
+        '난이도·거리·시간은 높이와 넓이로 어림한 값이에요. 휴식년 오름은 출입할 수 없어요.',
+  );
 
   /// 오름 챗봇 (웹 brand.ts 의 chat)
   static const chat = (

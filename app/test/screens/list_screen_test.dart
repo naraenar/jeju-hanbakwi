@@ -17,7 +17,7 @@ List<String> _rowNames(WidgetTester tester) {
 }
 
 void main() {
-  testWidgets('탭바는 지도 · 목록 · 마이 메뉴, 마이 메뉴는 준비 중 안내', (tester) async {
+  testWidgets('탭바는 지도 · 목록 · 마이 메뉴, 마이 메뉴는 준비 중 안내 + 자료 안내', (tester) async {
     await pumpApp(tester);
     expect(find.text(Brand.tabs.map), findsOneWidget);
     expect(find.text(Brand.tabs.list), findsOneWidget);
@@ -30,6 +30,11 @@ void main() {
     await tester.tap(find.text(Brand.tabs.my));
     await tester.pumpAndSettle();
     expect(find.text(Brand.myMenu.empty), findsOneWidget);
+    // 자료 출처 안내 (목록 끝 바닥글에서 옮겨 옴)
+    expect(find.text(Brand.myMenu.sourceTitle), findsOneWidget);
+    expect(find.textContaining('공공데이터포털'), findsOneWidget);
+    expect(find.textContaining('OpenStreetMap'), findsOneWidget);
+    expect(tester.getRect(find.text(Brand.myMenu.sourceTitle)).top, greaterThan(tester.getRect(find.text(Brand.myMenu.empty)).bottom));
   });
 
   testWidgets('목록: 위치를 모르면 가나다순, 내 위치를 찾으면 가까운 순과 거리', (tester) async {
