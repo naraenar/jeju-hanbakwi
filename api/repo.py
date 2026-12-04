@@ -8,6 +8,7 @@
   get_spot(spot_id) → 한 곳 또는 None
   list_oreums() → 오름 전체 목록 (연번 순, DB 칸 그대로)
   get_oreum(oreum_id) → 한 곳 또는 None
+  delete_user(user_id) → 로그인 계정 지우기 (탈퇴, 실패하면 예외)
 """
 
 from functools import lru_cache
@@ -56,6 +57,13 @@ class SupabaseRepo:
     def get_oreum(self, oreum_id: int):
         result = self.db.table("oreums").select(self._OREUM_COLUMNS).eq("id", oreum_id).limit(1).execute()
         return result.data[0] if result.data else None
+
+    # ---------- 탈퇴 ----------
+    def delete_user(self, user_id: str):
+        """로그인 계정을 지웁니다. 비밀 키(service_role)로만 할 수 있어 화면이 아니라 서버가 합니다.
+        찜(favorites) · 일정(trips)은 auth.users 를 on delete cascade 로 가리켜 DB 가 함께 지웁니다.
+        실패하면 예외가 납니다."""
+        self.db.auth.admin.delete_user(user_id)
 
 
 def get_repo() -> SupabaseRepo:

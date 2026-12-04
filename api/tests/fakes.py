@@ -80,6 +80,7 @@ class FakeRepo:
     def __init__(self):
         self.spots = [dict(spot) for spot in SPOTS]
         self.oreums = [dict(oreum) for oreum in OREUMS]
+        self.deleted_users = []
 
     def list_spots(self, page=1, size=20):
         start = (page - 1) * size
@@ -93,3 +94,12 @@ class FakeRepo:
 
     def get_oreum(self, oreum_id):
         return next((o for o in self.oreums if o["id"] == oreum_id), None)
+
+    # ---------- 탈퇴 ----------
+    # 진짜 DB 에서는 계정을 지우면 찜 · 일정이 함께 지워집니다(on delete cascade). 가짜는 지운 ID 만 적어 둡니다.
+    fail_delete = False   # True 로 두면 "지우지 못함"을 흉내 냅니다
+
+    def delete_user(self, user_id):
+        if self.fail_delete:
+            raise RuntimeError("계정을 지우지 못함 (가짜)")
+        self.deleted_users.append(user_id)
