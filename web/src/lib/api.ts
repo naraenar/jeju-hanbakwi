@@ -4,6 +4,7 @@
 import type { ChatMessage, ChatReply } from "./chat";
 import type { Area, CourseLevel, Difficulty, Oreum } from "./oreum";
 import type { SunDayTimes, SunWeatherAt } from "./sun";
+import type { Summit } from "./summits";
 
 /** 서버 주소. web/.env.local 의 NEXT_PUBLIC_API_URL (없으면 로컬 서버) */
 export const API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").replace(/\/+$/, "");
@@ -193,4 +194,40 @@ export async function deleteMe(token: string, googleToken?: string | null): Prom
   if (!res.ok) throw new Error(`탈퇴를 처리하지 못했어요 (${res.status}). 잠시 뒤 다시 시도해 주세요.`);
   const body = (await res.json()) as { google_disconnected?: boolean };
   return { googleDisconnected: body.google_disconnected === true };
+}
+
+/**
+ * 로그인이 필요한 주소를 부릅니다(토큰은 Authorization 머리글로). 서버는 토큰 주인의 기록만 다룹니다.
+ * 실패하면 화면에 보여 줄 한국어 오류를 던집니다.
+ */
+async function authRequest(path: string, token: string, method: "GET" | "PUT" | "DELETE"): Promise<Response> {
+  let res: Response;
+  try {
+    res = await fetch(`${API_URL}${path}`, { method, headers: { Authorization: `Bearer ${token}` }, cache: "no-store" });
+  } catch {
+    throw new Error("서버에 연결하지 못했어요. 잠시 뒤 다시 시도해 주세요.");
+  }
+  if (res.status === 401) throw new Error("서버가 로그인 정보를 확인하지 못했어요. 다시 로그인해 주세요.");
+  if (!res.ok) throw new Error(`서버가 오류를 돌려줬어요 (${res.status}). 잠시 뒤 다시 시도해 주세요.`);
+  return res;
+}
+
+type SummitResponse = { oreum_id: number; created_at: string };
+const toSummit = (r: SummitResponse): Summit => ({ oreumId: r.oreum_id, createdAt: r.created_at });
+
+/** 내가 완등한 오름 (GET /me/summits, 최근 순) */
+export async function fetchSummits(token: string): Promise<Summit[]> {
+  const res = await authRequest("/me/summits", token, "GET");
+  return ((await res.json()) as SummitResponse[]).map(toSummit);
+}
+
+/** 완등 표시 (PUT /me/summits/{id}). 이미 했으면 처음 표시한 것을 돌려받습니다 */
+export async function putSummit(token: string, oreumId: number): Promise<Summit> {
+  const res = await authRequest(`/me/summits/${oreumId}`, token, "PUT");
+  return toSummit((await res.json()) as SummitResponse);
+}
+
+/** 완등 취소 (DELETE /me/summits/{id}) */
+export async function deleteSummit(token: string, oreumId: number): Promise<void> {
+  await authRequest(`/me/summits/${oreumId}`, token, "DELETE");
 }

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ChatKeyRejected, deleteMe, fetchOreumCourses, fetchOreums, fetchSunTimes, postChat, toOreum, type OreumResponse } from "./api";
+import { ChatKeyRejected, deleteMe, deleteSummit, fetchSummits, putSummit, fetchOreumCourses, fetchOreums, fetchSunTimes, postChat, toOreum, type OreumResponse } from "./api";
 
 const DARANGSHI: OreumResponse = {
   id: 86, name: "다랑쉬", city: "제주시", region: "제주시 구좌읍", area: "동",
@@ -134,5 +134,38 @@ describe("deleteMe", () => {
     await expect(deleteMe("abc")).rejects.toThrow("탈퇴를 처리하지 못했어요 (502)");
     vi.stubGlobal("fetch", vi.fn(async () => { throw new TypeError("Failed to fetch"); }));
     await expect(deleteMe("abc")).rejects.toThrow("서버에 연결하지 못했어요");
+  });
+});
+
+describe("완등 (fetchSummits · putSummit · deleteSummit)", () => {
+  it("토큰을 담아 부르고, 서버 이름을 화면 이름으로 바꾼다", async () => {
+    const fetchMock = vi.fn(async () => new Response(JSON.stringify([{ oreum_id: 86, created_at: "2026-12-04T03:00:00+00:00" }])));
+    vi.stubGlobal("fetch", fetchMock);
+    await expect(fetchSummits("abc")).resolves.toEqual([{ oreumId: 86, createdAt: "2026-12-04T03:00:00+00:00" }]);
+    const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toMatch(/\/me\/summits$/);
+    expect(init.headers).toEqual({ Authorization: "Bearer abc" });
+  });
+
+  it("표시는 PUT, 취소는 DELETE 로 그 오름 주소를 부른다", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify({ oreum_id: 214, created_at: "2026-12-04T03:00:00+00:00" })))
+      .mockResolvedValueOnce(new Response(null, { status: 204 }));
+    vi.stubGlobal("fetch", fetchMock);
+    await expect(putSummit("abc", 214)).resolves.toEqual({ oreumId: 214, createdAt: "2026-12-04T03:00:00+00:00" });
+    await expect(deleteSummit("abc", 214)).resolves.toBeUndefined();
+    const calls = fetchMock.mock.calls as unknown as [string, RequestInit][];
+    expect(calls.map(([url, init]) => [url.replace(/^.*(\/me)/, "$1"), init.method])).toEqual([
+      ["/me/summits/214", "PUT"],
+      ["/me/summits/214", "DELETE"],
+    ]);
+  });
+
+  it("401 · 서버 꺼짐은 알아듣는 문구로", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("", { status: 401 })));
+    await expect(fetchSummits("old")).rejects.toThrow("다시 로그인");
+    vi.stubGlobal("fetch", vi.fn(async () => { throw new TypeError("Failed to fetch"); }));
+    await expect(putSummit("abc", 86)).rejects.toThrow("서버에 연결하지 못했어요");
   });
 });

@@ -110,6 +110,16 @@ export const BRAND = {
     deleteTitle: "탈퇴",
     deleteHelp: "계정과 닉네임 · 프로필이 모두 지워지고, 구글 계정의 연결된 앱에서도 빠져요.",
   },
+  /** 완등 스탬프 (오름 상세의 SummitButton · 지도 깃발) */
+  summit: {
+    mark: "완등 표시하기",
+    done: "완등했어요",
+    doneOn: (date: string) => (date ? `${date} 완등 · 다시 누르면 취소돼요` : "다시 누르면 취소돼요"),
+    login: "로그인하고 완등 표시하기",
+    loading: "완등 기록을 불러오는 중…",
+    retry: "다시 불러오기",
+    mapLabel: "완등",
+  },
   /** 마이페이지의 탈퇴하기와 확인 창 (MyDeleteAccount · DeleteAccountDialog) */
   deleteAccount: {
     menu: "탈퇴하기",

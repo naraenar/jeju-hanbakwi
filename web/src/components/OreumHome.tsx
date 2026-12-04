@@ -11,7 +11,9 @@ import type { SunEvent } from "@/lib/sun";
 import { useOreums } from "@/hooks/useOreums";
 import { useOreumSearch } from "@/hooks/useOreumSearch";
 import { useRecommend } from "@/hooks/useRecommend";
+import { useSummits } from "@/hooks/useSummits";
 import { useSunSpots } from "@/hooks/useSunTimes";
+import { useAuth } from "./AuthProvider";
 import { ChatBot } from "./ChatBot";
 import { JejuMap } from "./JejuMap";
 import { LoadError, MapLoading } from "./LoadStates";
@@ -50,6 +52,9 @@ const SUN_PREVIEW: Record<SunEvent, { time: string; minutesLeft: number; oreumNa
 
 export function OreumHome({ forceStatus, sunPreview, spotsPreview, nowClock = "12:00" }: Props) {
   const { state, retry } = useOreums();
+  // 완등 스탬프: 로그인한 사람의 기록만 (서버 /me/summits)
+  const auth = useAuth();
+  const summits = useSummits(auth.token, auth.email);
   const status = forceStatus ?? state.status;
   const oreums = state.status === "ready" ? state.data : NO_OREUMS;
 
@@ -132,6 +137,7 @@ export function OreumHome({ forceStatus, sunPreview, spotsPreview, nowClock = "1
                 oreums={oreums}
                 selectedIds={selected?.ids ?? []}
                 highlightIds={highlightIds}
+                summitIds={summits.byId}
                 // 같은 아이콘을 다시 누르면 닫힘
                 onSelect={(ids) => setSelected(selected?.ids.join() === ids.join() ? null : { ids })}
                 // 지도의 빈 곳을 누르면 상세 닫기
@@ -144,6 +150,8 @@ export function OreumHome({ forceStatus, sunPreview, spotsPreview, nowClock = "1
                 oreums={selectedOreums}
                 reason={selected?.reason}
                 onClose={() => setSelected(null)}
+                summits={auth.configured ? summits : undefined}
+                onLogin={() => auth.signInWithGoogle("/")}
               />
             )}
           </div>

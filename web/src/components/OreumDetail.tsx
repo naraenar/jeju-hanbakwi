@@ -6,8 +6,10 @@ import { Car, Clock, Footprints, Lock, Mountain, Navigation, Sparkles, Toilet, X
 import { directionsUrl, usesStart, type LatLng } from "@/lib/directions";
 import { facilityText, locationNote, type Oreum } from "@/lib/oreum";
 import { useGrantedLocation } from "@/hooks/useMyLocation";
+import type { SummitControl } from "@/hooks/useSummits";
 import { DifficultyBadge } from "./DifficultyBadge";
 import { OreumArt } from "./OreumArt";
+import { SummitButton } from "./SummitButton";
 import { primaryButton, secondaryButton } from "./ui";
 
 type Props = {
@@ -16,9 +18,13 @@ type Props = {
   /** 추천에서 열었을 때 보여 줄 추천 이유 */
   reason?: string;
   onClose: () => void;
+  /** 완등 스탬프 상태(hooks/useSummits). 로그인 설정이 없으면 넘기지 않아 버튼을 감춥니다 */
+  summits?: SummitControl;
+  onLogin?: () => void;
 };
 
-export function OreumDetail({ oreums, reason, onClose }: Props) {
+export function OreumDetail({ oreums, reason, onClose, summits, onLogin }: Props) {
+  const summit = summits && onLogin ? { summits, onLogin } : undefined;
   const many = oreums.length > 1;
   const titleId = "oreum-detail-title";
   // 길찾기 출발지: 위치 권한을 이미 허용했을 때만 지금 위치 (lib/directions.ts)
@@ -56,13 +62,13 @@ export function OreumDetail({ oreums, reason, onClose }: Props) {
             <ol className="mt-4 space-y-4">
               {oreums.map((oreum, i) => (
                 <li key={oreum.id} className="felt stitch-soil rounded-card bg-cream p-4">
-                  <OreumInfo oreum={oreum} compact index={i + 1} from={from} />
+                  <OreumInfo oreum={oreum} compact index={i + 1} from={from} summit={summit} />
                 </li>
               ))}
             </ol>
           </>
         ) : (
-          oreums[0] && <OreumInfo oreum={oreums[0]} reason={reason} titleId={titleId} from={from} />
+          oreums[0] && <OreumInfo oreum={oreums[0]} reason={reason} titleId={titleId} from={from} summit={summit} />
         )}
       </aside>
     </>
@@ -78,10 +84,11 @@ type InfoProps = {
   compact?: boolean;
   index?: number;
   titleId?: string;
+  summit?: { summits: SummitControl; onLogin: () => void };
 };
 
 /** 오름 하나의 정보. 상세 하나일 때는 크게, 묶음일 때는 작게 씁니다. */
-function OreumInfo({ oreum, reason, compact = false, index, titleId, from }: InfoProps) {
+function OreumInfo({ oreum, reason, compact = false, index, titleId, from, summit }: InfoProps) {
   const Heading = compact ? "h3" : "h2";
   return (
     <>
@@ -134,6 +141,12 @@ function OreumInfo({ oreum, reason, compact = false, index, titleId, from }: Inf
           </div>
           {/* 소재지(지번 주소)는 이름 바로 아래에 */}
           <p className="mt-0.5 text-caption text-soil-600">{oreum.address || oreum.region}</p>
+          {/* 완등 스탬프는 이름 바로 아래: 올랐는지가 이 오름에 대한 "나의" 첫 정보라서 */}
+          {summit && (
+            <div className="mt-3">
+              <SummitButton oreumId={oreum.id} summits={summit.summits} onLogin={summit.onLogin} />
+            </div>
+          )}
         </>
       )}
 
@@ -189,6 +202,12 @@ function OreumInfo({ oreum, reason, compact = false, index, titleId, from }: Inf
           </li>
         ))}
       </ul>
+
+      {compact && summit && (
+        <div className="mt-3">
+          <SummitButton oreumId={oreum.id} summits={summit.summits} onLogin={summit.onLogin} compact />
+        </div>
+      )}
 
       <a
         href={directionsUrl(oreum, from)}

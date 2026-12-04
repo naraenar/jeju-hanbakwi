@@ -48,13 +48,15 @@ type Props = {
   selectedIds: number[];
   /** 검색 결과에 든 오름 — 아이콘에 흙빛 고리 */
   highlightIds: Set<number>;
+  /** 내가 완등한 오름 — 정상에 빨간 깃발이 꽂힌 아이콘 (로그인 전이면 비어 있음) */
+  summitIds?: { has: (id: number) => boolean };
   /** 아이콘을 누르면 그 아이콘에 든 오름 id 들 (하나 또는 여럿) */
   onSelect: (ids: number[]) => void;
   /** 지도의 빈 곳(아이콘·버튼이 아닌 곳)을 눌렀을 때 — 열린 상세 닫기 */
   onBackgroundClick?: () => void;
 };
 
-export function JejuMap({ oreums, selectedIds, highlightIds, onSelect, onBackgroundClick }: Props) {
+export function JejuMap({ oreums, selectedIds, highlightIds, summitIds, onSelect, onBackgroundClick }: Props) {
   const { boxRef, view, boxWidth, zoomIn, zoomOut, reset, reveal, fitTo, handlers } = useMapView(onBackgroundClick);
 
   // 위치가 없는 오름은 지도에 그리지 않습니다 (검색·코스에서는 보입니다)
@@ -424,6 +426,8 @@ export function JejuMap({ oreums, selectedIds, highlightIds, onSelect, onBackgro
           const selected = ids.some((id) => selectedIds.includes(id));
           const matched = cluster.items.filter((o) => highlightIds.has(o.id));
           const highlighted = matched.length > 0;
+          // 완등 깃발은 오름 하나짜리 아이콘에만 (묶음은 "+2" 그대로)
+          const summited = !isGroup && Boolean(summitIds?.has(first.id));
 
           // 아이콘 색: 하나면 난이도 색(휴식년은 흙빛), 묶음이면 흰 펠트 + 개수
           const color = isGroup
@@ -433,7 +437,7 @@ export function JejuMap({ oreums, selectedIds, highlightIds, onSelect, onBackgro
               : `${difficultyBg[first.difficulty]} ${difficultyText[first.difficulty]}`;
           const label = isGroup
             ? `오름 ${ids.length}곳: ${cluster.items.map((o) => o.name).join(", ")}`
-            : `${first.name} (${first.restricted ? "휴식년" : DIFFICULTY_LABEL[first.difficulty]})`;
+            : `${first.name} (${first.restricted ? "휴식년" : DIFFICULTY_LABEL[first.difficulty]}${summited ? ` · ${BRAND.summit.mapLabel}` : ""})`;
           // 말풍선: 하나면 이름, 묶음이면 "다랑쉬오름 외 1곳" (검색 결과가 있으면 그 이름이 앞에)
           const lead = matched[0] ?? first;
           const bubble = isGroup ? `${lead.name} 외 ${ids.length - 1}곳` : first.name;
@@ -465,10 +469,12 @@ export function JejuMap({ oreums, selectedIds, highlightIds, onSelect, onBackgro
                   first.restricted && <Lock size={11} strokeWidth={2.75} aria-hidden="true" />
                 )}
               </span>
+              {/* 완등한 오름: 아이콘 꼭대기에 빨간 깃발을 꽂습니다(아이콘과 함께 커지도록 같은 group 효과) */}
+              {summited && <SummitFlag selected={selected} />}
               {/* 이름 말풍선: 마우스를 올리거나, 선택했거나, 검색 결과일 때.
                   버튼(44px)의 위가 아니라 아이콘(24px) 바로 위에 붙입니다: 아래에서 28px = 아이콘 높이 + 틈 4px */}
               <span
-                className={`felt-pop pointer-events-none absolute bottom-7 whitespace-nowrap rounded-pill bg-white px-2.5 py-1 font-display text-caption text-soil-900 ${
+                className={`felt-pop pointer-events-none absolute ${summited ? "bottom-11" : "bottom-7"} whitespace-nowrap rounded-pill bg-white px-2.5 py-1 font-display text-caption text-soil-900 ${
                   selected || highlighted ? "block" : "hidden group-hover:block group-focus-visible:block"
                 }`}
               >
@@ -569,5 +575,26 @@ export function JejuMap({ oreums, selectedIds, highlightIds, onSelect, onBackgro
           ))}
         </div>
     </div>
+  );
+}
+
+/**
+ * 완등 깃발: 아이콘(24px) 꼭대기에 꽂힌 깃대 + 빨간 삼각 깃발.
+ * 아이콘 바닥에서 20px 위(꼭대기 테두리 안쪽)에 깃대를 세워, 오름 정상에 꽂힌 것처럼 보이게 합니다.
+ */
+function SummitFlag({ selected }: { selected: boolean }) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 18 22"
+      className={`pointer-events-none absolute bottom-5 left-1/2 h-[22px] w-[18px] -translate-x-[3px] transition-transform group-hover:scale-110 ${
+        selected ? "-translate-y-1.5 scale-125" : ""
+      }`}
+    >
+      {/* 깃대: 굵고 끝이 둥글게 */}
+      <rect x="1" y="1" width="3" height="21" rx="1.5" className="fill-soil-800" />
+      {/* 깃발: 동백꽃 빨강, 테두리 없이. 같은 색의 굵은 둥근 선을 겹쳐 모서리를 동글동글하게 */}
+      <path d="M5 3 L15 7.5 L5 12 Z" className="fill-camellia stroke-camellia" strokeWidth="3.5" strokeLinejoin="round" />
+    </svg>
   );
 }
