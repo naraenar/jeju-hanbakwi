@@ -16,7 +16,7 @@ type Tab = "summits" | "reviews" | "profile";
 
 export function MyTabs({ token, owner, profile }: { token: string; owner: string; profile: React.ReactNode }) {
   const [tab, setTab] = useState<Tab>("profile");
-  const { state, retry } = useMyLists(token, owner);
+  const lists = useMyLists(token, owner);
 
   const tabs: { id: Tab; label: string }[] = [
     { id: "profile", label: text.tabProfile },
@@ -27,23 +27,26 @@ export function MyTabs({ token, owner, profile }: { token: string; owner: string
 
   let list: React.ReactNode = null;
   if (tab !== "profile") {
-    if (state.status === "loading") {
+    if (lists.status === "loading") {
       list = (
         <p aria-busy="true" className="animate-pulse py-6 text-center text-body text-soil-600">
           {text.listLoading}
         </p>
       );
-    } else if (state.status === "error") {
-      list = <LoadError message={state.message} onRetry={retry} />;
-    } else {
-      list = tab === "summits" ? <MySummitList summits={state.data.summits} /> : <MyReviewList reviews={state.data.reviews} />;
+    } else if (lists.status === "error") {
+      list = <LoadError message={lists.error ?? ""} onRetry={lists.retry} />;
+    } else if (lists.data && tab === "summits") {
+      const reviewed = new Set(lists.data.reviews.map((r) => r.oreumId));
+      list = <MySummitList summits={lists.data.summits} reviewed={reviewed} busy={lists.busy} onCancel={lists.cancelSummit} />;
+    } else if (lists.data) {
+      list = <MyReviewList reviews={lists.data.reviews} busy={lists.busy} onSave={lists.saveReview} onRemove={lists.removeReview} />;
     }
   }
 
   return (
     // 휴대폰은 좁아서 왼쪽 세로 탭을 두면 내용 칸이 너무 좁아져, md 이상에서만 왼쪽 · 오른쪽으로 나눕니다
     <div className="flex flex-col gap-6 md:flex-row md:items-start md:gap-8">
-      <nav className="md:sticky md:top-24 md:w-48 md:shrink-0">
+      <nav className="md:w-48 md:shrink-0">
         <h1 className="text-center font-display text-display-sm text-soil-900 md:text-left">{text.title}</h1>
         <div role="tablist" aria-label={text.title} className="mt-4 flex flex-wrap justify-center gap-2 md:mt-5 md:flex-col">
           {tabs.map((t) => (
@@ -66,7 +69,7 @@ export function MyTabs({ token, owner, profile }: { token: string; owner: string
         <h2 className="mb-4 font-display text-title text-soil-900">{current.label}</h2>
         {tab === "profile" ? (
           profile
-        ) : state.status === "error" ? (
+        ) : lists.status === "error" ? (
           list
         ) : (
           <section className="felt stitch-soil rounded-card bg-white p-5 sm:p-6">{list}</section>

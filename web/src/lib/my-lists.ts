@@ -16,3 +16,27 @@ export function withOreumNames<T extends { oreumId: number }>(
     return { ...item, oreumName: oreum?.name ?? fallback, region: oreum?.region ?? "" };
   });
 }
+
+/** 마이페이지 목록 두 개 */
+export type MyListsData<S, R> = { summits: WithOreum<S>[]; reviews: WithOreum<R>[] };
+
+/** 완등 취소 뒤: 그 오름의 완등과 내 리뷰를 함께 뺍니다(서버도 리뷰를 함께 지움) */
+export function afterSummitCancel<S extends { oreumId: number }, R extends { oreumId: number }>(
+  data: MyListsData<S, R>,
+  oreumId: number,
+): MyListsData<S, R> {
+  return { summits: data.summits.filter((s) => s.oreumId !== oreumId), reviews: data.reviews.filter((r) => r.oreumId !== oreumId) };
+}
+
+/** 리뷰를 고친 뒤: 같은 오름의 리뷰를 새 것으로 바꿉니다(오름 이름 · 지역은 그대로, 자리도 그대로) */
+export function afterReviewSave<S, R extends { oreumId: number }>(data: MyListsData<S, R>, saved: R): MyListsData<S, R> {
+  return {
+    ...data,
+    reviews: data.reviews.map((r) => (r.oreumId === saved.oreumId ? { ...saved, oreumName: r.oreumName, region: r.region } : r)),
+  };
+}
+
+/** 리뷰를 지운 뒤: 그 오름의 리뷰만 뺍니다(완등은 그대로) */
+export function afterReviewRemove<S, R extends { oreumId: number }>(data: MyListsData<S, R>, oreumId: number): MyListsData<S, R> {
+  return { ...data, reviews: data.reviews.filter((r) => r.oreumId !== oreumId) };
+}
