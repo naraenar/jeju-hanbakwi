@@ -3,6 +3,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jeju_hanbakwi/brand.dart';
 import 'package:jeju_hanbakwi/location/locator.dart';
+import 'package:jeju_hanbakwi/widgets/oreum_detail.dart';
 import 'package:jeju_hanbakwi/widgets/tangerine_friend.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -118,7 +119,8 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  const startNote = '출발지: 내 위치 · 위치는 카카오맵으로만 넘어가요';
+  // 상세 하나일 때는 출발지 안내 문구를 빼서(웹과 같음), 길찾기 버튼이 여는 주소로 확인합니다
+  String directions(WidgetTester tester) => tester.widget<DirectionsButton>(find.byType(DirectionsButton)).uri.toString();
 
   testWidgets('위치를 이미 허용했으면 길찾기 출발지가 내 위치', (tester) async {
     final locator = FakeLocator(result: inSeoul, granted: jejuCityHall);
@@ -126,7 +128,7 @@ void main() {
     await openSaebyeol(tester);
     // 길찾기는 권한 창을 띄우지 않습니다 (locate 는 앱을 열 때의 한 번뿐)
     expect((locator.grantedCalls, locator.locateCalls), (1, 1));
-    expect(find.text(startNote), findsOneWidget);
+    expect(directions(tester), contains('/link/from/'));
   });
 
   testWidgets('허용하지 않았으면 도착지만 (안내 없음)', (tester) async {
@@ -135,13 +137,13 @@ void main() {
     await openSaebyeol(tester);
     expect((locator.grantedCalls, locator.locateCalls), (1, 1));
     expect(find.text('길찾기'), findsOneWidget);
-    expect(find.text(startNote), findsNothing);
+    expect(directions(tester), isNot(contains('/link/from/')));
   });
 
   testWidgets('허용했어도 제주 밖이면 도착지만', (tester) async {
     await pumpApp(tester, locator: FakeLocator(result: inSeoul, granted: seoulCityHall));
     await openSaebyeol(tester);
     expect(find.text('길찾기'), findsOneWidget);
-    expect(find.text(startNote), findsNothing);
+    expect(directions(tester), isNot(contains('/link/from/')));
   });
 }

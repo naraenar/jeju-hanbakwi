@@ -165,57 +165,38 @@ class OreumInfo extends StatelessWidget {
           _FacilityChip(label: '주차장', value: oreum.parking, icon: Icons.local_parking),
           _FacilityChip(label: '화장실', value: oreum.toilet, icon: Icons.wc),
         ]),
-        SizedBox(height: compact ? 12 : 20),
-        compact
-            ? OutlinedButton.icon(
-                onPressed: () => _openDirections(oreum, from),
-                icon: const Icon(Icons.navigation, size: 16),
-                label: Text('${oreum.name} 길찾기', overflow: TextOverflow.ellipsis),
-              )
-            : FilledButton.icon(
-                onPressed: () => _openDirections(oreum, from),
-                icon: const Icon(Icons.navigation, size: 18),
-                label: const Text('길찾기'),
-              ),
-        // 출발지를 내 위치로 넣었을 때만 알려 줍니다 (위치는 우리 서버가 아니라 카카오맵으로만 넘어감)
-        if (usesStart(oreum, from))
-          Padding(
-            padding: EdgeInsets.only(top: compact ? 4 : 6),
-            child: Text(Brand.myLocation.startNote,
-                textAlign: TextAlign.center, style: bodyText(AppText.caption, color: AppColors.soil600)),
-          ),
+        // 묶음의 작은 카드는 길찾기를 맨 아래에 (상세 하나일 때는 소재지 옆, 웹과 같음)
+        if (compact) ...[
+          const SizedBox(height: 12),
+          DirectionsButton(oreum: oreum, from: from, compact: true),
+          // 출발지를 내 위치로 넣었을 때만 알려 줍니다 (위치는 우리 서버가 아니라 카카오맵으로만 넘어감)
+          if (usesStart(oreum, from))
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Text(Brand.myLocation.startNote,
+                  textAlign: TextAlign.center, style: bodyText(AppText.caption, color: AppColors.soil600)),
+            ),
+        ],
       ],
     );
   }
 
+  // 오름 사진은 저작권 때문에 싣지 않습니다. 이름이 맨 위, 소재지 옆에 작은 길찾기 (웹과 같음)
   List<Widget> _fullHead() => [
-        AspectRatio(aspectRatio: 16 / 10, child: OreumArt(oreum: oreum)),
-        // 공개 라이선스 사진은 출처를 꼭 보여 줍니다 (docs/api.md)
-        if (oreum.imageCredit != null)
-          Padding(
-            padding: const EdgeInsets.only(top: 4),
-            child: GestureDetector(
-              onTap: oreum.imageSourceUrl == null
-                  ? null
-                  : () => launchUrl(Uri.parse(oreum.imageSourceUrl!), mode: LaunchMode.externalApplication),
-              child: Text(
-                '사진: ${oreum.imageCredit}',
-                textAlign: TextAlign.right,
-                style: bodyText(AppText.caption, color: AppColors.soil500).copyWith(
-                  decoration: oreum.imageSourceUrl == null ? null : TextDecoration.underline,
-                ),
-              ),
-            ),
-          ),
-        const SizedBox(height: 16),
         Row(children: [
-          Flexible(child: Text(oreum.name, style: displayText(AppText.title))),
+          Flexible(child: Text(oreum.name, style: displayText(AppText.displaySm))),
           const SizedBox(width: 8),
           DifficultyBadge(difficulty: oreum.difficulty, restricted: oreum.restricted),
         ]),
-        // 소재지(지번 주소)는 이름 바로 아래에
-        Text(oreum.address.isNotEmpty ? oreum.address : oreum.region,
-            style: bodyText(AppText.caption, color: AppColors.soil600)),
+        const SizedBox(height: 4),
+        Row(children: [
+          Expanded(
+            child: Text(oreum.address.isNotEmpty ? oreum.address : oreum.region,
+                style: bodyText(AppText.caption, color: AppColors.soil600)),
+          ),
+          const SizedBox(width: 12),
+          DirectionsButton(oreum: oreum, from: from),
+        ]),
       ];
 
   Widget _compactHead() => Row(
@@ -249,9 +230,42 @@ class OreumInfo extends StatelessWidget {
       );
 }
 
-/// 카카오맵 길찾기를 바깥 앱(또는 브라우저)으로 엽니다
-Future<void> _openDirections(Oreum oreum, LatLng? from) =>
-    launchUrl(directionsUrl(oreum, from), mode: LaunchMode.externalApplication);
+/// 카카오맵 길찾기 버튼. 누르면 바깥 앱(또는 브라우저)으로 엽니다.
+/// 상세 하나일 때는 소재지 옆의 작은 버튼(아이콘 없음), 묶음 카드에서는 맨 아래 넓은 버튼.
+class DirectionsButton extends StatelessWidget {
+  const DirectionsButton({super.key, required this.oreum, this.from, this.compact = false});
+  final Oreum oreum;
+  final LatLng? from;
+  final bool compact;
+
+  /// 열 주소 (출발지를 넣었는지 테스트에서 확인)
+  Uri get uri => directionsUrl(oreum, from);
+
+  @override
+  Widget build(BuildContext context) {
+    void open() => launchUrl(uri, mode: LaunchMode.externalApplication);
+    if (compact) {
+      return OutlinedButton.icon(
+        onPressed: open,
+        icon: const Icon(Icons.navigation, size: 16),
+        label: Text('${oreum.name} 길찾기', overflow: TextOverflow.ellipsis),
+      );
+    }
+    return OutlinedButton(
+      onPressed: open,
+      style: OutlinedButton.styleFrom(
+        minimumSize: const Size(0, 32),
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        side: const BorderSide(color: AppColors.soil200, width: 2),
+        backgroundColor: AppColors.white,
+        foregroundColor: AppColors.soil800,
+        textStyle: displayText(AppText.caption),
+      ),
+      child: const Text('길찾기'),
+    );
+  }
+}
 
 /// 382.0 → "382", 1.7 → "1.7" (웹과 같은 글자)
 String _num(double v) => v == v.roundToDouble() ? v.toInt().toString() : v.toString();
