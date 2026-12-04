@@ -84,11 +84,6 @@ class Review(BaseModel):
     updated_at: str
 
 
-class ReviewIn(BaseModel):
-    """리뷰 쓰기 · 고치기 요청. 글자 수는 services/reviews.py 가 한국어 문구와 함께 확인합니다."""
-    body: str
-
-
 class OreumList(BaseModel):
     items: list[Oreum]
     total: int

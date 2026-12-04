@@ -20,5 +20,12 @@ def mark_summit(user_id: str, oreum_id: int, repo) -> dict:
 
 
 def unmark_summit(user_id: str, oreum_id: int, repo) -> None:
-    """완등 취소. 표시하지 않았던 오름이어도 조용히 끝납니다(두 번 눌러도 같은 결과)."""
+    """완등 취소. 표시하지 않았던 오름이어도 조용히 끝납니다(두 번 눌러도 같은 결과).
+    그 오름의 내 리뷰는 DB 가 함께 지우지만(on delete cascade) 보관함의 사진 파일은 남으므로 여기서 지웁니다."""
+    review = repo.get_review(user_id, oreum_id)
     repo.remove_summit(user_id, oreum_id)
+    if review and review.get("photos"):
+        try:
+            repo.remove_photos(review["photos"])
+        except Exception:
+            pass   # 사진 파일이 남아도 완등 취소는 끝난 것으로 둡니다(화면에서는 이미 안 보임)

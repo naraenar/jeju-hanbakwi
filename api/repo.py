@@ -17,6 +17,10 @@
   get_review(user_id, oreum_id) → 내 리뷰 또는 None
   save_review(user_id, oreum_id, fields) → 쓰기 · 고치기 뒤의 리뷰 (created_at 은 처음 것 그대로)
   delete_review(user_id, oreum_id) → 내 리뷰 지우기 (없어도 조용히 끝남)
+  list_user_photo_paths(user_id) → 내 리뷰들의 사진 경로 전부 (탈퇴할 때 지우려고)
+  upload_photo(path, data, content_type) → 사진을 보관함에 넣기 (실패하면 예외)
+  remove_photos(paths) → 사진을 보관함에서 지우기 (실패하면 예외)
+  photo_url(path) → 누구나 열 수 있는 사진 주소
 """
 
 from functools import lru_cache
@@ -123,6 +127,25 @@ class SupabaseRepo:
 
     def delete_review(self, user_id: str, oreum_id: int):
         self.db.table("reviews").delete().eq("user_id", user_id).eq("oreum_id", oreum_id).execute()
+
+    def list_user_photo_paths(self, user_id: str) -> list[str]:
+        result = self.db.table("reviews").select("photos").eq("user_id", user_id).execute()
+        return [path for row in result.data for path in (row.get("photos") or [])]
+
+    # ---------- 리뷰 사진 (Supabase Storage) ----------
+    # DB 에는 보관함 안의 경로("사용자/오름/이름.jpg")만 두고, 화면에는 공개 주소로 바꿔 줍니다.
+    PHOTO_BUCKET = "review-photos"
+
+    def upload_photo(self, path: str, data: bytes, content_type: str):
+        self.db.storage.from_(self.PHOTO_BUCKET).upload(path, data, {"content-type": content_type, "upsert": "false"})
+
+    def remove_photos(self, paths: list[str]):
+        if paths:
+            self.db.storage.from_(self.PHOTO_BUCKET).remove(paths)
+
+    def photo_url(self, path: str) -> str:
+        # 공개 보관함의 주소 모양은 정해져 있어 직접 만듭니다(Supabase 에 묻지 않아도 됨)
+        return f"{settings.supabase_url}/storage/v1/object/public/{self.PHOTO_BUCKET}/{path}"
 
     # ---------- 탈퇴 ----------
     def delete_user(self, user_id: str):

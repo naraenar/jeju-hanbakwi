@@ -71,3 +71,13 @@ def test_delete_me_failure_is_502(client, repo, revoked):
     assert response.status_code == 502
     assert "탈퇴를 처리하지 못했습니다" in response.json()["detail"]
     assert repo.deleted_users == []
+
+
+def test_delete_me_also_removes_review_photos(client, repo, revoked):
+    login_as("user-a")
+    client.put("/me/summits/86")
+    client.put("/me/reviews/86", data={"body": "탈퇴하면 사진도 지워져야 해요."},
+               files=[("photos", ("a.jpg", b"\xff\xd8\xff" + b"x" * 20, "image/jpeg"))])
+    assert len(repo.storage) == 1
+    assert client.delete("/me").status_code == 200
+    assert repo.storage == {}

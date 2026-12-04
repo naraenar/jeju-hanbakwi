@@ -83,6 +83,7 @@ class FakeRepo:
         self.deleted_users = []
         self.summits = []   # {user_id, oreum_id, created_at}
         self.reviews = []   # DB 의 reviews 칸 그대로 (user_id 포함)
+        self.storage = {}   # 사진 보관함 흉내: 경로 → (내용, 종류)
 
     def list_spots(self, page=1, size=20):
         start = (page - 1) * size
@@ -151,6 +152,24 @@ class FakeRepo:
 
     def delete_review(self, user_id, oreum_id):
         self.reviews = [r for r in self.reviews if not (r["user_id"] == user_id and r["oreum_id"] == oreum_id)]
+
+    def list_user_photo_paths(self, user_id):
+        return [p for r in self.reviews if r["user_id"] == user_id for p in r.get("photos", [])]
+
+    # ---------- 사진 보관함 ----------
+    fail_upload = False   # True 로 두면 "보관함에 넣지 못함"을 흉내 냅니다
+
+    def upload_photo(self, path, data, content_type):
+        if self.fail_upload:
+            raise RuntimeError("보관함에 넣지 못함 (가짜)")
+        self.storage[path] = (data, content_type)
+
+    def remove_photos(self, paths):
+        for path in paths:
+            self.storage.pop(path, None)
+
+    def photo_url(self, path):
+        return f"https://storage.test/review-photos/{path}"
 
     # ---------- 탈퇴 ----------
     # 진짜 DB 에서는 계정을 지우면 찜 · 일정이 함께 지워집니다(on delete cascade). 가짜는 지운 ID 만 적어 둡니다.

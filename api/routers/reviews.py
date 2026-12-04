@@ -4,13 +4,15 @@ get_current_user 가 토큰으로 확인해 준 user.id 만 씁니다. 화면이
 여기서는 받아서 services/reviews.py 에 넘기고 돌려주기만 합니다.
 """
 
-from fastapi import APIRouter, Depends, HTTPException, Response
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile
 
 from auth import get_current_user
 from repo import get_repo
-from schemas import Review, ReviewIn, User
+from schemas import Review, User
 from services.reviews import (
+    PHOTO_MAX_BYTES,
     NotSummited,
+    PhotoUploadFailed,
     ReviewInvalid,
     ReviewNotFound,
     delete_review,
@@ -46,10 +48,21 @@ def get_review_of_mine(oreum_id: int, user: User = Depends(get_current_user), re
 
 
 @router.put("/me/reviews/{oreum_id}", response_model=Review)
-def put_review(oreum_id: int, payload: ReviewIn, user: User = Depends(get_current_user), repo=Depends(get_repo)):
-    """리뷰 쓰기 · 고치기"""
+def put_review(
+    oreum_id: int,
+    body: str = Form(...),
+    keep: list[str] = Form(default=[]),
+    photos: list[UploadFile] = File(default=[]),
+    user: User = Depends(get_current_user),
+    repo=Depends(get_repo),
+):
+    """리뷰 쓰기 · 고치기 (multipart/form-data: body · keep · photos)"""
+    # 파일은 내용만 꺼내 넘깁니다. 1MB 를 넘는지는 한 바이트 더 읽어 보면 알 수 있어, 큰 파일을 다 읽지 않습니다.
+    files = [photo.file.read(PHOTO_MAX_BYTES + 1) for photo in photos if photo.filename]
     try:
-        return save_review(user.id, user.metadata, oreum_id, payload.body, repo)
+        return save_review(user.id, user.metadata, oreum_id, body, repo, keep=keep, photos=files)
+    except PhotoUploadFailed:
+        raise HTTPException(status_code=502, detail="사진을 올리지 못했어요. 잠시 뒤 다시 시도해 주세요.")
     except ReviewInvalid as error:
         raise HTTPException(status_code=422, detail=str(error))
     except OreumNotFound:
