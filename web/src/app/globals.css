@@ -89,6 +89,9 @@
   --color-stone: #8f8e88;
   --color-stone-dark: #66655f;
   --color-stone-light: #b5b3ab;
+  /* 프로필 흑돼지: 검은 털과 조금 밝은 귓속 · 바느질 자리 */
+  --color-blackpig: #3f3a38;
+  --color-blackpig-light: #6b6360;
 
   --color-error: #d9534f;
 

@@ -105,6 +105,7 @@
 | `twilight-purple` · `twilight-mauve` · `twilight-pink` | `#8B6CB8` · `#C58FC4` · `#F6B3C8` | 일몰 하늘 띠: 보라 → 연보라 → 분홍 |
 | `cloudy-sky` · `cloud-grey` · `rain` | `#DFE3EA` · `#B9BFCA` · `#7FA7CF` | 흐린 날 · 비 오는 날의 하늘 · 구름 · 빗줄기 |
 | `stone` · `stone-dark` · `stone-light` | `#8F8E88` · `#66655F` · `#B5B3AB` | 돌하르방(현무암) 몸 · 구멍과 그림자 · 밝은 면 |
+| `blackpig` · `blackpig-light` | `#3F3A38` · `#6B6360` | 프로필 흑돼지 털 · 귓속 (`ProfileIcon.tsx`) |
 
 ### 2-6. 상태 색
 

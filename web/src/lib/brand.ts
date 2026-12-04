@@ -83,6 +83,14 @@ export const BRAND = {
     close: "말 안내 닫기",
     label: "말 — 누르면 따라비 추천",
   },
+  /** 처음 로그인하면 뜨는 프로필 고르기 (ProfilePicker) */
+  profilePicker: {
+    title: "프로필을 골라 주세요",
+    body: "오롬에서 나를 나타낼 펠트 친구예요.",
+    confirm: "이 친구로 할게요",
+    saving: "저장하는 중…",
+    error: "저장하지 못했어요. 잠시 뒤 다시 눌러 주세요.",
+  },
   footerNote:
     "오름 정보는 공공데이터포털의 제주특별자치도 오름현황 등을 바탕으로 했어요. 공공데이터에 위치가 없는 오름의 지도 위치는 © OpenStreetMap contributors 의 자료예요. 난이도·거리·시간은 높이와 넓이로 어림한 값이에요. 휴식년 오름은 출입할 수 없어요.",
 };

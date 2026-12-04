@@ -5,6 +5,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { loginRedirectUrl } from "@/lib/auth";
+import { readProfileIcon, type ProfileIconId } from "@/lib/profile";
 import { getSupabase, supabaseConfigured } from "@/lib/supabase";
 
 type AuthState = {
@@ -17,6 +18,12 @@ type AuthState = {
   token: string | null;
   /** 로그인 중 오류 문구(구글 창을 못 띄웠을 때 등) */
   error: string | null;
+  /** 고른 프로필 아이콘. 로그인 전이거나 아직 안 골랐으면 null */
+  profileIcon: ProfileIconId | null;
+  /** 로그인했는데 프로필을 아직 안 골랐으면 true → 고르기 창을 띄웁니다(처음 로그인) */
+  needsProfile: boolean;
+  /** 고른 아이콘을 계정에 저장. 실패하면 false */
+  saveProfileIcon: (icon: ProfileIconId) => Promise<boolean>;
   /** next: 로그인을 마치고 돌아올 경로. Supabase 대시보드의 Redirect URLs 에도 등록돼 있어야 합니다. */
   signInWithGoogle: (next?: string) => Promise<void>;
   signOut: () => Promise<void>;
@@ -66,6 +73,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (signOutError) await supabase.auth.signOut({ scope: "local" });
   }, []);
 
+  // 프로필 아이콘은 새 테이블 없이 로그인 계정의 user_metadata 에 이름만 둡니다(Supabase 로그인 기능 안의 일).
+  // 저장하면 onAuthStateChange(USER_UPDATED)가 새 세션을 알려 줘서 화면이 저절로 바뀝니다.
+  const saveProfileIcon = useCallback(async (icon: ProfileIconId) => {
+    const supabase = getSupabase();
+    if (!supabase) return false;
+    try {
+      const { error: updateError } = await supabase.auth.updateUser({ data: { profile_icon: icon } });
+      return !updateError;
+    } catch {
+      return false;
+    }
+  }, []);
+
+  const profileIcon = readProfileIcon(session?.user.user_metadata);
+
   const value = useMemo<AuthState>(
     () => ({
       loading,
@@ -73,10 +95,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       email: session?.user.email ?? null,
       token: session?.access_token ?? null,
       error,
+      profileIcon,
+      needsProfile: Boolean(session) && profileIcon === null,
+      saveProfileIcon,
       signInWithGoogle,
       signOut,
     }),
-    [loading, session, error, signInWithGoogle, signOut],
+    [loading, session, error, profileIcon, saveProfileIcon, signInWithGoogle, signOut],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

@@ -9,6 +9,7 @@ Supabase 는 화면에서 로그인에만 씁니다(`lib/supabase.ts`). 서버 `
 | 할 일 | 단위 테스트 | 화면 확인 |
 |---|---|---|
 | 웹: 머리글 오른쪽 로그인 칸(`LoginButton`) — 로그인 전 "구글로 로그인", 후 "(이메일 앞부분)님 · 로그아웃", 설정이 비면 "로그인 준비 중". 로그인 뒤 보던 화면으로 돌아옴(우리 사이트 경로만 허락, `lib/auth.ts`). 상태는 `AuthProvider`. 공개 키는 `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`(예전 `..._ANON_KEY` 도 받음) | ✅ `auth.test.ts`(돌아올 주소 · 남의 사이트 주소 막기 · 짧은 이름) · lint · tsc · 테스트 135건 · 빌드 | ✅ 개발 서버(3000): 설정 없을 때 "로그인 준비 중", 설정 뒤 버튼 → accounts.google.com(돌아올 주소 localhost:3000/). 로그인 뒤 이름 · 로그아웃, 로그아웃 뒤 버튼으로 돌아옴은 **사용자가 자기 크롬에서 직접 확인** / ⏳ 배포 주소는 Supabase Redirect URLs 에 아직 없음 |
+| 웹: 처음 로그인하면 프로필 고르기 창(`ProfilePicker`) — 우리가 준비한 펠트 아이콘 7종(돌하르방 · 감귤 · 흑돼지 · 노루 · 동백꽃 · 바다 · 유채꽃, `ProfileIcon.tsx`)만, 돌하르방을 미리 골라 둠, 닫기 없음. 고른 값은 로그인 계정 `user_metadata.profile_icon` 에 이름만(새 테이블 없음). 머리글 이름 옆에 아이콘. 목록 · 읽기 규칙 `lib/profile.ts`, 문구 `brand.ts` `profilePicker`, 색 `blackpig` · `blackpig-light`(design.md 에 더함). 미리 보기 `/preview/profile-picker`(저장 안 함) | ✅ `profile.test.ts`(7종 · 기본 돌하르방 · 저장 값 읽기 · 없는 이름 무시) · lint · tsc · 테스트 140건 · 빌드 | ✅ 개발 서버 `/preview/profile-picker`: 7종 보임, 누르면 큰 아이콘이 바뀜, "이 친구로 할게요" → 고른 아이콘. 실제 계정: 처음 로그인 → 창 → 고르기 → 머리글 아이콘은 **사용자가 자기 크롬에서 직접 확인** / ⏳ 한 번 고른 뒤 바꾸는 화면은 아직 없음(요청 범위 밖) |
 
 ## 오롬 — 앱 화면 다시 짜기 (2026-12-03, `my-jeju` 브랜치, 앱만)
 
