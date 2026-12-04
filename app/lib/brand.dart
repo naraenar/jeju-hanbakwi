@@ -56,11 +56,27 @@ class Brand {
     logout: '로그아웃',
     notConfigured: '로그인 설정이 아직 없어요. env.json 에 Supabase 주소와 공개 키를 넣어 주세요.',
     noNickname: '오롬 친구',
+    nicknameTitle: '닉네임',
+    nicknamePlaceholder: '예: 오름산책러',
+    profileTitle: '프로필 바꾸기',
+    save: '저장',
+    saving: '저장하는 중…',
+    saved: '저장했어요.',
+    saveError: '저장하지 못했어요. 잠시 뒤 다시 눌러 주세요.',
     // 자료 출처 안내 (예전 목록 끝 바닥글에서 옮김)
     sourceTitle: '자료 안내',
     source: '오름 정보는 공공데이터포털의 제주특별자치도 오름현황 등을 바탕으로 했어요. '
         '공공데이터에 위치가 없는 오름의 지도 위치는 © OpenStreetMap contributors 의 자료예요. '
         '난이도·거리·시간은 높이와 넓이로 어림한 값이에요. 휴식년 오름은 출입할 수 없어요.',
+  );
+
+  /// 처음 로그인하면 뜨는 프로필 고르기 (웹 brand.ts 의 profilePicker)
+  static const profilePicker = (
+    title: '프로필을 골라 주세요',
+    body: '오롬에서 나를 나타낼 펠트 친구예요.',
+    confirm: '이 친구로 할게요',
+    saving: '저장하는 중…',
+    error: '저장하지 못했어요. 잠시 뒤 다시 눌러 주세요.',
   );
 
   /// 오름 챗봇 (웹 brand.ts 의 chat)

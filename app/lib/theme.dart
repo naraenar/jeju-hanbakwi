@@ -70,6 +70,17 @@ class AppColors {
   static const stoneDark = Color(0xFF66655F);
   static const stoneLight = Color(0xFFB5B3AB);
   static const cheek = Color(0xFFF6A7A0);
+  // 프로필 아이콘 펠트 (웹 globals.css 와 같은 값)
+  static const blackpig = Color(0xFF3F3A38);
+  static const blackpigLight = Color(0xFF6B6360);
+  static const horse = Color(0xFF9A6A43);
+  static const horseMuzzle = Color(0xFFD4A77B);
+  static const horseDark = Color(0xFF4A3426);
+  static const camellia = Color(0xFFD93A4F);
+  static const camelliaLight = Color(0xFFF06E7C);
+  static const stamen = Color(0xFFFFD54A);
+  static const meadow = Color(0xFFDFF0C8);
+  static const autumnSky = Color(0xFFF3E6C4);
 
   static const error = Color(0xFFD9534F);
 }

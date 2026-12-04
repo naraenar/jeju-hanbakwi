@@ -54,6 +54,17 @@ class AuthController extends ChangeNotifier with SafeNotifier {
 
   Future<void> signOut() => _gateway.signOut();
 
+  /// 로그인했는데 아이콘을 아직 안 골랐으면 true → 처음 고르기 창 (웹 ProfilePicker 와 같음)
+  bool get needsProfile => loggedIn && profileIcon == null;
+
+  /// 닉네임 저장. 규칙에 맞지 않으면 저장하지 않고 false (화면은 nicknameError 로 먼저 알려 줌)
+  Future<bool> saveNickname(String value) =>
+      nicknameError(value) != null ? Future.value(false) : _gateway.updateMetadata({'nickname': value.trim()});
+
+  /// 아이콘 저장. 준비한 여덟 가지 이름만
+  Future<bool> saveProfileIcon(String icon) =>
+      profileIcons.any((p) => p.$1 == icon) ? _gateway.updateMetadata({'profile_icon': icon}) : Future.value(false);
+
   @override
   void dispose() {
     _sub?.cancel();

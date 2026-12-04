@@ -1,13 +1,15 @@
-// 마이 메뉴 탭: 맨 위에 내 계정(로그인 전이면 구글 로그인 버튼), 아래에 자료 출처 안내를 둡니다.
+// 마이 메뉴 탭: 맨 위에 내 계정(로그인 전이면 구글 로그인 버튼), 로그인 뒤에는 닉네임 · 프로필 바꾸기, 맨 아래 자료 출처 안내.
 // 자료 안내는 목록 끝 바닥글을 뺀 뒤 사용자 요청으로 여기로 옮겼습니다 (공공데이터 · OpenStreetMap 출처).
 
 import 'package:material_ui/material_ui.dart';
 
 import '../app_scope.dart';
 import '../brand.dart';
+import '../profile_rules.dart';
 import '../theme.dart';
-import '../widgets/dolharubang.dart';
 import '../widgets/felt_paint.dart';
+import '../widgets/my_profile_forms.dart';
+import '../widgets/profile_icon.dart';
 import '../widgets/state_views.dart';
 
 class MyMenuScreen extends StatelessWidget {
@@ -58,11 +60,17 @@ class _AccountCard extends StatelessWidget {
       listenable: auth,
       builder: (context, _) {
         if (!auth.configured) return EmptyCard(message: Brand.myMenu.notConfigured);
-        return FeltCard(
-          color: AppColors.white,
-          padding: const EdgeInsets.all(16),
-          child: auth.loggedIn ? _loggedIn(auth.nickname, auth.email ?? '', auth.signOut) : _loggedOut(auth.error, auth.signIn),
-        );
+        Widget card(Widget child) => FeltCard(color: AppColors.white, padding: const EdgeInsets.all(16), child: child);
+        if (!auth.loggedIn) return card(_loggedOut(auth.error, auth.signIn));
+        final icon = auth.profileIcon ?? defaultProfileIcon;
+        return Column(children: [
+          card(_loggedIn(icon, auth.nickname, auth.email ?? '', auth.signOut)),
+          const SizedBox(height: 16),
+          // key: 다른 곳(웹 등)에서 바뀌면 칸을 새 값으로 다시 시작
+          card(NicknameForm(key: ValueKey('nickname-${auth.nickname}'), current: auth.nickname, onSave: auth.saveNickname)),
+          const SizedBox(height: 16),
+          card(ProfileIconForm(key: ValueKey('icon-$icon'), current: icon, onSave: auth.saveProfileIcon)),
+        ]);
       },
     );
   }
@@ -77,15 +85,8 @@ class _AccountCard extends StatelessWidget {
         ],
       ]);
 
-  // 프로필 아이콘 그림은 다음 단계에서 여덟 가지로 늘립니다(지금은 기본 돌하르방)
-  Widget _loggedIn(String? nickname, String email, VoidCallback onLogout) => Row(children: [
-        Container(
-          width: 56,
-          height: 56,
-          alignment: Alignment.center,
-          decoration: const BoxDecoration(color: AppColors.green200, shape: BoxShape.circle, boxShadow: feltShadow),
-          child: const Dolharubang(width: 30),
-        ),
+  Widget _loggedIn(String icon, String? nickname, String email, VoidCallback onLogout) => Row(children: [
+        ProfileIcon(icon: icon, size: 56),
         const SizedBox(width: 12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

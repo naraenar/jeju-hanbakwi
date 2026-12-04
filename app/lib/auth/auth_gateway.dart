@@ -28,6 +28,9 @@ abstract class AuthGateway {
   Future<bool> signInWithGoogle();
 
   Future<void> signOut();
+
+  /// 계정의 user_metadata 에 넘긴 칸만 저장합니다(닉네임 · 아이콘). 실패하면 false
+  Future<bool> updateMetadata(Map<String, String> data);
 }
 
 /// 설정이 없을 때 쓰는 빈 문 (테스트 기본값이기도 함)
@@ -51,4 +54,7 @@ class NoAuthGateway implements AuthGateway {
 
   @override
   Future<void> signOut() async {}
+
+  @override
+  Future<bool> updateMetadata(Map<String, String> data) async => false;
 }

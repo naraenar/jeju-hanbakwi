@@ -62,6 +62,22 @@ class SupabaseAuthGateway implements AuthGateway {
     }
   }
 
+  // 저장하면 onAuthStateChange(USER_UPDATED)가 새 세션을 알려 줘서 화면이 저절로 바뀝니다 (웹과 같음)
+  @override
+  Future<bool> updateMetadata(Map<String, String> data) async {
+    try {
+      await _auth.updateUser(UserAttributes(data: data));
+      return true;
+    } on AuthException catch (e) {
+      // 서버에 이미 없는 로그인이면 다시 눌러도 계속 실패하므로 이 기기 정보를 지워 다시 로그인하게 합니다
+      final status = int.tryParse(e.statusCode ?? '');
+      if (status == 401 || status == 403) await _auth.signOut(scope: SignOutScope.local);
+      return false;
+    } catch (_) {
+      return false;
+    }
+  }
+
   static AuthUser? _user(Session? session) {
     if (session == null) return null;
     return AuthUser(

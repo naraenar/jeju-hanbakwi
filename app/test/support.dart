@@ -290,6 +290,19 @@ class FakeAuthGateway implements AuthGateway {
     return opens;
   }
 
+  /// false 면 저장이 실패한 것으로
+  bool saves = true;
+  final saved = <Map<String, String>>[];
+
+  @override
+  Future<bool> updateMetadata(Map<String, String> data) async {
+    saved.add(data);
+    if (!saves || current == null) return false;
+    final user = current!;
+    login(AuthUser(email: user.email, token: user.token, metadata: {...user.metadata, ...data}));
+    return true;
+  }
+
   @override
   Future<void> signOut() async {
     signOutCalls++;

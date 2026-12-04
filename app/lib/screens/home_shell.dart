@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app_scope.dart';
 import '../brand.dart';
+import '../controllers/auth_controller.dart';
 import '../controllers/chat_controller.dart';
 import '../controllers/map_controller.dart';
 import '../controllers/my_location_controller.dart';
@@ -21,6 +22,7 @@ import '../widgets/chat_sheet.dart';
 import '../widgets/felt_paint.dart';
 import '../widgets/oreum_art.dart';
 import '../widgets/oreum_detail.dart';
+import '../widgets/profile_picker.dart';
 import '../widgets/sun_sheet.dart';
 import '../widgets/toast.dart';
 import 'list_screen.dart';
@@ -53,6 +55,10 @@ class _HomeShellState extends State<HomeShell> {
   final JejuMapController _map = JejuMapController();
   final OreumSearchController _search = OreumSearchController();
   late ShellController _shell;
+  late AuthController _auth;
+
+  /// 처음 로그인 프로필 고르기 창이 떠 있는지 (두 번 띄우지 않게)
+  bool _profileOpen = false;
 
   /// 이번에 앱을 연 뒤 해돋이 · 해넘이 모달을 띄웠는지 (앱을 열 때마다 한 번만)
   bool _sunShown = false;
@@ -76,11 +82,14 @@ class _HomeShellState extends State<HomeShell> {
     _me.locate();
     _chat = ChatController(api: scope.api, store: scope.chatStore, clock: scope.clock)..load();
     _shell = scope.shell..addListener(_onShellChanged);
+    _auth = scope.auth..addListener(_maybeAskProfile);
+    _maybeAskProfile();
   }
 
   @override
   void dispose() {
     _shell.removeListener(_onShellChanged);
+    _auth.removeListener(_maybeAskProfile);
     _oreums?.dispose();
     _sun.dispose();
     _me.dispose();
@@ -88,6 +97,16 @@ class _HomeShellState extends State<HomeShell> {
     _map.dispose();
     _search.dispose();
     super.dispose();
+  }
+
+  /// 로그인했는데 아이콘을 아직 안 골랐으면(처음 로그인) 고르기 창을 띄웁니다 (웹과 같음)
+  void _maybeAskProfile() {
+    if (_profileOpen || !_auth.needsProfile) return;
+    _profileOpen = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      showProfilePicker(context, onSave: _auth.saveProfileIcon).whenComplete(() => _profileOpen = false);
+    });
   }
 
   /// 상세를 열어 달라는 새 요청이 오면: 지도에서 그 오름이 보이게 옮기고 → 상세 시트를 띄웁니다

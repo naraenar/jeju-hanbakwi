@@ -1,7 +1,10 @@
-// 마이 메뉴의 계정 칸: 로그인 전 버튼 → 구글에서 돌아오면 닉네임 · 이메일 → 로그아웃
+// 마이 메뉴의 계정 칸: 로그인 전 버튼 → 구글에서 돌아오면 닉네임 · 이메일 → 로그아웃,
+// 처음 로그인하면 프로필 고르기 창, 닉네임 · 프로필 바꾸기
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jeju_hanbakwi/auth/auth_gateway.dart';
 import 'package:jeju_hanbakwi/brand.dart';
+import 'package:jeju_hanbakwi/profile_rules.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../support.dart';
 import 'screen_support.dart';
@@ -10,6 +13,9 @@ Future<void> openMyMenu(WidgetTester tester) async {
   await tester.tap(find.text(Brand.tabs.my));
   await tester.pumpAndSettle();
 }
+
+/// 계정 카드의 이름 줄 (닉네임 칸에도 같은 글자가 있어 Text 만 셉니다)
+Finder nameLine(String text) => find.byWidgetPredicate((w) => w is Text && w.data == text);
 
 void main() {
   testWidgets('로그인 전: 안내와 구글 로그인 버튼, 누르면 구글 화면을 엶', (tester) async {
@@ -24,9 +30,11 @@ void main() {
     // 구글에서 돌아와 로그인되면 닉네임(크게) · 이메일(작게) · 로그아웃
     auth.login(testUser);
     await tester.pumpAndSettle();
-    expect(find.text('오름왕'), findsOneWidget);
+    expect(nameLine('오름왕'), findsOneWidget);
     expect(find.text('tester@example.com'), findsOneWidget);
     expect(find.text(Brand.myMenu.login), findsNothing);
+    // 아이콘을 이미 골랐으면 고르기 창은 뜨지 않음
+    expect(find.text(Brand.profilePicker.title), findsNothing);
 
     await tester.tap(find.text(Brand.myMenu.logout));
     await tester.pumpAndSettle();
@@ -34,11 +42,61 @@ void main() {
     expect(find.text(Brand.myMenu.login), findsOneWidget);
   });
 
-  testWidgets('닉네임을 안 정했으면 "오롬 친구"', (tester) async {
-    await pumpApp(tester, auth: FakeAuthGateway(user: const AuthUser(email: 'new@example.com', token: 't')));
+  testWidgets('처음 로그인: 프로필 고르기 창(닫기 없음) → 고르면 저장하고 닫힘, 닉네임 없으면 "오롬 친구"', (tester) async {
+    final auth = FakeAuthGateway(user: const AuthUser(email: 'new@example.com', token: 't'));
+    await pumpApp(tester, auth: auth);
+    expect(find.text(Brand.profilePicker.title), findsOneWidget);
+    // 바깥을 눌러도 닫히지 않음
+    await tester.tapAt(const Offset(4, 4));
+    await tester.pumpAndSettle();
+    expect(find.text(Brand.profilePicker.title), findsOneWidget);
+
+    await tester.tap(find.bySemanticsLabel('해녀'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(Brand.profilePicker.confirm));
+    await tester.pumpAndSettle();
+    expect(auth.saved.last, {'profile_icon': 'haenyeo'});
+    expect(find.text(Brand.profilePicker.title), findsNothing);
+
     await openMyMenu(tester);
-    expect(find.text(Brand.myMenu.noNickname), findsOneWidget);
+    expect(nameLine(Brand.myMenu.noNickname), findsOneWidget);
     expect(find.text('new@example.com'), findsOneWidget);
+  });
+
+  testWidgets('닉네임: 규칙은 저장을 누를 때만 알리고, 맞으면 저장', (tester) async {
+    final auth = FakeAuthGateway(user: testUser);
+    await pumpApp(tester, auth: auth);
+    await openMyMenu(tester);
+    final field = find.byType(TextField);
+    await tester.enterText(field, '오 름');
+    await tester.pump();
+    expect(find.text(nicknameRule), findsNothing);
+    await tester.tap(find.text(Brand.myMenu.save).first);
+    await tester.pumpAndSettle();
+    expect(find.text(nicknameRule), findsOneWidget);
+    expect(auth.saved, isEmpty);
+
+    await tester.enterText(field, '한라산친구');
+    await tester.tap(find.text(Brand.myMenu.save).first);
+    await tester.pumpAndSettle();
+    expect(auth.saved.last, {'nickname': '한라산친구'});
+    expect(nameLine('한라산친구'), findsOneWidget);
+  });
+
+  testWidgets('프로필 바꾸기: 바꿨을 때만 저장, 실패하면 안내', (tester) async {
+    final auth = FakeAuthGateway(user: testUser)..saves = false;
+    await pumpApp(tester, auth: auth);
+    await openMyMenu(tester);
+    final save = find.text(Brand.myMenu.save).last;
+    await tester.ensureVisible(save);
+    expect(tester.widget<FilledButton>(find.ancestor(of: save, matching: find.byType(FilledButton))).onPressed, isNull);
+
+    await tester.tap(find.bySemanticsLabel('노루'));
+    await tester.pump();
+    await tester.tap(save);
+    await tester.pumpAndSettle();
+    expect(auth.saved.last, {'profile_icon': 'roedeer'});
+    expect(find.text(Brand.myMenu.saveError), findsOneWidget);
   });
 
   testWidgets('구글 화면을 열지 못하면 안내', (tester) async {
