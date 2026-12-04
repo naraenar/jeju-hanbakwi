@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Jua } from "next/font/google";
 import "./globals.css";
+import { AuthProvider } from "@/components/AuthProvider";
 import { SiteFooter } from "@/components/SiteFooter";
 import { BRAND } from "@/lib/brand";
 
@@ -20,8 +21,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="ko" className={jua.variable}>
       <body className="flex min-h-screen flex-col antialiased">
-        <div className="flex-1">{children}</div>
-        <SiteFooter />
+        {/* 로그인 상태를 어느 화면에서나 쓸 수 있게 전체를 감쌉니다 */}
+        <AuthProvider>
+          <div className="flex-1">{children}</div>
+          <SiteFooter />
+        </AuthProvider>
       </body>
     </html>
   );
