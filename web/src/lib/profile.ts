@@ -9,6 +9,7 @@ export const PROFILE_ICONS = [
   { id: "camellia", label: "동백꽃" },
   { id: "sea", label: "바다" },
   { id: "canola", label: "유채꽃" },
+  { id: "haenyeo", label: "해녀" },
 ] as const;
 
 export type ProfileIconId = (typeof PROFILE_ICONS)[number]["id"];

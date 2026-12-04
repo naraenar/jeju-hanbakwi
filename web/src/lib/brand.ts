@@ -91,7 +91,24 @@ export const BRAND = {
     saving: "저장하는 중…",
     error: "저장하지 못했어요. 잠시 뒤 다시 눌러 주세요.",
   },
-  /** 프로필 메뉴의 탈퇴하기와 확인 창 (ProfileMenu · DeleteAccountDialog) */
+  /** 마이페이지 (/my — MyPage · MyNicknameForm · MyProfileIconForm · MyDeleteAccount) */
+  myPage: {
+    title: "마이페이지",
+    menu: "마이페이지",
+    needLogin: "로그인하면 닉네임과 프로필을 정할 수 있어요.",
+    login: "로그인",
+    notConfigured: "로그인 설정이 아직 없어요. web/.env.local 에 Supabase 주소와 공개 키를 넣어 주세요.",
+    nicknameTitle: "닉네임",
+    nicknamePlaceholder: "예: 오름산책러",
+    profileTitle: "프로필 바꾸기",
+    save: "저장",
+    saving: "저장하는 중…",
+    saved: "저장했어요.",
+    saveError: "저장하지 못했어요. 잠시 뒤 다시 눌러 주세요.",
+    deleteTitle: "탈퇴",
+    deleteHelp: "계정과 닉네임 · 프로필이 모두 지워지고, 구글 계정의 연결된 앱에서도 빠져요.",
+  },
+  /** 마이페이지의 탈퇴하기와 확인 창 (MyDeleteAccount · DeleteAccountDialog) */
   deleteAccount: {
     menu: "탈퇴하기",
     title: "정말 탈퇴할까요?",

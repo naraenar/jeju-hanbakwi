@@ -1,13 +1,13 @@
 "use client";
 
 // 이 파일이 하는 일: 처음 로그인했을 때 뜨는 프로필 고르기 창.
-// 우리가 준비한 펠트 아이콘 일곱 가지 중에서만 고릅니다. 돌하르방을 미리 골라 둡니다.
+// 우리가 준비한 펠트 아이콘 여덟 가지 중에서만 고릅니다. 돌하르방을 미리 골라 둡니다.
 // 닫기 버튼이 없습니다: 하나를 골라야 끝나며, 그냥 "이 친구로 할게요"를 누르면 돌하르방으로 정해집니다.
 import { useState } from "react";
-import { Check } from "lucide-react";
 import { BRAND } from "@/lib/brand";
-import { DEFAULT_PROFILE_ICON, PROFILE_ICONS, type ProfileIconId } from "@/lib/profile";
+import { DEFAULT_PROFILE_ICON, type ProfileIconId } from "@/lib/profile";
 import { ProfileIcon } from "./ProfileIcon";
+import { ProfileIconGrid } from "./ProfileIconGrid";
 import { primaryButton } from "./ui";
 
 type Props = {
@@ -48,33 +48,7 @@ export function ProfilePicker({ onSave }: Props) {
         </h2>
         <p className="mt-1 text-body text-soil-700">{text.body}</p>
 
-        <div role="radiogroup" aria-label="프로필 아이콘" className="mt-6 flex flex-wrap justify-center gap-x-1 gap-y-4">
-          {PROFILE_ICONS.map(({ id, label }) => {
-            const on = id === selected;
-            return (
-              <button
-                key={id}
-                type="button"
-                role="radio"
-                aria-checked={on}
-                onClick={() => setSelected(id)}
-                className="group flex w-[4.75rem] flex-col items-center gap-1.5 rounded-card p-1 transition-transform active:scale-95"
-              >
-                <span
-                  className={`relative rounded-full p-1 transition-colors ${on ? "bg-green-500" : "bg-transparent group-hover:bg-soil-200"}`}
-                >
-                  <ProfileIcon icon={id} size={56} />
-                  {on && (
-                    <span className="felt absolute -right-1 -top-1 flex size-6 items-center justify-center rounded-full bg-green-500 text-soil-900">
-                      <Check size={14} strokeWidth={3} aria-hidden="true" />
-                    </span>
-                  )}
-                </span>
-                <span className={`font-display text-caption ${on ? "text-green-800" : "text-soil-700"}`}>{label}</span>
-              </button>
-            );
-          })}
-        </div>
+        <ProfileIconGrid selected={selected} onSelect={setSelected} className="mt-6" />
 
         {failed && (
           <p role="alert" className="mt-4 text-caption text-error">

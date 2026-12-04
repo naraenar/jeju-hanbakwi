@@ -2,10 +2,10 @@ import { describe, expect, it } from "vitest";
 import { DEFAULT_PROFILE_ICON, PROFILE_ICONS, isProfileIconId, profileLabel, readProfileIcon } from "./profile";
 
 describe("PROFILE_ICONS", () => {
-  it("일곱 가지이고 이름이 겹치지 않는다", () => {
+  it("여덟 가지이고 이름이 겹치지 않는다", () => {
     const ids = PROFILE_ICONS.map((icon) => icon.id);
-    expect(ids).toHaveLength(7);
-    expect(new Set(ids).size).toBe(7);
+    expect(ids).toHaveLength(8);
+    expect(new Set(ids).size).toBe(8);
   });
 
   it("기본은 돌하르방", () => {

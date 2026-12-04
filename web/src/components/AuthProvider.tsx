@@ -7,6 +7,7 @@ import type { Session } from "@supabase/supabase-js";
 import { deleteMe } from "@/lib/api";
 import { loginRedirectUrl } from "@/lib/auth";
 import { markDeleteIntent, takeDeleteIntent } from "@/lib/delete-intent";
+import { nicknameError, normalizeNickname, readNickname } from "@/lib/nickname";
 import { readProfileIcon, type ProfileIconId } from "@/lib/profile";
 import { getSupabase, supabaseConfigured } from "@/lib/supabase";
 
@@ -26,6 +27,10 @@ type AuthState = {
   needsProfile: boolean;
   /** 고른 아이콘을 계정에 저장. 실패하면 false */
   saveProfileIcon: (icon: ProfileIconId) => Promise<boolean>;
+  /** 마이페이지에서 정한 닉네임. 아직 안 정했으면 null (머리글은 이메일 앞부분을 씁니다) */
+  nickname: string | null;
+  /** 닉네임 저장(규칙은 lib/nickname.ts 로 먼저 확인). 실패하면 false */
+  saveNickname: (nickname: string) => Promise<boolean>;
   /** next: 로그인을 마치고 돌아올 경로. Supabase 대시보드의 Redirect URLs 에도 등록돼 있어야 합니다. */
   signInWithGoogle: (next?: string) => Promise<void>;
   signOut: () => Promise<void>;
@@ -107,16 +112,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   // 프로필 아이콘은 새 테이블 없이 로그인 계정의 user_metadata 에 이름만 둡니다(Supabase 로그인 기능 안의 일).
   // 저장하면 onAuthStateChange(USER_UPDATED)가 새 세션을 알려 줘서 화면이 저절로 바뀝니다.
-  const saveProfileIcon = useCallback(async (icon: ProfileIconId) => {
+  // 닉네임도 같은 자리(user_metadata)에 둡니다. 넘긴 칸만 바뀌고 다른 칸(profile_icon 등)은 그대로입니다.
+  const saveMetadata = useCallback(async (data: Record<string, string>) => {
     const supabase = getSupabase();
     if (!supabase) return false;
     try {
-      const { error: updateError } = await supabase.auth.updateUser({ data: { profile_icon: icon } });
+      const { error: updateError } = await supabase.auth.updateUser({ data });
       return !updateError;
     } catch {
       return false;
     }
   }, []);
+  const saveProfileIcon = useCallback((icon: ProfileIconId) => saveMetadata({ profile_icon: icon }), [saveMetadata]);
+  const saveNickname = useCallback(
+    (value: string) => (nicknameError(value) ? Promise.resolve(false) : saveMetadata({ nickname: normalizeNickname(value) })),
+    [saveMetadata],
+  );
 
   // 계정 삭제는 비밀 키가 필요해 화면이 아니라 서버가 합니다. 화면은 토큰만 보냅니다.
   // 구글 토큰은 로그인 직후에만 세션에 있고 1시간쯤이면 못 쓰게 되므로, 탈퇴할 때마다 구글 로그인을 한 번 더 해 새로 받습니다.
@@ -150,13 +161,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       profileIcon,
       needsProfile: Boolean(session) && profileIcon === null,
       saveProfileIcon,
+      nickname: readNickname(session?.user.user_metadata),
+      saveNickname,
       signInWithGoogle,
       signOut,
       deleteAccount,
       deleteState,
       clearDeleteState,
     }),
-    [loading, session, token, error, profileIcon, saveProfileIcon, signInWithGoogle, signOut, deleteAccount, deleteState, clearDeleteState],
+    [loading, session, token, error, profileIcon, saveProfileIcon, saveNickname, signInWithGoogle, signOut, deleteAccount, deleteState, clearDeleteState],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

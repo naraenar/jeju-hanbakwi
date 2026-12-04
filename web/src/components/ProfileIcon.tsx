@@ -1,4 +1,4 @@
-// 프로필 아이콘: 동그란 펠트 배지 일곱 가지 (돌하르방 · 감귤 · 흑돼지 · 노루 · 동백꽃 · 바다 · 유채꽃)
+// 프로필 아이콘: 동그란 펠트 배지 여덟 가지 (돌하르방 · 감귤 · 흑돼지 · 노루 · 동백꽃 · 바다 · 유채꽃 · 해녀)
 // 다른 펠트 그림(Dolharubang · TangerineFriend)과 같은 방식: 오린 가장자리 필터 · 흰 점선 바느질 · 점 눈 · 볼터치.
 // 배지 둘레에는 흙빛 바느질 고리를 둘러 모두 같은 "천 배지"로 보이게 합니다.
 // 색은 fill-* / stroke-* 클래스로 씁니다. (Tailwind 는 클래스에 쓰인 색만 CSS 변수로 만들어서, var(--color-…) 만 쓰면 색이 빠집니다)
@@ -21,6 +21,7 @@ const BACKGROUND: Record<ProfileIconId, string> = {
   camellia: "fill-green-100",
   sea: "fill-map-sea",
   canola: "fill-map-sea",
+  haenyeo: "fill-map-sea",
 };
 
 export function ProfileIcon({ icon, size = 48, className = "" }: Props) {
@@ -237,6 +238,34 @@ const ART: Record<ProfileIconId, (filter: string) => ReactNode> = {
         <CanolaCluster x={34} y={24.5} />
       </g>
       <Stitch d="M3 37 C14 34 34 34 45 37" />
+    </>
+  ),
+
+  // 해녀: 검은 고무옷 두건 · 이마에 올린 물안경 · 물 위에 띄운 주황 테왁(그물 바느질)
+  haenyeo: (filter) => (
+    <>
+      <path d="M9 50 C10 41 15.5 37.5 24 37.5 C32.5 37.5 38 41 39 50 Z" className="fill-blackpig" filter={filter} />
+      <circle cx="24" cy="24.5" r="12.5" className="fill-blackpig" filter={filter} />
+      <Stitch d="M13.5 27 C13.5 18 18 13.5 24 13.5 C30 13.5 34.5 18 34.5 27" />
+      <ellipse cx="24" cy="27" rx="8.6" ry="8.2" className="fill-skin" filter={filter} />
+      {/* 이마에 올린 물안경: 둥근 유리 한 장 + 테 */}
+      <rect x="15.5" y="15.5" width="17" height="7" rx="3.5" className="fill-sky stroke-blackpig-light" strokeWidth="1.2" filter={filter} />
+      <path d="M18 17.6 L21 17.6" stroke="#fff" strokeWidth="1" strokeLinecap="round" opacity="0.9" />
+      <Face y={27} gap={3.6} mouthY={31} />
+      {/* 물결 */}
+      <g filter={filter}>
+        <path d="M0 42 Q6 39 12 42 T24 42 T36 42 T48 42 V48 H0 Z" className="fill-sky" />
+      </g>
+      <Stitch d="M2 42.5 Q6 39.5 12 42.5 T24 42.5 T36 42.5 T46 42.5" />
+      {/* 테왁: 물 위에 뜬 주황 공 + 그물 */}
+      <circle cx="37.5" cy="39" r="6" className="fill-tangerine" filter={filter} />
+      <g fill="none" className="stroke-soil-700" strokeWidth="0.6" opacity="0.7">
+        <path d="M31.8 37.5 Q37.5 35 43.2 37.5" />
+        <path d="M31.6 40.5 Q37.5 43 43.4 40.5" />
+        <path d="M35 33.6 Q33.5 39 35 44.4" />
+        <path d="M40 33.6 Q41.5 39 40 44.4" />
+      </g>
+      <circle cx="37.5" cy="39" r="4.4" fill="none" stroke="#fff" strokeWidth="0.7" strokeDasharray="1.5 1.5" opacity="0.85" />
     </>
   ),
 };

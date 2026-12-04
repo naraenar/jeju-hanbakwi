@@ -334,9 +334,10 @@ body {
   outline: 3px solid var(--color-green-700);
   outline-offset: 3px;
 }
-/* 검색창 글칸은 빼기: 둥근 검색 상자 테두리가 이미 진해져서 포커스를 보여 주는데,
-   위 규칙이 유틸리티(outline-none)보다 강해 글칸에 네모난 초록 테두리가 덧그려졌기 때문 */
-input[type="search"]:focus-visible {
+/* 검색창 · 글 적는 칸은 빼기: 칸 자체 테두리가 초록으로 바뀌어 포커스를 보여 주는데,
+   위 규칙이 유틸리티(outline-none)보다 강해 테두리가 하나 더 덧그려졌기 때문 */
+input[type="search"]:focus-visible,
+input[type="text"]:focus-visible {
   outline: none;
 }
 

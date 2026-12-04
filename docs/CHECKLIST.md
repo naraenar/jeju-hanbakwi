@@ -1,6 +1,6 @@
 # 작업 체크리스트 — 제주 한 바퀴
 
-마지막 갱신: 2026-12-03
+마지막 갱신: 2026-12-04
 
 ## 오롬 — 구글 로그인 (2026-12-04, `my-jeju` 브랜치, 웹만)
 
@@ -16,6 +16,8 @@ Supabase 는 화면에서 로그인에만 씁니다(`lib/supabase.ts`). 서버 `
 | 서버: 탈퇴할 때 구글 연결 끊기 — `X-Google-Token` 머리글이 오면 계정을 지우기 전에 구글 revoke(`services/google_revoke.py`), 끊지 못해도 탈퇴는 진행. 순서 · 규칙은 `services/account.py`. 응답이 `204` → `200 { "google_disconnected": bool }` 로 바뀜(api.md 먼저 고침) | ✅ `test_me.py` 5건(401 이면 구글도 안 부름, 토큰 없으면 구글 안 부름, 구글 먼저 끊고 지움, 구글 실패해도 탈퇴, 502) · pytest 55건 | ✅ 진짜 구글 revoke 주소에 가짜 토큰 → False(끊지 못함으로 처리). 로컬 api 다시 켬 / ⏳ 진짜 구글 토큰으로 끊기는 웹 화면에서 확인 |
 | 웹: 탈퇴할 때 구글 로그인을 한 번 더 → 돌아와서 탈퇴 — 확인 창에서 누르면 "탈퇴하려던 중"을 탭 저장소에 적고(`lib/delete-intent.ts`, 10분 · 한 번만, 주소에는 두지 않음) 구글로. 돌아오면 새 구글 토큰(`provider_token`)과 함께 `DELETE /me`, "탈퇴하는 중…" → 실패면 문구 · 다시 시도, 마치면 "탈퇴했어요" 안내(구글 못 끊었으면 직접 끊는 곳 안내, `DeleteAccountDone`) | ✅ `delete-intent.test.ts` 3건 · `api.test.ts` 구글 토큰 머리글 1건 · lint · tsc · 테스트 147건 · 빌드 | ✅ 미리 보기: 확인 창(구글 한 번 더 안내) · 실패 문구 · Esc · 완료 창 두 가지. 로컬 api(진짜 Supabase 설정)로 **사용자가 크롬에서 탈퇴 → 구글 "타사 앱 및 서비스" 목록에서 빠진 것 확인** / ⏳ 배포 서버 · 배포 웹에는 아직 |
 | 배포 (Vercel Production, 커밋 64669e4, narae13 팀): 사용자가 Supabase Redirect URLs 에 `https://jeju-oreum-web.vercel.app/**` · Site URL 추가, 구글 OAuth 동의 화면 게시. 웹 Production 환경변수에 `NEXT_PUBLIC_SUPABASE_URL` · `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`(공개 값) 추가 → 서버(`jeju-oreum-api`, 저장소 맨 위에서 VERCEL_PROJECT_ID 로 지정) → 웹 배포 | — | ✅ 배포 서버: `/health` · `/oreums` 200, `DELETE /me` 토큰 없음 · 틀림 401, 웹 주소에 DELETE · `X-Google-Token` CORS 허용. 배포 웹: "로그인" 버튼, 콘솔 오류 없음, 누르면 구글(돌아올 주소 배포 웹). 로그인 → 프로필 고르기 → 로그아웃 → 탈퇴(구글 한 번 더) → "탈퇴했어요" → 구글 연결된 앱에서 빠짐은 **사용자가 크롬에서 직접 확인**. 이 PC 의 Claude 셸 쪽 vercel(65.8)은 다른 계정이라, 사용자 터미널(65.14, naraenar)에서 실행 |
+| 웹: 마이페이지 `/my`(`MyPage.tsx`) — 닉네임 정하기(`MyNicknameForm`, `user_metadata.nickname`, 머리글 이름은 닉네임 → 없으면 이메일 앞부분), 프로필 바꾸기(`MyProfileIconForm`, 고르기 칸은 처음 고르기 창과 같은 `ProfileIconGrid`), 탈퇴하기를 프로필 메뉴에서 마이페이지로 옮김(`MyDeleteAccount`). 프로필 메뉴에 "마이페이지" 링크, 머리글 로고 → 홈. 로그인 전 · 설정 없음 상태 문구는 `brand.ts` `myPage` | ✅ `nickname.test.ts`(빈 값 · 다듬기 · 읽기) · lint · tsc · 테스트 · 빌드 | ✅ 개발 서버: `/my` 로그인 전 안내. 실제 계정으로 닉네임 저장 → 머리글 이름 바뀜, 프로필 바꾸기, 마이페이지 탈퇴는 **사용자가 자기 크롬에서 직접 확인** / ⏳ 배포 웹에는 아직 |
+| 웹: 닉네임 규칙 2~16자 · 한글 · 영문 · 숫자 · `_` (`lib/nickname.ts`) — 규칙을 미리 적지 않고, 저장을 눌렀는데 어기면 칸이 붉어지고 아래에 경고로 규칙을 알림(다시 치면 사라짐). 펠트 아이콘에 해녀를 더해 8종, 고르기 칸은 4개씩 두 줄(`ProfileIconGrid`). 글 적는 칸을 누르면 테두리가 두 겹으로 보이던 것 → 칸 테두리만 초록으로(`globals.css` 의 전체 포커스 테두리에서 `input[type="text"]` 를 뺌) | ✅ `nickname.test.ts`(2자 · 16자 경계, 띄어쓰기 · `-` · `!` · 이모지 · 자모만 거절, 규칙 문구) · `profile.test.ts`(8종) · lint · tsc · 테스트 153건 · 빌드 | ✅ 개발 서버 `/preview/profile-picker`: 4개씩 두 줄, 해녀 그림. 시험용 글칸을 눌러 바깥 테두리 없음 · 칸 테두리 초록 확인. 실제 마이페이지의 경고 · 두 줄 · 테두리는 **사용자가 자기 크롬에서 직접 확인** / ⏳ 배포 웹에는 아직 |
 
 ## 오롬 — 앱 화면 다시 짜기 (2026-12-03, `my-jeju` 브랜치, 앱만)
 
