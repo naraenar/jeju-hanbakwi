@@ -1,7 +1,10 @@
 """탈퇴 DELETE /me. docs/api.md 의 약속을 지키는지 확인합니다."""
 
+import pytest
+
 import main
 from auth import get_current_user
+from deps import get_google_revoker
 from schemas import User
 
 
@@ -10,24 +13,58 @@ def login_as(user_id: str):
     main.app.dependency_overrides[get_current_user] = lambda: User(id=user_id, email="walker@example.com")
 
 
-def test_delete_me_needs_login(client, repo):
+@pytest.fixture
+def revoked(client):
+    """가짜 구글 연결 끊기. 받은 토큰을 적어 두고, "expired" 는 끊지 못한 것으로 흉내 냅니다."""
+    calls: list[str] = []
+
+    def fake_revoke(token: str) -> bool:
+        calls.append(token)
+        return token != "expired"
+
+    main.app.dependency_overrides[get_google_revoker] = lambda: fake_revoke
+    return calls
+
+
+def test_delete_me_needs_login(client, repo, revoked):
     assert client.delete("/me").status_code == 401
-    # 토큰이 틀리면(여기서는 Supabase 설정이 비어 확인할 수 없음) 역시 401, 아무도 지우지 않음
-    response = client.delete("/me", headers={"Authorization": "Bearer wrong-token"})
+    # 토큰이 틀리면(여기서는 Supabase 설정이 비어 확인할 수 없음) 역시 401, 아무도 지우지 않고 구글도 부르지 않음
+    response = client.delete("/me", headers={"Authorization": "Bearer wrong-token", "X-Google-Token": "g"})
     assert response.status_code == 401
     assert repo.deleted_users == []
+    assert revoked == []
 
 
-def test_delete_me_deletes_only_the_token_owner(client, repo):
+def test_delete_me_deletes_only_the_token_owner(client, repo, revoked):
     login_as("user-a")
     # 본문이나 쿼리로 다른 사람 ID 를 보내도 토큰 주인만 지웁니다
     response = client.request("DELETE", "/me", params={"user_id": "user-b"}, json={"user_id": "user-b"})
-    assert response.status_code == 204
-    assert response.content == b""
+    assert response.status_code == 200
+    # 구글 토큰이 없으면 구글은 부르지 않음
+    assert response.json() == {"google_disconnected": False}
+    assert revoked == []
     assert repo.deleted_users == ["user-a"]
 
 
-def test_delete_me_failure_is_502(client, repo):
+def test_delete_me_disconnects_google_first(client, repo, revoked):
+    login_as("user-a")
+    response = client.delete("/me", headers={"X-Google-Token": "google-abc"})
+    assert response.status_code == 200
+    assert response.json() == {"google_disconnected": True}
+    assert revoked == ["google-abc"]
+    assert repo.deleted_users == ["user-a"]
+
+
+def test_delete_me_goes_on_when_google_fails(client, repo, revoked):
+    login_as("user-a")
+    response = client.delete("/me", headers={"X-Google-Token": "expired"})
+    # 구글 연결을 끊지 못해도 탈퇴는 진행
+    assert response.status_code == 200
+    assert response.json() == {"google_disconnected": False}
+    assert repo.deleted_users == ["user-a"]
+
+
+def test_delete_me_failure_is_502(client, repo, revoked):
     login_as("user-a")
     repo.fail_delete = True
     response = client.delete("/me")

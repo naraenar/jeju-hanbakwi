@@ -153,3 +153,7 @@ class User(BaseModel):
     """Supabase 가 토큰으로 확인해 준 사용자. 화면이 보낸 ID 가 아니라 이것만 믿습니다."""
     id: str
     email: str | None = None
+
+
+class DeleteMeResult(BaseModel):
+    google_disconnected: bool               # 구글 "연결된 앱" 목록에서도 끊었는지
