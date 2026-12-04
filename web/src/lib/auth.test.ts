@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { loginRedirectUrl, shortName } from "./auth";
+import { isSessionGone, loginRedirectUrl } from "./auth";
 
 describe("loginRedirectUrl", () => {
   const origin = "http://localhost:3000";
@@ -17,13 +17,18 @@ describe("loginRedirectUrl", () => {
   });
 });
 
-describe("shortName", () => {
-  it("이메일의 @ 앞부분을 쓴다", () => {
-    expect(shortName("jeju.walker@gmail.com")).toBe("jeju.walker");
+describe("isSessionGone", () => {
+  it("서버에 세션 · 계정이 없다는 오류면 true", () => {
+    expect(isSessionGone({ name: "AuthSessionMissingError" })).toBe(true);
+    expect(isSessionGone({ status: 403, code: "session_not_found" })).toBe(true);
+    expect(isSessionGone({ status: 404, code: "user_not_found" })).toBe(true);
+    expect(isSessionGone({ status: 401 })).toBe(true);
   });
 
-  it("이메일이 없으면 '나'", () => {
-    expect(shortName(null)).toBe("나");
-    expect(shortName("@gmail.com")).toBe("나");
+  it("오류가 없거나 서버에 닿지 못했으면 false (잠깐의 문제일 수 있어 로그인은 그대로)", () => {
+    expect(isSessionGone(null)).toBe(false);
+    expect(isSessionGone({ name: "AuthRetryableFetchError" })).toBe(false);
+    expect(isSessionGone({ status: 500 })).toBe(false);
+    expect(isSessionGone({ status: 422, code: "validation_failed" })).toBe(false);
   });
 });

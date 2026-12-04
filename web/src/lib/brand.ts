@@ -100,6 +100,8 @@ export const BRAND = {
     notConfigured: "로그인 설정이 아직 없어요. web/.env.local 에 Supabase 주소와 공개 키를 넣어 주세요.",
     nicknameTitle: "닉네임",
     nicknamePlaceholder: "예: 오름산책러",
+    /** 닉네임을 아직 안 정했을 때 머리글 · 마이페이지에 보일 이름(구글 이메일은 보이지 않게) */
+    noNickname: "오롬 친구",
     profileTitle: "프로필 바꾸기",
     save: "저장",
     saving: "저장하는 중…",

@@ -3,7 +3,6 @@
 // 이 파일이 하는 일: 마이페이지(/my) 화면 조립 — 내 프로필 카드 · 닉네임 · 프로필 바꾸기 · 탈퇴.
 // 로그인 상태와 저장은 모두 AuthProvider 에서 가져옵니다. 로그인 전 · 확인 중 · 설정 없음도 각각 보여 줍니다.
 import { LogIn } from "lucide-react";
-import { shortName } from "@/lib/auth";
 import { BRAND } from "@/lib/brand";
 import { DEFAULT_PROFILE_ICON } from "@/lib/profile";
 import { useAuth } from "./AuthProvider";
@@ -55,7 +54,8 @@ export function MyPage() {
           <div className="flex items-center gap-4">
             <ProfileIcon icon={icon} size={72} />
             <div className="min-w-0">
-              <p className="truncate font-display text-title text-soil-900">{auth.nickname ?? shortName(auth.email)}님</p>
+              <p className="truncate font-display text-title text-soil-900">{auth.nickname ?? text.noNickname}님</p>
+              {/* 이메일은 본인만 보는 마이페이지에서만 보여 줍니다(머리글 · 메뉴에는 닉네임만) */}
               <p className="truncate text-caption text-soil-600">{auth.email}</p>
             </div>
           </div>

@@ -27,7 +27,7 @@ export function ProfilePickerPreview() {
   return (
     <main className="flex flex-col items-center gap-4 p-10">
       {/* 머리글의 프로필 메뉴도 여기서 눌러 볼 수 있게 (로그아웃은 고르기 창으로 돌아감) */}
-      <ProfileMenu email="jeju.walker@example.com" name="jeju.walker" icon={picked} onSignOut={() => setPicked(null)} />
+      <ProfileMenu name="오름산책러" icon={picked} onSignOut={() => setPicked(null)} />
       <ProfileIcon icon={picked} size={96} />
       <p className="font-display text-title text-soil-900">{profileLabel(picked)}을(를) 골랐어요 (미리 보기라 저장하지 않음)</p>
       <button type="button" onClick={() => setPicked(null)} className={secondaryButton}>

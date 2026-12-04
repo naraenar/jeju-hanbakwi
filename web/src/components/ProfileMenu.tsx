@@ -1,6 +1,6 @@
 "use client";
 
-// 이 파일이 하는 일: 로그인한 뒤 머리글 오른쪽의 프로필 버튼과, 누르면 아래로 펼쳐지는 메뉴(이메일 · 마이페이지 · 로그아웃).
+// 이 파일이 하는 일: 로그인한 뒤 머리글 오른쪽의 프로필 버튼과, 누르면 아래로 펼쳐지는 메뉴(닉네임 · 마이페이지 · 로그아웃).
 // 메뉴 밖을 누르거나 Esc 를 누르면 닫힙니다. 탈퇴하기는 실수로 누르지 않게 마이페이지 맨 아래로 옮겼습니다.
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
@@ -10,8 +10,7 @@ import type { ProfileIconId } from "@/lib/profile";
 import { ProfileIcon } from "./ProfileIcon";
 
 type Props = {
-  email: string;
-  /** 머리글에 보일 이름(닉네임, 없으면 이메일 앞부분) */
+  /** 머리글에 보일 이름: 닉네임(아직 안 정했으면 brand 의 기본 이름). 구글 이메일은 보이지 않습니다 */
   name: string;
   icon: ProfileIconId;
   onSignOut: () => void;
@@ -19,7 +18,7 @@ type Props = {
 
 const itemClass = "flex w-full items-center gap-2 rounded-pill px-3 py-2 text-left font-display text-body text-soil-800 hover:bg-soil-100";
 
-export function ProfileMenu({ email, name, icon, onSignOut }: Props) {
+export function ProfileMenu({ name, icon, onSignOut }: Props) {
   const [open, setOpen] = useState(false);
   const boxRef = useRef<HTMLDivElement>(null);
 
@@ -57,9 +56,7 @@ export function ProfileMenu({ email, name, icon, onSignOut }: Props) {
 
       {open && (
         <div role="menu" className="felt-pop stitch-soil absolute right-0 top-full z-40 mt-2 w-56 rounded-card bg-cream p-2">
-          <p className="truncate px-3 py-2 text-caption text-soil-600" title={email}>
-            {email}
-          </p>
+          <p className="truncate px-3 py-2 text-caption text-soil-600">{name}님</p>
           <Link href="/my" role="menuitem" onClick={() => setOpen(false)} className={itemClass}>
             <UserRound size={18} aria-hidden="true" />
             {BRAND.myPage.menu}

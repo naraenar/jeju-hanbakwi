@@ -5,7 +5,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { deleteMe } from "@/lib/api";
-import { loginRedirectUrl } from "@/lib/auth";
+import { isSessionGone, loginRedirectUrl } from "@/lib/auth";
 import { markDeleteIntent, takeDeleteIntent } from "@/lib/delete-intent";
 import { nicknameError, normalizeNickname, readNickname } from "@/lib/nickname";
 import { readProfileIcon, type ProfileIconId } from "@/lib/profile";
@@ -27,7 +27,7 @@ type AuthState = {
   needsProfile: boolean;
   /** 고른 아이콘을 계정에 저장. 실패하면 false */
   saveProfileIcon: (icon: ProfileIconId) => Promise<boolean>;
-  /** 마이페이지에서 정한 닉네임. 아직 안 정했으면 null (머리글은 이메일 앞부분을 씁니다) */
+  /** 마이페이지에서 정한 닉네임. 아직 안 정했으면 null (화면은 brand 의 기본 이름을 씁니다) */
   nickname: string | null;
   /** 닉네임 저장(규칙은 lib/nickname.ts 로 먼저 확인). 실패하면 false */
   saveNickname: (nickname: string) => Promise<boolean>;
@@ -78,9 +78,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // 처음 열 때의 세션(구글에서 돌아온 직후 주소에 붙은 값도 여기서 처리됩니다)
     supabase.auth
       .getSession()
-      .then(({ data }) => {
+      .then(async ({ data }) => {
         setSession(data.session);
-        if (takeDeleteIntent(window.sessionStorage, Date.now()) && data.session) void finishDelete(data.session);
+        if (takeDeleteIntent(window.sessionStorage, Date.now()) && data.session) {
+          void finishDelete(data.session);
+          return;
+        }
+        // getSession 은 이 기기에 남은 값만 읽어, 다른 곳에서 탈퇴 · 로그아웃해 서버엔 없는 세션도 "로그인됨"으로 보입니다.
+        // 그러면 머리글은 로그인 상태인데 저장은 모두 실패하므로, 서버에 한 번 물어 없어졌으면 이 기기 정보도 지웁니다.
+        if (data.session) {
+          const { error: userError } = await supabase.auth.getUser();
+          if (isSessionGone(userError)) await supabase.auth.signOut({ scope: "local" });
+        }
       })
       // Supabase 에 닿지 못해도 사이트는 로그인 전 상태로 계속 보이게 합니다.
       .catch(() => setSession(null))
@@ -118,8 +127,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!supabase) return false;
     try {
       const { error: updateError } = await supabase.auth.updateUser({ data });
-      return !updateError;
-    } catch {
+      if (!updateError) return true;
+      // 왜 실패했는지 화면 문구만으로는 알 수 없어 개발자 도구 콘솔에 남깁니다(토큰 · 키는 들어 있지 않음).
+      console.warn("[계정 정보 저장 실패]", updateError.status, updateError.code, updateError.message);
+      // 서버에 이미 없는 로그인이면 다시 눌러도 계속 실패하므로, 이 기기 정보를 지워 다시 로그인하게 합니다.
+      if (isSessionGone(updateError)) await supabase.auth.signOut({ scope: "local" });
+      return false;
+    } catch (e) {
+      console.warn("[계정 정보 저장 실패]", e);
       return false;
     }
   }, []);
