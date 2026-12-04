@@ -1,10 +1,12 @@
 "use client";
 
-// 이 파일이 하는 일: 로그인한 뒤 머리글 오른쪽의 프로필 버튼과, 누르면 아래로 펼쳐지는 메뉴(이메일 · 로그아웃).
+// 이 파일이 하는 일: 로그인한 뒤 머리글 오른쪽의 프로필 버튼과, 누르면 아래로 펼쳐지는 메뉴(이메일 · 로그아웃 · 탈퇴하기).
 // 메뉴 밖을 누르거나 Esc 를 누르면 닫힙니다. 머리글을 깔끔하게 두려고 로그아웃을 메뉴 안으로 넣었습니다.
 import { useEffect, useRef, useState } from "react";
-import { ChevronDown, LogOut } from "lucide-react";
+import { ChevronDown, LogOut, UserX } from "lucide-react";
 import { shortName } from "@/lib/auth";
+import { BRAND } from "@/lib/brand";
+import { DeleteAccountDialog } from "./DeleteAccountDialog";
 import type { ProfileIconId } from "@/lib/profile";
 import { ProfileIcon } from "./ProfileIcon";
 
@@ -12,10 +14,13 @@ type Props = {
   email: string;
   icon: ProfileIconId;
   onSignOut: () => void;
+  /** 탈퇴 실행(확인 창에서 누른 뒤). 실패하면 보여 줄 문구, 성공하면 null */
+  onDeleteAccount: () => Promise<string | null>;
 };
 
-export function ProfileMenu({ email, icon, onSignOut }: Props) {
+export function ProfileMenu({ email, icon, onSignOut, onDeleteAccount }: Props) {
   const [open, setOpen] = useState(false);
+  const [confirming, setConfirming] = useState(false);
   const boxRef = useRef<HTMLDivElement>(null);
 
   // 열려 있을 때만 바깥 누르기 · Esc 를 듣습니다.
@@ -70,8 +75,22 @@ export function ProfileMenu({ email, icon, onSignOut }: Props) {
             <LogOut size={18} aria-hidden="true" />
             로그아웃
           </button>
+          {/* 되돌릴 수 없는 일이라 붉은 글자로 구분하고, 누르면 확인 창을 한 번 더 띄웁니다 */}
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => {
+              setOpen(false);
+              setConfirming(true);
+            }}
+            className="flex w-full items-center gap-2 rounded-pill px-3 py-2 text-left font-display text-body text-error hover:bg-soil-100"
+          >
+            <UserX size={18} aria-hidden="true" />
+            {BRAND.deleteAccount.menu}
+          </button>
         </div>
       )}
+      {confirming && <DeleteAccountDialog onConfirm={onDeleteAccount} onClose={() => setConfirming(false)} />}
     </div>
   );
 }

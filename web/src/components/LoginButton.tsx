@@ -10,7 +10,7 @@ import { ProfilePicker } from "./ProfilePicker";
 import { secondaryButton } from "./ui";
 
 export function LoginButton() {
-  const { loading, configured, email, error, profileIcon, needsProfile, saveProfileIcon, signInWithGoogle, signOut } = useAuth();
+  const { loading, configured, email, error, profileIcon, needsProfile, saveProfileIcon, signInWithGoogle, signOut, deleteAccount } = useAuth();
 
   // 서버가 없어도 사이트는 동작해야 하므로, 설정이 비면 버튼 대신 안내만 보여 줍니다.
   if (!configured) {
@@ -28,7 +28,7 @@ export function LoginButton() {
       <>
         {/* 처음 로그인했으면(아직 안 골랐으면) 프로필 고르기 창 */}
         {needsProfile && <ProfilePicker onSave={saveProfileIcon} />}
-        <ProfileMenu email={email} icon={profileIcon ?? DEFAULT_PROFILE_ICON} onSignOut={signOut} />
+        <ProfileMenu email={email} icon={profileIcon ?? DEFAULT_PROFILE_ICON} onSignOut={signOut} onDeleteAccount={deleteAccount} />
       </>
     );
   }

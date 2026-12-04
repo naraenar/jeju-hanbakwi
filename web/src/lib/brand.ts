@@ -91,6 +91,15 @@ export const BRAND = {
     saving: "저장하는 중…",
     error: "저장하지 못했어요. 잠시 뒤 다시 눌러 주세요.",
   },
+  /** 프로필 메뉴의 탈퇴하기와 확인 창 (ProfileMenu · DeleteAccountDialog) */
+  deleteAccount: {
+    menu: "탈퇴하기",
+    title: "정말 탈퇴할까요?",
+    body: "계정과 고른 프로필이 모두 지워지고, 되돌릴 수 없어요.",
+    confirm: "탈퇴하기",
+    cancel: "취소",
+    working: "탈퇴하는 중…",
+  },
   footerNote:
     "오름 정보는 공공데이터포털의 제주특별자치도 오름현황 등을 바탕으로 했어요. 공공데이터에 위치가 없는 오름의 지도 위치는 © OpenStreetMap contributors 의 자료예요. 난이도·거리·시간은 높이와 넓이로 어림한 값이에요. 휴식년 오름은 출입할 수 없어요.",
 };

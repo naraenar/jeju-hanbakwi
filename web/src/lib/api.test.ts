@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ChatKeyRejected, fetchOreumCourses, fetchOreums, fetchSunTimes, postChat, toOreum, type OreumResponse } from "./api";
+import { ChatKeyRejected, deleteMe, fetchOreumCourses, fetchOreums, fetchSunTimes, postChat, toOreum, type OreumResponse } from "./api";
 
 const DARANGSHI: OreumResponse = {
   id: 86, name: "다랑쉬", city: "제주시", region: "제주시 구좌읍", area: "동",
@@ -102,5 +102,29 @@ describe("postChat (본인 키)", () => {
   it("400 이면 키가 거절됐다는 따로 된 오류", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => new Response("{}", { status: 400 })));
     await expect(postChat(question, "wrong")).rejects.toBeInstanceOf(ChatKeyRejected);
+  });
+});
+
+describe("deleteMe", () => {
+  it("토큰을 Authorization 머리글에 담아 DELETE /me 를 부른다", async () => {
+    const fetchMock = vi.fn(async () => new Response(null, { status: 204 }));
+    vi.stubGlobal("fetch", fetchMock);
+    await expect(deleteMe("abc")).resolves.toBeUndefined();
+    const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toMatch(/\/me$/);
+    expect(init.method).toBe("DELETE");
+    expect(init.headers).toEqual({ Authorization: "Bearer abc" });
+  });
+
+  it("로그인이 만료됐으면(401) 다시 로그인하라고 알려 준다", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("{}", { status: 401 })));
+    await expect(deleteMe("old")).rejects.toThrow("다시 로그인");
+  });
+
+  it("서버가 지우지 못했거나(502) 꺼져 있으면 오류", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("{}", { status: 502 })));
+    await expect(deleteMe("abc")).rejects.toThrow("탈퇴를 처리하지 못했어요 (502)");
+    vi.stubGlobal("fetch", vi.fn(async () => { throw new TypeError("Failed to fetch"); }));
+    await expect(deleteMe("abc")).rejects.toThrow("서버에 연결하지 못했어요");
   });
 });

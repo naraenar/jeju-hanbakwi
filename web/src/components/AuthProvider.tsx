@@ -4,6 +4,7 @@
 // 보여 주기만 하는 컴포넌트가 아니라 "기능이 본질"인 예외입니다(Supabase 호출은 로그인에만 씁니다).
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import type { Session } from "@supabase/supabase-js";
+import { deleteMe } from "@/lib/api";
 import { loginRedirectUrl } from "@/lib/auth";
 import { readProfileIcon, type ProfileIconId } from "@/lib/profile";
 import { getSupabase, supabaseConfigured } from "@/lib/supabase";
@@ -27,6 +28,8 @@ type AuthState = {
   /** next: 로그인을 마치고 돌아올 경로. Supabase 대시보드의 Redirect URLs 에도 등록돼 있어야 합니다. */
   signInWithGoogle: (next?: string) => Promise<void>;
   signOut: () => Promise<void>;
+  /** 탈퇴: 서버(DELETE /me)가 계정을 지운 뒤 이 기기의 로그인 정보도 지웁니다. 실패하면 화면에 보여 줄 문구, 성공하면 null */
+  deleteAccount: () => Promise<string | null>;
 };
 
 const AuthContext = createContext<AuthState | null>(null);
@@ -86,6 +89,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  // 계정 삭제는 비밀 키가 필요해 화면이 아니라 서버가 합니다. 화면은 토큰만 보냅니다.
+  const token = session?.access_token ?? null;
+  const deleteAccount = useCallback(async () => {
+    const supabase = getSupabase();
+    if (!supabase || !token) return "로그인한 뒤에 탈퇴할 수 있어요.";
+    try {
+      await deleteMe(token);
+    } catch (e) {
+      return e instanceof Error ? e.message : "탈퇴를 처리하지 못했어요.";
+    }
+    // 계정은 이미 지워졌으므로 Supabase 에 묻지 않고 이 기기의 로그인 정보만 지웁니다.
+    await supabase.auth.signOut({ scope: "local" });
+    return null;
+  }, [token]);
+
   const profileIcon = readProfileIcon(session?.user.user_metadata);
 
   const value = useMemo<AuthState>(
@@ -93,15 +111,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       loading,
       configured: supabaseConfigured,
       email: session?.user.email ?? null,
-      token: session?.access_token ?? null,
+      token,
       error,
       profileIcon,
       needsProfile: Boolean(session) && profileIcon === null,
       saveProfileIcon,
       signInWithGoogle,
       signOut,
+      deleteAccount,
     }),
-    [loading, session, error, profileIcon, saveProfileIcon, signInWithGoogle, signOut],
+    [loading, session, token, error, profileIcon, saveProfileIcon, signInWithGoogle, signOut, deleteAccount],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
