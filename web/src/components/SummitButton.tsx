@@ -102,7 +102,9 @@ export function SummitButton({ oreumId, summits, onLogin, compact = false, hasRe
         <Flag size={compact ? 16 : 18} strokeWidth={2.5} aria-hidden="true" className={done ? "fill-white" : ""} />
         {done ? text.done : text.mark}
       </button>
-      {done && record && <p className="text-center text-caption text-soil-600">{text.doneOn(summitDateText(record.createdAt))}</p>}
+      {done && record && summitDateText(record.createdAt) && (
+        <p className="text-center text-caption text-soil-600">{text.doneOn(summitDateText(record.createdAt, true))}</p>
+      )}
       {summits.error && (
         <p role="alert" className="text-center text-caption text-error">
           {summits.error}

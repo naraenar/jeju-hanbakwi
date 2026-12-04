@@ -16,11 +16,14 @@ export function withoutSummit(list: Summit[], oreumId: number): Summit[] {
 }
 
 /** "12월 4일" — 한국 시각 기준(서버는 UTC 로 줍니다). 읽지 못하면 빈 글자 */
-export function summitDateText(iso: string): string {
+export function summitDateText(iso: string, withYear = false): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return "";
-  const parts = new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", month: "numeric", day: "numeric" }).formatToParts(date);
+  const parts = new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", year: "numeric", month: "numeric", day: "numeric" }).formatToParts(date);
+  const year = parts.find((p) => p.type === "year")?.value;
   const month = parts.find((p) => p.type === "month")?.value;
   const day = parts.find((p) => p.type === "day")?.value;
-  return month && day ? `${month}월 ${day}일` : "";
+  if (!month || !day) return "";
+  // 완등 날짜는 해가 바뀌어도 알 수 있게 연도까지 (리뷰 날짜는 짧게)
+  return withYear && year ? `${year}년 ${month}월 ${day}일` : `${month}월 ${day}일`;
 }

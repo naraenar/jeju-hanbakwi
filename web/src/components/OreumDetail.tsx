@@ -13,7 +13,7 @@ import { useAuth } from "./AuthProvider";
 import { OreumArt } from "./OreumArt";
 import { ReviewSection } from "./ReviewSection";
 import { SummitButton } from "./SummitButton";
-import { primaryButton, secondaryButton } from "./ui";
+import { secondaryButton } from "./ui";
 
 type Props = {
   /** 보여 줄 오름 (하나 또는 묶음 아이콘의 여럿) */
@@ -51,9 +51,9 @@ export function OreumDetail({ oreums, reason, onClose, summits, onLogin }: Props
           type="button"
           onClick={onClose}
           aria-label="닫기"
-          className="absolute right-4 top-4 z-10 flex size-9 items-center justify-center rounded-full bg-white/90 text-soil-800 shadow-soft hover:bg-soil-100"
+          className="absolute right-3 top-3 z-10 flex size-7 items-center justify-center rounded-full bg-white/90 text-soil-800 shadow-soft hover:bg-soil-100"
         >
-          <X size={18} strokeWidth={2.5} />
+          <X size={15} strokeWidth={2.5} />
         </button>
 
         {many ? (
@@ -142,34 +142,25 @@ function OreumInfo({ oreum, reason, compact = false, index, titleId, from, summi
         </div>
       ) : (
         <>
-          <OreumArt oreum={oreum} className="stitch-soil aspect-[16/10] w-full rounded-photo" />
-          {/* 공개 라이선스 사진은 출처를 꼭 보여 줍니다 (docs/api.md) */}
-          {oreum.imageCredit && (
-            <p className="mt-1 text-right text-caption text-soil-500">
-              사진:{" "}
-              {oreum.imageSourceUrl ? (
-                <a href={oreum.imageSourceUrl} target="_blank" rel="noreferrer" className="underline">
-                  {oreum.imageCredit}
-                </a>
-              ) : (
-                oreum.imageCredit
-              )}
-            </p>
-          )}
-          <div className="mt-4 flex items-center gap-2">
-            <Heading id={titleId} className="optical-center min-w-0 font-display text-title text-soil-900">
+          {/* 오름 사진은 저작권 때문에 싣지 않습니다. 이름이 맨 위 (오른쪽 닫기 버튼 자리는 비움) */}
+          <div className="flex items-center gap-2 pr-10">
+            <Heading id={titleId} className="optical-center min-w-0 font-display text-display-sm text-soil-900">
               {oreum.name}
             </Heading>
             <DifficultyBadge oreum={oreum} />
           </div>
-          {/* 소재지(지번 주소)는 이름 바로 아래에 */}
-          <p className="mt-0.5 text-caption text-soil-600">{oreum.address || oreum.region}</p>
-          {/* 완등 스탬프는 이름 바로 아래: 올랐는지가 이 오름에 대한 "나의" 첫 정보라서 */}
-          {summit && (
-            <div className="mt-3">
-              <SummitButton oreumId={oreum.id} summits={summit.summits} onLogin={summit.onLogin} hasReview={summit.hasReview} />
-            </div>
-          )}
+          {/* 소재지 옆에 길찾기: 주소를 보고 바로 길을 찾게 */}
+          <div className="mt-1 flex items-center justify-between gap-3">
+            <p className="min-w-0 text-caption text-soil-600">{oreum.address || oreum.region}</p>
+            <a
+              href={directionsUrl(oreum, from)}
+              target="_blank"
+              rel="noreferrer"
+              className="shrink-0 rounded-pill border-2 border-soil-200 bg-white px-3 py-1 font-display text-caption text-soil-800 hover:border-green-500"
+            >
+              길찾기
+            </a>
+          </div>
         </>
       )}
 
@@ -226,24 +217,28 @@ function OreumInfo({ oreum, reason, compact = false, index, titleId, from, summi
         ))}
       </ul>
 
-      {compact && summit && (
-        <div className="mt-3">
-          <SummitButton oreumId={oreum.id} summits={summit.summits} onLogin={summit.onLogin} compact />
+      {/* 완등 스탬프는 오름 소개 · 주차장 · 화장실을 본 다음에 */}
+      {summit && (
+        <div className={compact ? "mt-3" : "mt-4"}>
+          <SummitButton
+            oreumId={oreum.id}
+            summits={summit.summits}
+            onLogin={summit.onLogin}
+            compact={compact}
+            hasReview={compact ? undefined : summit.hasReview}
+          />
         </div>
       )}
 
-      <a
-        href={directionsUrl(oreum, from)}
-        target="_blank"
-        rel="noreferrer"
-        className={compact ? `${secondaryButton} mt-3 w-full` : `${primaryButton} mt-5 w-full`}
-      >
-        <Navigation size={compact ? 16 : 18} strokeWidth={2.25} className="shrink-0" aria-hidden="true" />
-        <span className="optical-center truncate">{compact ? `${oreum.name} 길찾기` : "길찾기"}</span>
-      </a>
-      {/* 출발지를 내 위치로 넣었을 때만 알려 줍니다 (위치는 우리 서버가 아니라 카카오맵으로만 넘어감) */}
-      {usesStart(oreum, from) && (
-        <p className={`text-center text-caption text-soil-600 ${compact ? "mt-1" : "mt-1.5"}`}>출발지: 내 위치 · 위치는 카카오맵으로만 넘어가요</p>
+      {/* 묶음의 작은 카드는 길찾기를 맨 아래에 (상세 하나일 때는 소재지 옆) */}
+      {compact && (
+        <>
+          <a href={directionsUrl(oreum, from)} target="_blank" rel="noreferrer" className={`${secondaryButton} mt-3 w-full`}>
+            <Navigation size={16} strokeWidth={2.25} className="shrink-0" aria-hidden="true" />
+            <span className="optical-center truncate">{`${oreum.name} 길찾기`}</span>
+          </a>
+          {usesStart(oreum, from) && <p className="mt-1 text-center text-caption text-soil-600">출발지: 내 위치 · 위치는 카카오맵으로만 넘어가요</p>}
+        </>
       )}
     </>
   );

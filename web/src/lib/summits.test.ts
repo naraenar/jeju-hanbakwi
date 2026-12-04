@@ -30,4 +30,9 @@ describe("summitDateText", () => {
   it("읽지 못하면 빈 글자", () => {
     expect(summitDateText("어제")).toBe("");
   });
+
+  it("withYear 면 연도까지 붙입니다", () => {
+    expect(summitDateText("2026-12-04T03:00:00+00:00", true)).toBe("2026년 12월 4일");
+    expect(summitDateText("2026-12-31T16:00:00+00:00", true)).toBe("2027년 1월 1일");
+  });
 });

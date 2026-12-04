@@ -114,7 +114,7 @@ export const BRAND = {
   summit: {
     mark: "완등 표시하기",
     done: "완등했어요",
-    doneOn: (date: string) => (date ? `${date} 완등 · 다시 누르면 취소돼요` : "다시 누르면 취소돼요"),
+    doneOn: (date: string) => `${date} 완등`,
     login: "로그인하고 완등 표시하기",
     loading: "완등 기록을 불러오는 중…",
     retry: "다시 불러오기",
