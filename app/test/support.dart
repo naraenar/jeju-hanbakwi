@@ -1,6 +1,9 @@
 // 테스트에서 함께 쓰는 도우미: 오름 JSON 만들기, 서버 없이 화면을 시험하는 가짜 ApiClient.
 
+import 'dart:async';
+
 import 'package:jeju_hanbakwi/api/api_client.dart';
+import 'package:jeju_hanbakwi/auth/auth_gateway.dart';
 import 'package:jeju_hanbakwi/location/locator.dart';
 import 'package:jeju_hanbakwi/models/chat.dart';
 import 'package:jeju_hanbakwi/models/oreum.dart';
@@ -251,3 +254,48 @@ class FakeChatStore extends ChatStore {
     }
   }
 }
+
+/// 가짜 로그인: 구글 화면 없이 [login] 으로 로그인한 것처럼 만듭니다
+class FakeAuthGateway implements AuthGateway {
+  FakeAuthGateway({AuthUser? user, this.opens = true}) : current = user;
+
+  /// false 면 구글 화면을 열지 못한 것으로
+  bool opens;
+  int signInCalls = 0;
+  int signOutCalls = 0;
+  int checkCalls = 0;
+  final _changes = StreamController<AuthUser?>.broadcast();
+
+  @override
+  AuthUser? current;
+
+  @override
+  bool get configured => true;
+
+  @override
+  Stream<AuthUser?> get changes => _changes.stream;
+
+  /// 구글에서 돌아와 로그인된 것처럼
+  void login(AuthUser user) {
+    current = user;
+    _changes.add(user);
+  }
+
+  @override
+  Future<void> checkSession() async => checkCalls++;
+
+  @override
+  Future<bool> signInWithGoogle() async {
+    signInCalls++;
+    return opens;
+  }
+
+  @override
+  Future<void> signOut() async {
+    signOutCalls++;
+    current = null;
+    _changes.add(null);
+  }
+}
+
+const testUser = AuthUser(email: 'tester@example.com', token: 'test-token', metadata: {'nickname': '오름왕', 'profile_icon': 'camellia'});

@@ -30,7 +30,7 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
             <!-- 구글 로그인이 끝나면 브라우저가 이 주소로 앱을 다시 엽니다. (딥링크)
-                 auth/auth_service.dart 의 redirectTo 와 같은 스킴이어야 합니다. -->
+                 lib/auth/supabase_auth_gateway.dart 의 mobileRedirect 와 같은 스킴이어야 합니다. -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW"/>
                 <category android:name="android.intent.category.DEFAULT"/>

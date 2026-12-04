@@ -2,6 +2,7 @@
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jeju_hanbakwi/app.dart';
+import 'package:jeju_hanbakwi/auth/auth_gateway.dart';
 import 'package:jeju_hanbakwi/location/locator.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -22,6 +23,7 @@ Future<FakeApi> pumpApp(
   double width = 400,
   FakeLocator? locator,
   FakeChatStore? chatStore,
+  AuthGateway auth = const NoAuthGateway(),
   bool keepSunSheet = false,
 }) async {
   tester.view.physicalSize = Size(width, 900);
@@ -33,6 +35,7 @@ Future<FakeApi> pumpApp(
     clock: clock ?? seoulAt(12, 0),
     locator: locator ?? FakeLocator(result: inSeoul),
     chatStore: chatStore ?? FakeChatStore(),
+    auth: auth,
   ));
   await tester.pumpAndSettle();
   // 해돋이 · 해넘이 모달은 바깥(화면 맨 위 왼쪽)을 눌러 닫습니다

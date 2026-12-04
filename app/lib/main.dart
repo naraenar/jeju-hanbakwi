@@ -1,8 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show Supabase;
 
 import 'api/api_client.dart';
 import 'app.dart';
+import 'auth/auth_gateway.dart';
+import 'auth/supabase_auth_gateway.dart';
+import 'config.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -12,5 +16,16 @@ Future<void> main() async {
   final loader = FontLoader('Jua')..addFont(rootBundle.load('assets/fonts/Jua-Regular.ttf'));
   await loader.load();
 
-  runApp(OreumApp(api: ApiClient()));
+  // 구글 로그인(Supabase)은 설정이 있을 때만 켭니다. 없어도 앱은 로그인 없이 그대로 씁니다.
+  AuthGateway auth = const NoAuthGateway();
+  if (Config.supabaseConfigured) {
+    try {
+      await Supabase.initialize(url: Config.supabaseUrl, publishableKey: Config.supabaseKey);
+      auth = SupabaseAuthGateway();
+    } catch (_) {
+      // 켜지 못하면 로그인만 빠지고 나머지는 그대로
+    }
+  }
+
+  runApp(OreumApp(api: ApiClient(), auth: auth));
 }

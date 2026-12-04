@@ -1,9 +1,14 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
 
 /// 실행할 때 `--dart-define-from-file=env.json` 으로 넣는 설정 값을 한곳에서 읽습니다.
-/// 오롬 앱은 로그인이 없어서 서버 주소 하나만 씁니다.
+/// 서버 주소와, 구글 로그인에 쓰는 Supabase 주소 · 공개 키(Publishable)를 씁니다. 비밀 키는 넣지 않습니다.
 class Config {
   static const String _apiUrl = String.fromEnvironment('API_URL');
+
+  /// Supabase 주소 · 공개 키. 비어 있으면 마이 메뉴에 "로그인 설정이 아직 없어요" 안내가 나옵니다
+  static const String supabaseUrl = String.fromEnvironment('SUPABASE_URL');
+  static const String supabaseKey = String.fromEnvironment('SUPABASE_PUBLISHABLE_KEY');
+  static bool get supabaseConfigured => supabaseUrl.isNotEmpty && supabaseKey.isNotEmpty;
 
   /// API 서버 주소. 고르는 규칙은 아래 [resolveApiUrl] 에 있습니다.
   static String get apiUrl => resolveApiUrl(_apiUrl, isWeb: kIsWeb);

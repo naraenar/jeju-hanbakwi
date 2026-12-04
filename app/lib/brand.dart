@@ -50,6 +50,12 @@ class Brand {
   static const myMenu = (
     title: '마이 메뉴',
     empty: '아직 준비 중이에요. 곧 채울게요.',
+    // 로그인 (웹 brand.ts 의 myPage 와 같은 문구)
+    needLogin: '로그인하면 완등을 표시하고 리뷰를 남길 수 있어요.',
+    login: '구글로 로그인',
+    logout: '로그아웃',
+    notConfigured: '로그인 설정이 아직 없어요. env.json 에 Supabase 주소와 공개 키를 넣어 주세요.',
+    noNickname: '오롬 친구',
     // 자료 출처 안내 (예전 목록 끝 바닥글에서 옮김)
     sourceTitle: '자료 안내',
     source: '오름 정보는 공공데이터포털의 제주특별자치도 오름현황 등을 바탕으로 했어요. '

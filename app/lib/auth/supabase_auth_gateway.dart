@@ -1,0 +1,73 @@
+// 진짜 로그인 문: supabase_flutter 로 구글 로그인 · 로그아웃을 합니다.
+// 휴대폰은 브라우저에서 구글 로그인을 마친 뒤 [mobileRedirect] 주소로 앱에 돌아옵니다(AndroidManifest 의 intent-filter).
+// 이 주소와 웹 미리 보기 주소는 Supabase 대시보드 → Authentication → URL Configuration → Redirect URLs 에 있어야 합니다.
+
+import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:supabase_flutter/supabase_flutter.dart' hide AuthUser;
+
+import 'auth_gateway.dart';
+
+/// 앱으로 돌아오는 주소. 주소 앞부분(scheme)에는 밑줄(_)을 쓸 수 없어 앱 ID 에서 밑줄을 뺐습니다.
+const mobileRedirect = 'com.goldmagnet.jejuhanbakwi://login-callback';
+
+class SupabaseAuthGateway implements AuthGateway {
+  GoTrueClient get _auth => Supabase.instance.client.auth;
+
+  @override
+  bool get configured => true;
+
+  @override
+  AuthUser? get current => _user(_auth.currentSession);
+
+  @override
+  Stream<AuthUser?> get changes => _auth.onAuthStateChange.map((state) => _user(state.session));
+
+  @override
+  Future<void> checkSession() async {
+    if (_auth.currentSession == null) return;
+    try {
+      await _auth.getUser();
+    } on AuthException catch (e) {
+      // 다른 곳(웹 등)에서 탈퇴 · 로그아웃해 서버엔 없는 로그인이면 저장이 계속 실패하므로 이 기기 정보도 지웁니다.
+      // 서버에 닿지 못한 것(status 없음)은 잠깐의 문제일 수 있어 그대로 둡니다.
+      final status = int.tryParse(e.statusCode ?? '');
+      if (status == 401 || status == 403 || e.code == 'user_not_found' || e.code == 'session_not_found') {
+        await _auth.signOut(scope: SignOutScope.local);
+      }
+    } catch (_) {
+      // 서버에 닿지 못함: 로그인 상태는 그대로
+    }
+  }
+
+  @override
+  Future<bool> signInWithGoogle() async {
+    try {
+      return await _auth.signInWithOAuth(
+        OAuthProvider.google,
+        // 크롬(웹 미리 보기)은 지금 주소로, 휴대폰은 앱 주소로 돌아옵니다
+        redirectTo: kIsWeb ? Uri.base.origin : mobileRedirect,
+      );
+    } catch (_) {
+      return false;
+    }
+  }
+
+  @override
+  Future<void> signOut() async {
+    try {
+      await _auth.signOut();
+    } catch (_) {
+      // Supabase 에 닿지 못해도 이 기기 로그인 정보만큼은 지워, 로그아웃을 눌렀는데 계속 로그인돼 있지 않게 합니다
+      await _auth.signOut(scope: SignOutScope.local);
+    }
+  }
+
+  static AuthUser? _user(Session? session) {
+    if (session == null) return null;
+    return AuthUser(
+      email: session.user.email ?? '',
+      token: session.accessToken,
+      metadata: session.user.userMetadata ?? const {},
+    );
+  }
+}

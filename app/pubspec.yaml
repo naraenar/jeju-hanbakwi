@@ -21,6 +21,7 @@ dependencies:
   # 챗봇의 오늘 쓴 질문 수 · 본인 Gemini 키를 기기에 적어 둡니다. 부르는 곳은 lib/storage/chat_store.dart 한 곳뿐입니다.
   shared_preferences: ^2.5.6
   # 상세 화면의 "길찾기"(카카오맵)와 OpenStreetMap 출처 링크를 바깥 브라우저 · 지도 앱으로 엽니다.
+  supabase_flutter: ^2.18.3
   url_launcher: ^6.3.2
 
 dev_dependencies:

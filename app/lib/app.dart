@@ -2,7 +2,9 @@ import 'package:material_ui/material_ui.dart';
 
 import 'api/api_client.dart';
 import 'app_scope.dart';
+import 'auth/auth_gateway.dart';
 import 'brand.dart';
+import 'controllers/auth_controller.dart';
 import 'location/locator.dart';
 import 'screens/home_shell.dart';
 import 'storage/chat_store.dart';
@@ -10,8 +12,11 @@ import 'theme.dart';
 
 /// 앱의 뿌리. api 를 밖에서 받으므로 테스트에서 가짜 서버를 넣을 수 있습니다.
 class OreumApp extends StatefulWidget {
-  const OreumApp({super.key, required this.api, this.clock = DateTime.now, this.locator = const Locator(), this.chatStore = const ChatStore()});
+  const OreumApp({super.key, required this.api, this.clock = DateTime.now, this.locator = const Locator(), this.chatStore = const ChatStore(), this.auth = const NoAuthGateway()});
   final ApiClient api;
+
+  /// 구글 로그인 (설정이 없거나 테스트면 빈 문)
+  final AuthGateway auth;
 
   /// 지금 시각 (테스트에서는 정한 시각)
   final DateTime Function() clock;
@@ -28,10 +33,12 @@ class OreumApp extends StatefulWidget {
 
 class _OreumAppState extends State<OreumApp> {
   final ShellController _shell = ShellController();
+  late final AuthController _auth = AuthController(widget.auth)..start();
 
   @override
   void dispose() {
     _shell.dispose();
+    _auth.dispose();
     super.dispose();
   }
 
@@ -43,6 +50,7 @@ class _OreumAppState extends State<OreumApp> {
       clock: widget.clock,
       locator: widget.locator,
       chatStore: widget.chatStore,
+      auth: _auth,
       child: MaterialApp(
         title: Brand.name,
         debugShowCheckedModeBanner: false,

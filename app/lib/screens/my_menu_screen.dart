@@ -1,10 +1,12 @@
-// 마이 메뉴 탭: 메뉴는 아직 비워 두고("준비 중" 안내), 아래에 자료 출처 안내만 둡니다.
+// 마이 메뉴 탭: 맨 위에 내 계정(로그인 전이면 구글 로그인 버튼), 아래에 자료 출처 안내를 둡니다.
 // 자료 안내는 목록 끝 바닥글을 뺀 뒤 사용자 요청으로 여기로 옮겼습니다 (공공데이터 · OpenStreetMap 출처).
 
 import 'package:material_ui/material_ui.dart';
 
+import '../app_scope.dart';
 import '../brand.dart';
 import '../theme.dart';
+import '../widgets/dolharubang.dart';
 import '../widgets/felt_paint.dart';
 import '../widgets/state_views.dart';
 
@@ -15,7 +17,7 @@ class MyMenuScreen extends StatelessWidget {
   Widget build(BuildContext context) => ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          CenteredBody(child: EmptyCard(message: Brand.myMenu.empty)),
+          const CenteredBody(child: _AccountCard()),
           const SizedBox(height: 16),
           const CenteredBody(child: _SourceCard()),
         ],
@@ -43,4 +45,55 @@ class _SourceCard extends StatelessWidget {
           ]),
         ),
       );
+}
+
+/// 내 계정 카드: 설정 없음 · 로그인 전 · 로그인 뒤(아이콘 · 닉네임 · 이메일 · 로그아웃)
+class _AccountCard extends StatelessWidget {
+  const _AccountCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final auth = AppScope.of(context).auth;
+    return ListenableBuilder(
+      listenable: auth,
+      builder: (context, _) {
+        if (!auth.configured) return EmptyCard(message: Brand.myMenu.notConfigured);
+        return FeltCard(
+          color: AppColors.white,
+          padding: const EdgeInsets.all(16),
+          child: auth.loggedIn ? _loggedIn(auth.nickname, auth.email ?? '', auth.signOut) : _loggedOut(auth.error, auth.signIn),
+        );
+      },
+    );
+  }
+
+  Widget _loggedOut(String? error, VoidCallback onLogin) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Text(Brand.myMenu.needLogin, style: bodyText(AppText.body, color: AppColors.soil800)),
+        const SizedBox(height: 12),
+        FilledButton.icon(onPressed: onLogin, icon: const Icon(Icons.login, size: 18), label: Text(Brand.myMenu.login)),
+        if (error != null) ...[
+          const SizedBox(height: 8),
+          Text(error, style: bodyText(AppText.caption, color: AppColors.error)),
+        ],
+      ]);
+
+  // 프로필 아이콘 그림은 다음 단계에서 여덟 가지로 늘립니다(지금은 기본 돌하르방)
+  Widget _loggedIn(String? nickname, String email, VoidCallback onLogout) => Row(children: [
+        Container(
+          width: 56,
+          height: 56,
+          alignment: Alignment.center,
+          decoration: const BoxDecoration(color: AppColors.green200, shape: BoxShape.circle, boxShadow: feltShadow),
+          child: const Dolharubang(width: 30),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            // 구글 이메일 대신 닉네임을 크게, 이메일은 그 밑에 작게 (웹 마이페이지와 같음)
+            Text(nickname ?? Brand.myMenu.noNickname, style: displayText(AppText.cardTitle)),
+            Text(email, maxLines: 1, overflow: TextOverflow.ellipsis, style: bodyText(AppText.caption, color: AppColors.soil600)),
+          ]),
+        ),
+        OutlinedButton(onPressed: onLogout, child: Text(Brand.myMenu.logout)),
+      ]);
 }
