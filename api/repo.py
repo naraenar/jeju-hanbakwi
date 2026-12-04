@@ -9,6 +9,9 @@
   list_oreums() → 오름 전체 목록 (연번 순, DB 칸 그대로)
   get_oreum(oreum_id) → 한 곳 또는 None
   delete_user(user_id) → 로그인 계정 지우기 (탈퇴, 실패하면 예외)
+  list_summits(user_id) → 내 완등 목록 (최근 순, {oreum_id, created_at})
+  add_summit(user_id, oreum_id) → 완등 한 줄 (이미 있으면 처음 것 그대로)
+  remove_summit(user_id, oreum_id) → 완등 지우기 (없어도 조용히 끝남)
 """
 
 from functools import lru_cache
@@ -57,6 +60,29 @@ class SupabaseRepo:
     def get_oreum(self, oreum_id: int):
         result = self.db.table("oreums").select(self._OREUM_COLUMNS).eq("id", oreum_id).limit(1).execute()
         return result.data[0] if result.data else None
+
+    # ---------- 완등 (오롬) ----------
+    # 서버는 비밀 키로 접속해 RLS 를 건너뜁니다. 그래서 모든 질의에 user_id 조건을 직접 붙입니다(남의 기록을 건드리지 않게).
+    def list_summits(self, user_id: str):
+        result = (
+            self.db.table("summits").select("oreum_id, created_at")
+            .eq("user_id", user_id).order("created_at", desc=True).execute()
+        )
+        return result.data
+
+    def add_summit(self, user_id: str, oreum_id: int):
+        # 이미 있으면 그대로 두고(ignore_duplicates) 다시 읽어, 두 번 눌러도 처음 완등한 때가 바뀌지 않게 합니다.
+        self.db.table("summits").upsert(
+            {"user_id": user_id, "oreum_id": oreum_id}, on_conflict="user_id,oreum_id", ignore_duplicates=True
+        ).execute()
+        result = (
+            self.db.table("summits").select("oreum_id, created_at")
+            .eq("user_id", user_id).eq("oreum_id", oreum_id).limit(1).execute()
+        )
+        return result.data[0]
+
+    def remove_summit(self, user_id: str, oreum_id: int):
+        self.db.table("summits").delete().eq("user_id", user_id).eq("oreum_id", oreum_id).execute()
 
     # ---------- 탈퇴 ----------
     def delete_user(self, user_id: str):

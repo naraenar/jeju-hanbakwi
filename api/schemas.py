@@ -66,6 +66,12 @@ class Oreum(BaseModel):
     minutes: int                          # 왕복 탐방 시간(분)
 
 
+class Summit(BaseModel):
+    """완등 한 줄 (docs/api.md 의 완등)"""
+    oreum_id: int
+    created_at: str
+
+
 class OreumList(BaseModel):
     items: list[Oreum]
     total: int

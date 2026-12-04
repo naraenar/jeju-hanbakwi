@@ -81,6 +81,7 @@ class FakeRepo:
         self.spots = [dict(spot) for spot in SPOTS]
         self.oreums = [dict(oreum) for oreum in OREUMS]
         self.deleted_users = []
+        self.summits = []   # {user_id, oreum_id, created_at}
 
     def list_spots(self, page=1, size=20):
         start = (page - 1) * size
@@ -94,6 +95,25 @@ class FakeRepo:
 
     def get_oreum(self, oreum_id):
         return next((o for o in self.oreums if o["id"] == oreum_id), None)
+
+    # ---------- 완등 ----------
+    # 진짜 DB 처럼 user_id 로 거르고, 같은 사람 · 같은 오름은 한 줄만 둡니다.
+    _clock = 0   # created_at 을 차례대로 늘려 "최근 순"을 흉내 냅니다
+
+    def list_summits(self, user_id):
+        mine = [s for s in self.summits if s["user_id"] == user_id]
+        return [{"oreum_id": s["oreum_id"], "created_at": s["created_at"]} for s in sorted(mine, key=lambda s: s["created_at"], reverse=True)]
+
+    def add_summit(self, user_id, oreum_id):
+        found = next((s for s in self.summits if s["user_id"] == user_id and s["oreum_id"] == oreum_id), None)
+        if not found:
+            self._clock += 1
+            found = {"user_id": user_id, "oreum_id": oreum_id, "created_at": f"2026-12-04T00:00:{self._clock:02d}+00:00"}
+            self.summits.append(found)
+        return {"oreum_id": found["oreum_id"], "created_at": found["created_at"]}
+
+    def remove_summit(self, user_id, oreum_id):
+        self.summits = [s for s in self.summits if not (s["user_id"] == user_id and s["oreum_id"] == oreum_id)]
 
     # ---------- 탈퇴 ----------
     # 진짜 DB 에서는 계정을 지우면 찜 · 일정이 함께 지워집니다(on delete cascade). 가짜는 지운 ID 만 적어 둡니다.

@@ -24,6 +24,8 @@ services:
       - ../supabase/migrations/003_oreums.sql:/docker-entrypoint-initdb.d/03_oreums.sql:ro
       - ../supabase/migrations/004_oreum_location_source.sql:/docker-entrypoint-initdb.d/04_oreum_location_source.sql:ro
       - ../supabase/seed_oreums.sql:/docker-entrypoint-initdb.d/05_seed_oreums.sql:ro
+      # 오롬: 완등 (seed 다음에 — 오름 테이블을 가리키므로)
+      - ../supabase/migrations/005_summits.sql:/docker-entrypoint-initdb.d/06_summits.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres"]
       interval: 2s
