@@ -107,6 +107,15 @@ export const BRAND = {
     saving: "저장하는 중…",
     saved: "저장했어요.",
     saveError: "저장하지 못했어요. 잠시 뒤 다시 눌러 주세요.",
+    // 마이페이지 탭: 계정 설정 · 완등한 오름 관리 · 리뷰 관리
+    tabSummits: "완등한 오름 관리",
+    tabReviews: "리뷰 관리",
+    tabProfile: "계정 설정",
+    listLoading: "불러오는 중…",
+    summitsEmpty: "아직 완등한 오름이 없어요. 오름 상세에서 '완등 표시하기'를 눌러 보세요.",
+    reviewsEmpty: "아직 쓴 리뷰가 없어요. 완등한 오름에 리뷰를 남겨 보세요.",
+    /** 오름 목록에서 찾지 못한 오름(목록에서 빠졌을 때) */
+    unknownOreum: "이름을 모르는 오름",
     deleteTitle: "탈퇴",
     deleteHelp: "계정과 닉네임 · 프로필이 모두 지워지고, 구글 계정의 연결된 앱에서도 빠져요.",
   },

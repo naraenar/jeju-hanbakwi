@@ -8,15 +8,23 @@ import { ProfileIcon } from "./ProfileIcon";
 
 const text = BRAND.review;
 
-export function ReviewCard({ review, mine = false, children }: { review: Review; mine?: boolean; children?: ReactNode }) {
+type Props = {
+  review: Review;
+  mine?: boolean;
+  /** 주면 쓴 사람(아이콘 · 닉네임) 대신 이 제목을 보여 줍니다 — 마이페이지 목록은 다 내 것이라 오름 이름을 씀 */
+  heading?: ReactNode;
+  children?: ReactNode;
+};
+
+export function ReviewCard({ review, mine = false, heading, children }: Props) {
   return (
     <article className={`rounded-card p-4 ${mine ? "felt stitch-soil bg-green-100" : "bg-soil-100"}`}>
       <header className="flex items-center gap-2.5">
-        <ProfileIcon icon={review.profileIcon} size={36} />
+        {!heading && <ProfileIcon icon={review.profileIcon} size={36} />}
         <div className="min-w-0">
           <p className="truncate font-display text-body text-soil-900">
-            {review.nickname}
-            {mine && <span className="ml-1.5 rounded-pill bg-white px-2 py-0.5 text-caption text-green-800">{text.mine}</span>}
+            {heading ?? review.nickname}
+            {mine && !heading && <span className="ml-1.5 rounded-pill bg-white px-2 py-0.5 text-caption text-green-800">{text.mine}</span>}
           </p>
           {/* 날짜는 한국 시각으로(완등 날짜와 같은 모양) */}
           <p className="text-caption text-soil-600">

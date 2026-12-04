@@ -273,6 +273,12 @@ export async function fetchReviews(oreumId: number): Promise<Review[]> {
   return body.map(toReview);
 }
 
+/** 내가 쓴 리뷰 전부 (GET /me/reviews, 최신순 — 마이페이지 목록) */
+export async function fetchMyReviews(token: string): Promise<Review[]> {
+  const res = await authRequest("/me/reviews", token, "GET");
+  return ((await res.json()) as ReviewResponse[]).map(toReview);
+}
+
 /** 그 오름에 내가 쓴 리뷰 (GET /me/reviews/{id}). 아직 안 썼으면 null */
 export async function fetchMyReview(token: string, oreumId: number): Promise<Review | null> {
   let res: Response;
