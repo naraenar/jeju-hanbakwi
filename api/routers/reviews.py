@@ -17,6 +17,7 @@ from services.reviews import (
     ReviewNotFound,
     delete_review,
     get_my_review,
+    list_my_reviews,
     list_reviews,
     save_review,
 )
@@ -36,6 +37,12 @@ def get_oreum_reviews(oreum_id: int, repo=Depends(get_repo)):
         return list_reviews(oreum_id, repo)
     except OreumNotFound:
         raise no_oreum()
+
+
+@router.get("/me/reviews", response_model=list[Review])
+def get_reviews_of_mine(user: User = Depends(get_current_user), repo=Depends(get_repo)):
+    """내가 쓴 리뷰 전부 (최신순)"""
+    return list_my_reviews(user.id, repo)
 
 
 @router.get("/me/reviews/{oreum_id}", response_model=Review)

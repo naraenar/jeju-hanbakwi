@@ -128,6 +128,7 @@
 | GET | `/me/summits` | 필요 | 내가 완등한 오름 목록 |
 | PUT | `/me/summits/{oreum_id}` | 필요 | 완등 표시 |
 | DELETE | `/me/summits/{oreum_id}` | 필요 | 완등 취소 |
+| GET | `/me/reviews` | 필요 | 내가 쓴 리뷰 목록 |
 | GET | `/me/reviews/{oreum_id}` | 필요 | 그 오름에 내가 쓴 리뷰 |
 | PUT | `/me/reviews/{oreum_id}` | 필요 | 리뷰 쓰기 · 고치기 |
 | DELETE | `/me/reviews/{oreum_id}` | 필요 | 리뷰 지우기 |
@@ -397,6 +398,7 @@
   리뷰를 쓰거나 고칠 때의 로그인 계정 닉네임 · 아이콘을 리뷰에 함께 적어 둡니다. 닉네임이 없거나 규칙(2~16자 한글 · 영문 · 숫자 · `_`)에 맞지 않으면 `"오롬 친구"`,
   아이콘이 우리 것이 아니면 `"dolharubang"`.
 - `GET /oreums/86/reviews` → `[ Review, ... ]` (최신순, 최대 100개). 리뷰가 없으면 `[]`, 없는 오름이면 `404`.
+- `GET /me/reviews` → `[ Review, ... ]` 내가 쓴 리뷰 전부 (최신순). 안 썼으면 `[]`. 오름 이름은 담지 않아요 — 화면이 `oreum_id` 로 오름 목록에서 찾습니다(완등 목록과 같음).
 - `GET /me/reviews/86` → `200` 내 리뷰, 아직 안 썼으면 `404` `{ "detail": "아직 리뷰를 쓰지 않았어요." }`
 - `photos` 는 누구나 열 수 있는 사진 주소(최대 3장, 올린 순서). 사진은 Supabase Storage 의 공개 보관함 `review-photos` 에 있습니다.
 - `PUT /me/reviews/86` — **`multipart/form-data`** (사진 파일을 함께 보내야 해서 JSON 이 아님) → `200` 저장된 리뷰

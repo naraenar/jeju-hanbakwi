@@ -15,6 +15,7 @@
   has_summit(user_id, oreum_id) → 완등했는지
   list_reviews(oreum_id, limit) → 그 오름의 리뷰 (최신순, user_id 칸은 빼고)
   get_review(user_id, oreum_id) → 내 리뷰 또는 None
+  list_user_reviews(user_id, limit) → 내가 쓴 리뷰 전부 (최신순)
   save_review(user_id, oreum_id, fields) → 쓰기 · 고치기 뒤의 리뷰 (created_at 은 처음 것 그대로)
   delete_review(user_id, oreum_id) → 내 리뷰 지우기 (없어도 조용히 끝남)
   list_user_photo_paths(user_id) → 내 리뷰들의 사진 경로 전부 (탈퇴할 때 지우려고)
@@ -117,6 +118,13 @@ class SupabaseRepo:
             .eq("user_id", user_id).eq("oreum_id", oreum_id).limit(1).execute()
         )
         return result.data[0] if result.data else None
+
+    def list_user_reviews(self, user_id: str, limit: int):
+        result = (
+            self.db.table("reviews").select(self._REVIEW_COLUMNS)
+            .eq("user_id", user_id).order("created_at", desc=True).limit(limit).execute()
+        )
+        return result.data
 
     def save_review(self, user_id: str, oreum_id: int, fields: dict):
         # 같은 사람 · 같은 오름이면 고치기(넘긴 칸만 바뀌고 created_at 은 그대로)

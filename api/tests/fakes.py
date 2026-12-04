@@ -131,6 +131,10 @@ class FakeRepo:
         rows = sorted((r for r in self.reviews if r["oreum_id"] == oreum_id), key=lambda r: r["created_at"], reverse=True)
         return [self._public(r) for r in rows[:limit]]
 
+    def list_user_reviews(self, user_id, limit):
+        rows = sorted((r for r in self.reviews if r["user_id"] == user_id), key=lambda r: r["created_at"], reverse=True)
+        return [self._public(r) for r in rows[:limit]]
+
     def get_review(self, user_id, oreum_id):
         row = next((r for r in self.reviews if r["user_id"] == user_id and r["oreum_id"] == oreum_id), None)
         return self._public(row) if row else None

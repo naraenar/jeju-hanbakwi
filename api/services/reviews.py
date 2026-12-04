@@ -17,6 +17,7 @@ from services.summits import OreumNotFound
 
 BODY_MIN, BODY_MAX = 10, 500
 REVIEW_LIST_LIMIT = 100
+MY_REVIEW_LIMIT = 500   # 오름이 400개 남짓이라 한 사람이 쓸 수 있는 리뷰도 그보다 적음
 DEFAULT_NICKNAME = "오롬 친구"
 DEFAULT_ICON = "dolharubang"
 # 웹 web/src/lib/profile.ts 의 PROFILE_ICONS 와 같은 목록
@@ -84,6 +85,11 @@ def list_reviews(oreum_id: int, repo) -> list[dict]:
     if repo.get_oreum(oreum_id) is None:
         raise OreumNotFound()
     return [to_public(row, repo) for row in repo.list_reviews(oreum_id, REVIEW_LIST_LIMIT)]
+
+
+def list_my_reviews(user_id: str, repo) -> list[dict]:
+    """내가 쓴 리뷰 전부 (마이페이지 목록). 한 오름에 하나뿐이라 오름 수보다 많아질 수 없어, 넉넉히 끊습니다."""
+    return [to_public(row, repo) for row in repo.list_user_reviews(user_id, MY_REVIEW_LIMIT)]
 
 
 def get_my_review(user_id: str, oreum_id: int, repo) -> dict:

@@ -20,6 +20,7 @@ def summit_and_review(client, oreum_id=86, body=GOOD):
 
 
 def test_review_writes_need_login(client, repo):
+    assert client.get("/me/reviews").status_code == 401
     assert client.get("/me/reviews/86").status_code == 401
     assert client.put("/me/reviews/86", data={"body": GOOD}).status_code == 401
     assert client.delete("/me/reviews/86").status_code == 401
@@ -95,6 +96,20 @@ def test_my_review_404_and_delete_only_mine(client, repo):
     assert client.delete("/me/reviews/86").status_code == 204    # 안 썼어도 204
     login_as("user-a")
     assert client.get("/me/reviews/86").status_code == 200        # user-a 리뷰는 그대로
+
+
+def test_my_reviews_list_is_only_mine_newest_first(client, repo):
+    login_as("user-a")
+    assert client.get("/me/reviews").json() == []
+    summit_and_review(client, 86)
+    summit_and_review(client, 30)
+    login_as("user-b")
+    summit_and_review(client, 86)
+    login_as("user-a")
+    response = client.get("/me/reviews")
+    assert response.status_code == 200
+    assert [r["oreum_id"] for r in response.json()] == [30, 86]   # 나중에 쓴 것이 먼저, user-b 것은 없음
+    assert "user_id" not in response.json()[0]
 
 
 def test_unmark_summit_also_removes_review(client, repo):
