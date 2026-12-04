@@ -176,16 +176,21 @@ export async function postChat(messages: ChatMessage[], apiKey?: string): Promis
 
 /**
  * 탈퇴 (DELETE /me). 로그인 토큰을 Authorization 머리글로 보내고, 서버는 그 토큰 주인의 계정만 지웁니다.
- * 성공(204)하면 아무것도 돌려주지 않고, 실패하면 화면에 보여 줄 한국어 오류를 던집니다.
+ * googleToken(구글 로그인을 한 번 더 해 받은 토큰)이 있으면 X-Google-Token 으로 보내, 서버가 구글 "연결된 앱"도 끊습니다.
+ * 실패하면 화면에 보여 줄 한국어 오류를 던집니다.
  */
-export async function deleteMe(token: string): Promise<void> {
+export async function deleteMe(token: string, googleToken?: string | null): Promise<{ googleDisconnected: boolean }> {
+  const headers: Record<string, string> = { Authorization: `Bearer ${token}` };
+  if (googleToken) headers["X-Google-Token"] = googleToken;
   let res: Response;
   try {
-    res = await fetch(`${API_URL}/me`, { method: "DELETE", headers: { Authorization: `Bearer ${token}` } });
+    res = await fetch(`${API_URL}/me`, { method: "DELETE", headers });
   } catch {
     throw new Error("서버에 연결하지 못했어요. 잠시 뒤 다시 시도해 주세요.");
   }
   // 401 은 토큰이 만료됐을 때도, 서버가 다른 Supabase 를 보고 있어 토큰을 확인하지 못할 때도 납니다.
   if (res.status === 401) throw new Error("서버가 로그인 정보를 확인하지 못했어요. 다시 로그인한 뒤 시도해 주세요.");
   if (!res.ok) throw new Error(`탈퇴를 처리하지 못했어요 (${res.status}). 잠시 뒤 다시 시도해 주세요.`);
+  const body = (await res.json()) as { google_disconnected?: boolean };
+  return { googleDisconnected: body.google_disconnected === true };
 }

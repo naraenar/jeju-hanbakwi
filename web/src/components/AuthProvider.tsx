@@ -6,6 +6,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import type { Session } from "@supabase/supabase-js";
 import { deleteMe } from "@/lib/api";
 import { loginRedirectUrl } from "@/lib/auth";
+import { markDeleteIntent, takeDeleteIntent } from "@/lib/delete-intent";
 import { readProfileIcon, type ProfileIconId } from "@/lib/profile";
 import { getSupabase, supabaseConfigured } from "@/lib/supabase";
 
@@ -28,9 +29,20 @@ type AuthState = {
   /** next: 로그인을 마치고 돌아올 경로. Supabase 대시보드의 Redirect URLs 에도 등록돼 있어야 합니다. */
   signInWithGoogle: (next?: string) => Promise<void>;
   signOut: () => Promise<void>;
-  /** 탈퇴: 서버(DELETE /me)가 계정을 지운 뒤 이 기기의 로그인 정보도 지웁니다. 실패하면 화면에 보여 줄 문구, 성공하면 null */
+  /**
+   * 탈퇴 1단계: "탈퇴하려던 중"을 적어 두고 구글 로그인을 한 번 더 하러 갑니다(구글 연결을 끊을 새 토큰을 받으려고).
+   * 구글을 띄우지 못하면 보여 줄 문구, 떠나면 null. 돌아오면 2단계(서버에 탈퇴 요청)가 저절로 이어집니다.
+   */
   deleteAccount: () => Promise<string | null>;
+  /** 구글에서 돌아온 뒤의 탈퇴 진행 상황. 탈퇴 중이 아니면 null */
+  deleteState: DeleteState | null;
+  clearDeleteState: () => void;
 };
+
+export type DeleteState =
+  | { phase: "working" }
+  | { phase: "error"; message: string }
+  | { phase: "done"; googleDisconnected: boolean };
 
 const AuthContext = createContext<AuthState | null>(null);
 
@@ -39,15 +51,32 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // 설정이 없으면 확인할 세션도 없으므로 처음부터 loading=false
   const [loading, setLoading] = useState(supabaseConfigured);
   const [error, setError] = useState<string | null>(null);
+  const [deleteState, setDeleteState] = useState<DeleteState | null>(null);
 
   useEffect(() => {
     const supabase = getSupabase();
     if (!supabase) return;
 
+    // 탈퇴 2단계: 구글 로그인을 한 번 더 하고 돌아왔으면, 새로 받은 구글 토큰(provider_token)과 함께 서버에 탈퇴를 요청합니다.
+    async function finishDelete(current: Session) {
+      setDeleteState({ phase: "working" });
+      try {
+        const { googleDisconnected } = await deleteMe(current.access_token, current.provider_token);
+        // 계정은 이미 지워졌으므로 Supabase 에 묻지 않고 이 기기의 로그인 정보만 지웁니다.
+        await supabase!.auth.signOut({ scope: "local" });
+        setDeleteState({ phase: "done", googleDisconnected });
+      } catch (e) {
+        setDeleteState({ phase: "error", message: e instanceof Error ? e.message : "탈퇴를 처리하지 못했어요." });
+      }
+    }
+
     // 처음 열 때의 세션(구글에서 돌아온 직후 주소에 붙은 값도 여기서 처리됩니다)
     supabase.auth
       .getSession()
-      .then(({ data }) => setSession(data.session))
+      .then(({ data }) => {
+        setSession(data.session);
+        if (takeDeleteIntent(window.sessionStorage, Date.now()) && data.session) void finishDelete(data.session);
+      })
       // Supabase 에 닿지 못해도 사이트는 로그인 전 상태로 계속 보이게 합니다.
       .catch(() => setSession(null))
       .finally(() => setLoading(false));
@@ -90,19 +119,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   // 계정 삭제는 비밀 키가 필요해 화면이 아니라 서버가 합니다. 화면은 토큰만 보냅니다.
+  // 구글 토큰은 로그인 직후에만 세션에 있고 1시간쯤이면 못 쓰게 되므로, 탈퇴할 때마다 구글 로그인을 한 번 더 해 새로 받습니다.
   const token = session?.access_token ?? null;
   const deleteAccount = useCallback(async () => {
     const supabase = getSupabase();
     if (!supabase || !token) return "로그인한 뒤에 탈퇴할 수 있어요.";
-    try {
-      await deleteMe(token);
-    } catch (e) {
-      return e instanceof Error ? e.message : "탈퇴를 처리하지 못했어요.";
+    markDeleteIntent(window.sessionStorage, Date.now());
+    const { error: signInError } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo: loginRedirectUrl(window.location.origin, window.location.pathname + window.location.search) },
+    });
+    if (signInError) {
+      takeDeleteIntent(window.sessionStorage, Date.now()); // 떠나지 못했으니 기록도 지움
+      return "구글 확인을 시작하지 못했어요. 잠시 뒤 다시 눌러 주세요.";
     }
-    // 계정은 이미 지워졌으므로 Supabase 에 묻지 않고 이 기기의 로그인 정보만 지웁니다.
-    await supabase.auth.signOut({ scope: "local" });
     return null;
   }, [token]);
+
+  const clearDeleteState = useCallback(() => setDeleteState(null), []);
 
   const profileIcon = readProfileIcon(session?.user.user_metadata);
 
@@ -119,8 +153,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       signInWithGoogle,
       signOut,
       deleteAccount,
+      deleteState,
+      clearDeleteState,
     }),
-    [loading, session, token, error, profileIcon, saveProfileIcon, signInWithGoogle, signOut, deleteAccount],
+    [loading, session, token, error, profileIcon, saveProfileIcon, signInWithGoogle, signOut, deleteAccount, deleteState, clearDeleteState],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

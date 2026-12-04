@@ -107,13 +107,21 @@ describe("postChat (본인 키)", () => {
 
 describe("deleteMe", () => {
   it("토큰을 Authorization 머리글에 담아 DELETE /me 를 부른다", async () => {
-    const fetchMock = vi.fn(async () => new Response(null, { status: 204 }));
+    const fetchMock = vi.fn(async () => new Response(JSON.stringify({ google_disconnected: false })));
     vi.stubGlobal("fetch", fetchMock);
-    await expect(deleteMe("abc")).resolves.toBeUndefined();
+    await expect(deleteMe("abc")).resolves.toEqual({ googleDisconnected: false });
     const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
     expect(url).toMatch(/\/me$/);
     expect(init.method).toBe("DELETE");
     expect(init.headers).toEqual({ Authorization: "Bearer abc" });
+  });
+
+  it("구글 토큰이 있으면 X-Google-Token 으로 보내고, 끊었는지 알려 준다", async () => {
+    const fetchMock = vi.fn(async () => new Response(JSON.stringify({ google_disconnected: true })));
+    vi.stubGlobal("fetch", fetchMock);
+    await expect(deleteMe("abc", "google-xyz")).resolves.toEqual({ googleDisconnected: true });
+    const [, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    expect(init.headers).toEqual({ Authorization: "Bearer abc", "X-Google-Token": "google-xyz" });
   });
 
   it("로그인이 만료됐으면(401) 다시 로그인하라고 알려 준다", async () => {

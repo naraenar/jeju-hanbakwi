@@ -14,14 +14,32 @@ type Props = {
   email: string;
   icon: ProfileIconId;
   onSignOut: () => void;
-  /** 탈퇴 실행(확인 창에서 누른 뒤). 실패하면 보여 줄 문구, 성공하면 null */
+  /** 탈퇴 1단계(확인 창에서 누른 뒤 구글로 떠나기). 떠나지 못하면 보여 줄 문구, 떠나면 null */
   onDeleteAccount: () => Promise<string | null>;
 };
 
 export function ProfileMenu({ email, icon, onSignOut, onDeleteAccount }: Props) {
   const [open, setOpen] = useState(false);
   const [confirming, setConfirming] = useState(false);
+  const [leaving, setLeaving] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
   const boxRef = useRef<HTMLDivElement>(null);
+
+  async function startDelete() {
+    setLeaving(true);
+    setDeleteError(null);
+    const message = await onDeleteAccount();
+    // 성공하면 구글 화면으로 넘어가므로, 떠나지 못했을 때만 되돌립니다.
+    if (message) {
+      setDeleteError(message);
+      setLeaving(false);
+    }
+  }
+
+  function closeDialog() {
+    setConfirming(false);
+    setDeleteError(null);
+  }
 
   // 열려 있을 때만 바깥 누르기 · Esc 를 듣습니다.
   useEffect(() => {
@@ -90,7 +108,14 @@ export function ProfileMenu({ email, icon, onSignOut, onDeleteAccount }: Props) 
           </button>
         </div>
       )}
-      {confirming && <DeleteAccountDialog onConfirm={onDeleteAccount} onClose={() => setConfirming(false)} />}
+      {confirming && (
+        <DeleteAccountDialog
+          working={leaving ? BRAND.deleteAccount.leaving : null}
+          error={deleteError}
+          onConfirm={startDelete}
+          onClose={closeDialog}
+        />
+      )}
     </div>
   );
 }

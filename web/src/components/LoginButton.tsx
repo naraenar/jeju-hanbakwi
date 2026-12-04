@@ -3,14 +3,35 @@
 // 이 파일이 하는 일: 머리글 오른쪽의 로그인 칸.
 // 로그인 전 → "로그인" 버튼(구글로 로그인), 로그인 후 → 프로필(누르면 로그아웃 메뉴, ProfileMenu), 설정이 없으면 → 작은 안내 문구.
 // 처음 로그인해 프로필을 아직 안 골랐으면 고르기 창(ProfilePicker)을 띄웁니다.
+// 탈퇴하러 구글에 다녀온 뒤에는 진행 상황(탈퇴하는 중 · 실패 · 마침)을 창으로 보여 줍니다.
+import { BRAND } from "@/lib/brand";
 import { DEFAULT_PROFILE_ICON } from "@/lib/profile";
 import { useAuth } from "./AuthProvider";
+import { DeleteAccountDialog, DeleteAccountDone } from "./DeleteAccountDialog";
 import { ProfileMenu } from "./ProfileMenu";
 import { ProfilePicker } from "./ProfilePicker";
 import { secondaryButton } from "./ui";
 
 export function LoginButton() {
-  const { loading, configured, email, error, profileIcon, needsProfile, saveProfileIcon, signInWithGoogle, signOut, deleteAccount } = useAuth();
+  const { loading, configured, email, error, profileIcon, needsProfile, saveProfileIcon, signInWithGoogle, signOut, deleteAccount, deleteState, clearDeleteState } =
+    useAuth();
+
+  // 구글에서 돌아온 뒤의 탈퇴 창. 마쳤으면 로그아웃된 상태라 아래 어느 화면과도 함께 보입니다.
+  const deleteDialog =
+    deleteState?.phase === "done" ? (
+      <DeleteAccountDone googleDisconnected={deleteState.googleDisconnected} onClose={clearDeleteState} />
+    ) : deleteState ? (
+      <DeleteAccountDialog
+        working={deleteState.phase === "working" ? BRAND.deleteAccount.working : null}
+        error={deleteState.phase === "error" ? deleteState.message : null}
+        confirmText={BRAND.deleteAccount.retry}
+        onConfirm={() => {
+          clearDeleteState();
+          void deleteAccount();
+        }}
+        onClose={clearDeleteState}
+      />
+    ) : null;
 
   // 서버가 없어도 사이트는 동작해야 하므로, 설정이 비면 버튼 대신 안내만 보여 줍니다.
   if (!configured) {
@@ -27,13 +48,15 @@ export function LoginButton() {
     return (
       <>
         {/* 처음 로그인했으면(아직 안 골랐으면) 프로필 고르기 창 */}
-        {needsProfile && <ProfilePicker onSave={saveProfileIcon} />}
+        {needsProfile && !deleteState && <ProfilePicker onSave={saveProfileIcon} />}
+        {deleteDialog}
         <ProfileMenu email={email} icon={profileIcon ?? DEFAULT_PROFILE_ICON} onSignOut={signOut} onDeleteAccount={deleteAccount} />
       </>
     );
   }
   return (
     <div className="flex items-center gap-2">
+      {deleteDialog}
       {error && (
         <span role="alert" className="hidden text-caption text-error sm:inline">
           {error}
