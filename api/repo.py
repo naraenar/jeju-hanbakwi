@@ -11,7 +11,12 @@
   delete_user(user_id) → 로그인 계정 지우기 (탈퇴, 실패하면 예외)
   list_summits(user_id) → 내 완등 목록 (최근 순, {oreum_id, created_at})
   add_summit(user_id, oreum_id) → 완등 한 줄 (이미 있으면 처음 것 그대로)
-  remove_summit(user_id, oreum_id) → 완등 지우기 (없어도 조용히 끝남)
+  remove_summit(user_id, oreum_id) → 완등 지우기 (없어도 조용히 끝남, 그 오름의 내 리뷰도 DB 가 함께 지움)
+  has_summit(user_id, oreum_id) → 완등했는지
+  list_reviews(oreum_id, limit) → 그 오름의 리뷰 (최신순, user_id 칸은 빼고)
+  get_review(user_id, oreum_id) → 내 리뷰 또는 None
+  save_review(user_id, oreum_id, fields) → 쓰기 · 고치기 뒤의 리뷰 (created_at 은 처음 것 그대로)
+  delete_review(user_id, oreum_id) → 내 리뷰 지우기 (없어도 조용히 끝남)
 """
 
 from functools import lru_cache
@@ -83,6 +88,41 @@ class SupabaseRepo:
 
     def remove_summit(self, user_id: str, oreum_id: int):
         self.db.table("summits").delete().eq("user_id", user_id).eq("oreum_id", oreum_id).execute()
+
+    def has_summit(self, user_id: str, oreum_id: int) -> bool:
+        result = (
+            self.db.table("summits").select("oreum_id")
+            .eq("user_id", user_id).eq("oreum_id", oreum_id).limit(1).execute()
+        )
+        return bool(result.data)
+
+    # ---------- 리뷰 (오롬) ----------
+    # 공개 목록은 user_id 를 빼고 읽습니다(누가 썼는지는 닉네임 · 아이콘으로만).
+    _REVIEW_COLUMNS = "id, oreum_id, author_nickname, author_icon, body, photos, created_at, updated_at"
+
+    def list_reviews(self, oreum_id: int, limit: int):
+        result = (
+            self.db.table("reviews").select(self._REVIEW_COLUMNS)
+            .eq("oreum_id", oreum_id).order("created_at", desc=True).limit(limit).execute()
+        )
+        return result.data
+
+    def get_review(self, user_id: str, oreum_id: int):
+        result = (
+            self.db.table("reviews").select(self._REVIEW_COLUMNS)
+            .eq("user_id", user_id).eq("oreum_id", oreum_id).limit(1).execute()
+        )
+        return result.data[0] if result.data else None
+
+    def save_review(self, user_id: str, oreum_id: int, fields: dict):
+        # 같은 사람 · 같은 오름이면 고치기(넘긴 칸만 바뀌고 created_at 은 그대로)
+        self.db.table("reviews").upsert(
+            {"user_id": user_id, "oreum_id": oreum_id, **fields}, on_conflict="user_id,oreum_id"
+        ).execute()
+        return self.get_review(user_id, oreum_id)
+
+    def delete_review(self, user_id: str, oreum_id: int):
+        self.db.table("reviews").delete().eq("user_id", user_id).eq("oreum_id", oreum_id).execute()
 
     # ---------- 탈퇴 ----------
     def delete_user(self, user_id: str):

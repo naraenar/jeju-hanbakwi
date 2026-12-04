@@ -72,6 +72,23 @@ class Summit(BaseModel):
     created_at: str
 
 
+class Review(BaseModel):
+    """공개 리뷰 (docs/api.md 의 리뷰). 쓴 사람은 닉네임 · 아이콘으로만 보입니다(이메일 · 사용자 ID 는 내보내지 않음)."""
+    id: int
+    oreum_id: int
+    nickname: str
+    profile_icon: str
+    body: str
+    photos: list[str] = []
+    created_at: str
+    updated_at: str
+
+
+class ReviewIn(BaseModel):
+    """리뷰 쓰기 · 고치기 요청. 글자 수는 services/reviews.py 가 한국어 문구와 함께 확인합니다."""
+    body: str
+
+
 class OreumList(BaseModel):
     items: list[Oreum]
     total: int
@@ -159,6 +176,7 @@ class User(BaseModel):
     """Supabase 가 토큰으로 확인해 준 사용자. 화면이 보낸 ID 가 아니라 이것만 믿습니다."""
     id: str
     email: str | None = None
+    metadata: dict = {}   # Supabase 의 user_metadata (nickname · profile_icon). 사용자가 바꿀 수 있어 믿지 않고 확인해서 씀
 
 
 class DeleteMeResult(BaseModel):

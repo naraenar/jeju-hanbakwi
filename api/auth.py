@@ -31,7 +31,8 @@ def verify_token(token: str) -> User | None:
     data = response.json()
     if not data.get("id"):
         return None
-    return User(id=data["id"], email=data.get("email"))
+    # user_metadata: 화면이 저장한 닉네임 · 프로필 아이콘 (리뷰에 쓴 사람으로 적음). 사용자가 직접 바꿀 수 있는 값이라 쓰는 쪽에서 다시 확인합니다.
+    return User(id=data["id"], email=data.get("email"), metadata=data.get("user_metadata") or {})
 
 
 def get_current_user(authorization: str | None = Header(default=None)) -> User:

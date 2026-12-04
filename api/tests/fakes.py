@@ -82,6 +82,7 @@ class FakeRepo:
         self.oreums = [dict(oreum) for oreum in OREUMS]
         self.deleted_users = []
         self.summits = []   # {user_id, oreum_id, created_at}
+        self.reviews = []   # DB 의 reviews 칸 그대로 (user_id 포함)
 
     def list_spots(self, page=1, size=20):
         start = (page - 1) * size
@@ -114,6 +115,42 @@ class FakeRepo:
 
     def remove_summit(self, user_id, oreum_id):
         self.summits = [s for s in self.summits if not (s["user_id"] == user_id and s["oreum_id"] == oreum_id)]
+        # 진짜 DB 의 on delete cascade 흉내: 완등을 지우면 그 오름의 내 리뷰도 지움
+        self.delete_review(user_id, oreum_id)
+
+    def has_summit(self, user_id, oreum_id):
+        return any(s["user_id"] == user_id and s["oreum_id"] == oreum_id for s in self.summits)
+
+    # ---------- 리뷰 ----------
+    @staticmethod
+    def _public(row):
+        return {k: v for k, v in row.items() if k != "user_id"}   # 진짜 repo 처럼 user_id 칸은 빼고
+
+    def list_reviews(self, oreum_id, limit):
+        rows = sorted((r for r in self.reviews if r["oreum_id"] == oreum_id), key=lambda r: r["created_at"], reverse=True)
+        return [self._public(r) for r in rows[:limit]]
+
+    def get_review(self, user_id, oreum_id):
+        row = next((r for r in self.reviews if r["user_id"] == user_id and r["oreum_id"] == oreum_id), None)
+        return self._public(row) if row else None
+
+    def save_review(self, user_id, oreum_id, fields):
+        # 진짜 DB 의 규칙 흉내: 완등한 오름에만(외래 키)
+        if not self.has_summit(user_id, oreum_id):
+            raise RuntimeError("완등 기록이 없음 (가짜 외래 키)")
+        row = next((r for r in self.reviews if r["user_id"] == user_id and r["oreum_id"] == oreum_id), None)
+        if row is None:
+            self._clock += 1
+            made = f"2026-12-04T00:01:{self._clock:02d}+00:00"
+            # 진짜 DB 처럼 처음에는 created_at · updated_at 이 같은 기본값
+            row = {"id": len(self.reviews) + 1, "user_id": user_id, "oreum_id": oreum_id, "photos": [],
+                   "created_at": made, "updated_at": made}
+            self.reviews.append(row)
+        row.update(fields)
+        return self._public(row)
+
+    def delete_review(self, user_id, oreum_id):
+        self.reviews = [r for r in self.reviews if not (r["user_id"] == user_id and r["oreum_id"] == oreum_id)]
 
     # ---------- 탈퇴 ----------
     # 진짜 DB 에서는 계정을 지우면 찜 · 일정이 함께 지워집니다(on delete cascade). 가짜는 지운 ID 만 적어 둡니다.
