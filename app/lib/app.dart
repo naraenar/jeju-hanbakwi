@@ -33,7 +33,7 @@ class OreumApp extends StatefulWidget {
 
 class _OreumAppState extends State<OreumApp> {
   final ShellController _shell = ShellController();
-  late final AuthController _auth = AuthController(widget.auth)..start();
+  late final AuthController _auth = AuthController(widget.auth, api: widget.api, clock: widget.clock)..start();
 
   @override
   void dispose() {

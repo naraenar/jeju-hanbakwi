@@ -20,7 +20,19 @@ class SupabaseAuthGateway implements AuthGateway {
   AuthUser? get current => _user(_auth.currentSession);
 
   @override
-  Stream<AuthUser?> get changes => _auth.onAuthStateChange.map((state) => _user(state.session));
+  // 구글 토큰은 "방금 로그인함(signedIn)" 알림에만 실어 보냅니다.
+  // 저장해 둔 세션의 오래된 구글 토큰이 토큰 갱신 알림에 섞여 탈퇴 2단계가 잘못 시작되지 않게 하려는 것입니다.
+  Stream<AuthUser?> get changes => _auth.onAuthStateChange
+      .map((state) => _user(state.session, withGoogle: state.event == AuthChangeEvent.signedIn));
+
+  @override
+  Future<void> signOutLocal() async {
+    try {
+      await _auth.signOut(scope: SignOutScope.local);
+    } catch (_) {
+      // 이 기기 정보 지우기는 서버에 묻지 않아 실패할 일이 거의 없습니다
+    }
+  }
 
   @override
   Future<void> checkSession() async {
@@ -78,12 +90,13 @@ class SupabaseAuthGateway implements AuthGateway {
     }
   }
 
-  static AuthUser? _user(Session? session) {
+  static AuthUser? _user(Session? session, {bool withGoogle = false}) {
     if (session == null) return null;
     return AuthUser(
       email: session.user.email ?? '',
       token: session.accessToken,
       metadata: session.user.userMetadata ?? const {},
+      googleToken: withGoogle ? session.providerToken : null,
     );
   }
 }

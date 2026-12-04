@@ -79,6 +79,23 @@ class Brand {
     error: '저장하지 못했어요. 잠시 뒤 다시 눌러 주세요.',
   );
 
+  /// 탈퇴 (웹 brand.ts 의 deleteAccount · myPage.deleteTitle · deleteHelp)
+  static const deleteAccount = (
+    menu: '탈퇴하기',
+    askTitle: '정말 탈퇴할까요?',
+    askBody: '계정과 고른 프로필이 모두 지워지고, 되돌릴 수 없어요.',
+    reauth: '본인 확인과 구글 연결 끊기를 위해 구글 로그인을 한 번 더 해요.',
+    confirm: '탈퇴하기',
+    cancel: '취소',
+    leaving: '구글로 가는 중…',
+    working: '탈퇴하는 중…',
+    retry: '다시 시도',
+    doneTitle: '탈퇴했어요',
+    doneBody: '그동안 오롬과 함께해 주셔서 고마워요. 구글 계정의 연결된 앱에서도 빠졌어요.',
+    doneNoGoogle: '그동안 오롬과 함께해 주셔서 고마워요. 구글 연결은 끊지 못했어요 — Google 계정 → 보안 → 타사 앱 및 서비스에서 직접 끊을 수 있어요.',
+    doneClose: '확인',
+  );
+
   /// 오름 챗봇 (웹 brand.ts 의 chat)
   static const chat = (
     open: '돌하르방에게 묻기',

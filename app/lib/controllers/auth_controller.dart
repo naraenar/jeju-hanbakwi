@@ -5,15 +5,49 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import '../api/api_client.dart';
 import '../auth/auth_gateway.dart';
 import '../profile_rules.dart';
 import 'safe_notifier.dart';
 
+/// 탈퇴 진행: 구글에서 돌아온 뒤 서버에 요청 중 · 실패 · 끝 (탈퇴 중이 아니면 null)
+sealed class DeleteState {
+  const DeleteState();
+}
+
+class DeleteWorking extends DeleteState {
+  const DeleteWorking();
+}
+
+class DeleteFailed extends DeleteState {
+  const DeleteFailed(this.message);
+  final String message;
+}
+
+class DeleteDone extends DeleteState {
+  const DeleteDone({required this.googleDisconnected});
+  final bool googleDisconnected;
+}
+
+/// 구글 화면에 다녀오는 데 넉넉한 시간. 이보다 늦게 돌아오면 탈퇴하지 않습니다 (웹 delete-intent.ts 와 같음)
+const deleteIntentMaxAge = Duration(minutes: 10);
+
 class AuthController extends ChangeNotifier with SafeNotifier {
-  AuthController(this._gateway) : user = _gateway.current;
+  AuthController(this._gateway, {ApiClient? api, DateTime Function() clock = DateTime.now})
+      : _api = api,
+        _clock = clock,
+        user = _gateway.current;
 
   final AuthGateway _gateway;
+  final ApiClient? _api;
+  final DateTime Function() _clock;
   StreamSubscription<AuthUser?>? _sub;
+
+  /// "탈퇴하려던 중"으로 구글에 다녀오는 때 (웹은 탭 저장소에, 앱은 메모리에 둡니다)
+  DateTime? _deleteIntentAt;
+
+  /// 탈퇴 진행 상황 (탈퇴 중이 아니면 null)
+  DeleteState? deleteState;
 
   /// 로그인한 사람 (로그인 전이면 null)
   AuthUser? user;
@@ -38,6 +72,8 @@ class AuthController extends ChangeNotifier with SafeNotifier {
       user = next;
       if (next != null) error = null;
       notifyListeners();
+      // 탈퇴 2단계: 구글 로그인을 한 번 더 하고 돌아왔으면(새 구글 토큰이 있음) 서버에 탈퇴를 요청합니다
+      if (next?.googleToken != null && _takeDeleteIntent()) unawaited(_finishDelete(next!));
     });
     unawaited(_gateway.checkSession());
   }
@@ -64,6 +100,50 @@ class AuthController extends ChangeNotifier with SafeNotifier {
   /// 아이콘 저장. 준비한 여덟 가지 이름만
   Future<bool> saveProfileIcon(String icon) =>
       profileIcons.any((p) => p.$1 == icon) ? _gateway.updateMetadata({'profile_icon': icon}) : Future.value(false);
+
+  /// 탈퇴 1단계: "탈퇴하려던 중"을 적어 두고 구글 로그인을 한 번 더 하러 갑니다(구글 연결을 끊을 새 토큰을 받으려고).
+  /// 구글을 띄우지 못하면 보여 줄 문구, 떠나면 null. 돌아오면 2단계가 저절로 이어집니다 (웹과 같음)
+  Future<String?> deleteAccount() async {
+    if (!loggedIn || _api == null) return '로그인한 뒤에 탈퇴할 수 있어요.';
+    _deleteIntentAt = _clock();
+    deleteState = null;
+    final opened = await _gateway.signInWithGoogle();
+    if (!opened) {
+      _deleteIntentAt = null; // 떠나지 못했으니 기록도 지움
+      return '구글 확인을 시작하지 못했어요. 잠시 뒤 다시 눌러 주세요.';
+    }
+    return null;
+  }
+
+  /// 기록이 있고 새것이면 true. 한 번 읽으면 지웁니다
+  bool _takeDeleteIntent() {
+    final at = _deleteIntentAt;
+    _deleteIntentAt = null;
+    if (at == null) return false;
+    final age = _clock().difference(at);
+    return !age.isNegative && age <= deleteIntentMaxAge;
+  }
+
+  // 계정 삭제는 비밀 키가 필요해 앱이 아니라 서버가 합니다. 앱은 토큰만 보냅니다.
+  Future<void> _finishDelete(AuthUser current) async {
+    deleteState = const DeleteWorking();
+    notifyListeners();
+    try {
+      final disconnected = await _api!.deleteMe(current.token, googleToken: current.googleToken);
+      // 계정은 이미 지워졌으므로 Supabase 에 묻지 않고 이 기기의 로그인 정보만 지웁니다
+      await _gateway.signOutLocal();
+      user = null;
+      deleteState = DeleteDone(googleDisconnected: disconnected);
+    } catch (e) {
+      deleteState = DeleteFailed(e is ApiException ? e.message : '탈퇴를 처리하지 못했어요.');
+    }
+    notifyListeners();
+  }
+
+  void clearDeleteState() {
+    deleteState = null;
+    notifyListeners();
+  }
 
   @override
   void dispose() {

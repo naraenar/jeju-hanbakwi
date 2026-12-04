@@ -19,6 +19,7 @@ import '../controllers/sun_spots_controller.dart';
 import '../map/jeju_map.dart';
 import '../theme.dart';
 import '../widgets/chat_sheet.dart';
+import '../widgets/delete_account.dart';
 import '../widgets/felt_paint.dart';
 import '../widgets/oreum_art.dart';
 import '../widgets/oreum_detail.dart';
@@ -60,6 +61,9 @@ class _HomeShellState extends State<HomeShell> {
   /// 처음 로그인 프로필 고르기 창이 떠 있는지 (두 번 띄우지 않게)
   bool _profileOpen = false;
 
+  /// 탈퇴 진행 창이 떠 있는지
+  bool _deleteOpen = false;
+
   /// 이번에 앱을 연 뒤 해돋이 · 해넘이 모달을 띄웠는지 (앱을 열 때마다 한 번만)
   bool _sunShown = false;
 
@@ -82,14 +86,14 @@ class _HomeShellState extends State<HomeShell> {
     _me.locate();
     _chat = ChatController(api: scope.api, store: scope.chatStore, clock: scope.clock)..load();
     _shell = scope.shell..addListener(_onShellChanged);
-    _auth = scope.auth..addListener(_maybeAskProfile);
-    _maybeAskProfile();
+    _auth = scope.auth..addListener(_onAuthChanged);
+    _onAuthChanged();
   }
 
   @override
   void dispose() {
     _shell.removeListener(_onShellChanged);
-    _auth.removeListener(_maybeAskProfile);
+    _auth.removeListener(_onAuthChanged);
     _oreums?.dispose();
     _sun.dispose();
     _me.dispose();
@@ -99,9 +103,17 @@ class _HomeShellState extends State<HomeShell> {
     super.dispose();
   }
 
-  /// 로그인했는데 아이콘을 아직 안 골랐으면(처음 로그인) 고르기 창을 띄웁니다 (웹과 같음)
-  void _maybeAskProfile() {
-    if (_profileOpen || !_auth.needsProfile) return;
+  /// 로그인했는데 아이콘을 아직 안 골랐으면(처음 로그인) 고르기 창을 띄웁니다 (웹과 같음).
+  /// 탈퇴 2단계가 시작되면(구글에서 돌아옴) 진행 창을 띄웁니다
+  void _onAuthChanged() {
+    if (_auth.deleteState != null && !_deleteOpen) {
+      _deleteOpen = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        showDeleteProgress(context, _auth).whenComplete(() => _deleteOpen = false);
+      });
+    }
+    if (_profileOpen || !_auth.needsProfile || _auth.deleteState != null) return;
     _profileOpen = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;

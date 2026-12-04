@@ -309,6 +309,36 @@ class FakeAuthGateway implements AuthGateway {
     current = null;
     _changes.add(null);
   }
+
+  int signOutLocalCalls = 0;
+
+  @override
+  Future<void> signOutLocal() async {
+    signOutLocalCalls++;
+    current = null;
+    _changes.add(null);
+  }
+
+  /// 탈퇴 2단계: 구글 로그인을 한 번 더 하고 돌아온 것처럼 (새 구글 토큰이 실림)
+  void returnFromGoogle({String googleToken = 'google-token'}) {
+    final user = current!;
+    login(AuthUser(email: user.email, token: user.token, metadata: user.metadata, googleToken: googleToken));
+  }
+}
+
+/// 탈퇴 요청을 받는 가짜 서버 (실패하게도 만들 수 있음)
+class FakeDeleteApi extends FakeApi {
+  FakeDeleteApi({this.deleteFails = false, this.disconnects = true});
+  bool deleteFails;
+  bool disconnects;
+  final deletes = <(String, String?)>[];
+
+  @override
+  Future<bool> deleteMe(String token, {String? googleToken}) async {
+    deletes.add((token, googleToken));
+    if (deleteFails) throw const ApiException('탈퇴를 처리하지 못했어요 (502). 잠시 뒤 다시 시도해 주세요.', statusCode: 502);
+    return disconnects && googleToken != null;
+  }
 }
 
 const testUser = AuthUser(email: 'tester@example.com', token: 'test-token', metadata: {'nickname': '오름왕', 'profile_icon': 'camellia'});

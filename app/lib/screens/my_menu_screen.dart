@@ -7,6 +7,7 @@ import '../app_scope.dart';
 import '../brand.dart';
 import '../profile_rules.dart';
 import '../theme.dart';
+import '../widgets/delete_account.dart';
 import '../widgets/felt_paint.dart';
 import '../widgets/my_profile_forms.dart';
 import '../widgets/profile_icon.dart';
@@ -64,12 +65,24 @@ class _AccountCard extends StatelessWidget {
         if (!auth.loggedIn) return card(_loggedOut(auth.error, auth.signIn));
         final icon = auth.profileIcon ?? defaultProfileIcon;
         return Column(children: [
-          card(_loggedIn(icon, auth.nickname, auth.email ?? '', auth.signOut)),
+          card(_loggedIn(icon, auth.nickname, auth.email ?? '')),
           const SizedBox(height: 16),
           // key: 다른 곳(웹 등)에서 바뀌면 칸을 새 값으로 다시 시작
           card(NicknameForm(key: ValueKey('nickname-${auth.nickname}'), current: auth.nickname, onSave: auth.saveNickname)),
           const SizedBox(height: 16),
           card(ProfileIconForm(key: ValueKey('icon-$icon'), current: icon, onSave: auth.saveProfileIcon)),
+          const SizedBox(height: 16),
+          // 맨 아래 긴 버튼 두 개: 로그아웃(흰 바탕) 밑에 탈퇴(붉은 바탕)
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton(
+              onPressed: auth.signOut,
+              style: OutlinedButton.styleFrom(backgroundColor: AppColors.white),
+              child: Text(Brand.myMenu.logout),
+            ),
+          ),
+          const SizedBox(height: 12),
+          DeleteAccountSection(onDelete: auth.deleteAccount),
         ]);
       },
     );
@@ -85,7 +98,7 @@ class _AccountCard extends StatelessWidget {
         ],
       ]);
 
-  Widget _loggedIn(String icon, String? nickname, String email, VoidCallback onLogout) => Row(children: [
+  Widget _loggedIn(String icon, String? nickname, String email) => Row(children: [
         ProfileIcon(icon: icon, size: 56),
         const SizedBox(width: 12),
         Expanded(
@@ -95,6 +108,5 @@ class _AccountCard extends StatelessWidget {
             Text(email, maxLines: 1, overflow: TextOverflow.ellipsis, style: bodyText(AppText.caption, color: AppColors.soil600)),
           ]),
         ),
-        OutlinedButton(onPressed: onLogout, child: Text(Brand.myMenu.logout)),
       ]);
 }

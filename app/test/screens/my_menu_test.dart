@@ -36,6 +36,9 @@ void main() {
     // 아이콘을 이미 골랐으면 고르기 창은 뜨지 않음
     expect(find.text(Brand.profilePicker.title), findsNothing);
 
+    // 로그아웃은 맨 아래 탈퇴 버튼 바로 위
+    await tester.ensureVisible(find.text(Brand.myMenu.logout));
+    expect(tester.getRect(find.text(Brand.myMenu.logout)).bottom, lessThan(tester.getRect(find.text(Brand.deleteAccount.menu)).top));
     await tester.tap(find.text(Brand.myMenu.logout));
     await tester.pumpAndSettle();
     expect(auth.signOutCalls, 1);
@@ -105,5 +108,56 @@ void main() {
     await tester.tap(find.text(Brand.myMenu.login));
     await tester.pumpAndSettle();
     expect(find.textContaining('구글 로그인을 시작하지 못했어요'), findsOneWidget);
+  });
+  testWidgets('탈퇴: 확인 창 → 구글 → 돌아오면 진행 창 → 끝 안내, 로그인 전으로', (tester) async {
+    final auth = FakeAuthGateway(user: testUser);
+    final api = FakeDeleteApi();
+    await pumpApp(tester, auth: auth, api: api);
+    await openMyMenu(tester);
+    final menu = find.text(Brand.deleteAccount.menu);
+    await tester.ensureVisible(menu);
+    await tester.tap(menu);
+    await tester.pumpAndSettle();
+    expect(find.text(Brand.deleteAccount.askTitle), findsOneWidget);
+    // 취소하면 아무 일 없음
+    await tester.tap(find.text(Brand.deleteAccount.cancel));
+    await tester.pumpAndSettle();
+    expect(auth.signInCalls, 0);
+
+    await tester.tap(menu);
+    await tester.pumpAndSettle();
+    await tester.tap(find.descendant(of: find.byType(AlertDialog), matching: find.text(Brand.deleteAccount.confirm)));
+    await tester.pumpAndSettle();
+    expect(auth.signInCalls, 1);
+    expect(find.text(Brand.deleteAccount.askTitle), findsNothing);
+
+    auth.returnFromGoogle();
+    await tester.pumpAndSettle();
+    expect(api.deletes.single.$2, 'google-token');
+    expect(find.text(Brand.deleteAccount.doneTitle), findsOneWidget);
+    expect(find.text(Brand.deleteAccount.doneBody), findsOneWidget);
+    await tester.tap(find.text(Brand.deleteAccount.doneClose));
+    await tester.pumpAndSettle();
+    expect(find.text(Brand.deleteAccount.doneTitle), findsNothing);
+    expect(find.text(Brand.myMenu.login), findsOneWidget);
+  });
+
+  testWidgets('탈퇴 실패: 문구와 다시 시도(구글부터 다시)', (tester) async {
+    final auth = FakeAuthGateway(user: testUser);
+    await pumpApp(tester, auth: auth, api: FakeDeleteApi(deleteFails: true));
+    await openMyMenu(tester);
+    final menu = find.text(Brand.deleteAccount.menu);
+    await tester.ensureVisible(menu);
+    await tester.tap(menu);
+    await tester.pumpAndSettle();
+    await tester.tap(find.descendant(of: find.byType(AlertDialog), matching: find.text(Brand.deleteAccount.confirm)));
+    await tester.pumpAndSettle();
+    auth.returnFromGoogle();
+    await tester.pumpAndSettle();
+    expect(find.textContaining('(502)'), findsOneWidget);
+    await tester.tap(find.text(Brand.deleteAccount.retry));
+    await tester.pumpAndSettle();
+    expect(auth.signInCalls, 2);
+    expect(find.text(Brand.myMenu.logout), findsOneWidget);
   });
 }

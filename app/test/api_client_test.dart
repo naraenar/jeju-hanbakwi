@@ -157,4 +157,26 @@ void main() {
       expect(resolveApiUrl('https://api.example.com/', isWeb: true), 'https://api.example.com');
     });
   });
+  test('deleteMe: DELETE /me 에 토큰 · 구글 토큰 머리글, 401 · 502 · 서버 꺼짐은 한국어 안내', () async {
+    late http.Request seen;
+    var status = 200;
+    final api = ApiClient(
+      baseUrl: 'http://fake',
+      client: MockClient((req) async {
+        seen = req;
+        if (status == 0) throw Exception('down');
+        return jsonResponse(status == 200 ? {'google_disconnected': true} : {'detail': '…'}, status);
+      }),
+    );
+    expect(await api.deleteMe('tok', googleToken: 'g'), isTrue);
+    expect((seen.method, seen.url.path, seen.headers['Authorization'], seen.headers['X-Google-Token']), ('DELETE', '/me', 'Bearer tok', 'g'));
+    await api.deleteMe('tok');
+    expect(seen.headers.containsKey('X-Google-Token'), isFalse);
+    status = 401;
+    await expectLater(api.deleteMe('tok'), throwsA(predicate((e) => '$e'.contains('다시 로그인'))));
+    status = 502;
+    await expectLater(api.deleteMe('tok'), throwsA(predicate((e) => '$e'.contains('(502)'))));
+    status = 0;
+    await expectLater(api.deleteMe('tok'), throwsA(predicate((e) => '$e'.contains('서버에 연결하지 못했어요'))));
+  });
 }

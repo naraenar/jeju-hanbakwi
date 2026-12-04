@@ -41,4 +41,72 @@ void main() {
     expect((auth.nickname, auth.profileIcon), (null, null));
     auth.dispose();
   });
+  group('탈퇴 (구글 한 번 더 → 서버에 요청 → 이 기기 로그아웃)', () {
+    test('돌아오면 새 구글 토큰과 함께 서버에 요청하고 로그아웃', () async {
+      final gateway = FakeAuthGateway(user: testUser);
+      final api = FakeDeleteApi();
+      final auth = AuthController(gateway, api: api)..start();
+      expect(await auth.deleteAccount(), isNull);
+      expect(gateway.signInCalls, 1);
+      gateway.returnFromGoogle(googleToken: 'fresh');
+      await pumpEventQueue();
+      expect(api.deletes.single, ('test-token', 'fresh'));
+      expect(gateway.signOutLocalCalls, 1);
+      expect(auth.loggedIn, isFalse);
+      expect(auth.deleteState, isA<DeleteDone>().having((d) => d.googleDisconnected, 'google', true));
+      auth.dispose();
+    });
+
+    test('탈퇴하려던 중이 아니면 구글에서 돌아와도 지우지 않음 · 10분이 지나면 지우지 않음', () async {
+      var now = DateTime(2026, 12, 4, 12);
+      final gateway = FakeAuthGateway(user: testUser);
+      final api = FakeDeleteApi();
+      final auth = AuthController(gateway, api: api, clock: () => now)..start();
+      gateway.returnFromGoogle();
+      await pumpEventQueue();
+      expect(api.deletes, isEmpty);
+
+      await auth.deleteAccount();
+      now = now.add(const Duration(minutes: 11));
+      gateway.returnFromGoogle();
+      await pumpEventQueue();
+      expect(api.deletes, isEmpty);
+      expect(auth.loggedIn, isTrue);
+      auth.dispose();
+    });
+
+    test('토큰 갱신 같은 알림(구글 토큰 없음)으로는 2단계가 시작되지 않음', () async {
+      final gateway = FakeAuthGateway(user: testUser);
+      final api = FakeDeleteApi();
+      final auth = AuthController(gateway, api: api)..start();
+      await auth.deleteAccount();
+      gateway.login(testUser);
+      await pumpEventQueue();
+      expect(api.deletes, isEmpty);
+      auth.dispose();
+    });
+
+    test('서버가 실패하면 로그인은 그대로, 문구', () async {
+      final gateway = FakeAuthGateway(user: testUser);
+      final auth = AuthController(gateway, api: FakeDeleteApi(deleteFails: true))..start();
+      await auth.deleteAccount();
+      gateway.returnFromGoogle();
+      await pumpEventQueue();
+      expect(auth.loggedIn, isTrue);
+      expect(gateway.signOutLocalCalls, 0);
+      expect(auth.deleteState, isA<DeleteFailed>().having((d) => d.message, 'message', contains('(502)')));
+      auth.dispose();
+    });
+
+    test('구글을 열지 못하면 문구 (기록도 지움)', () async {
+      final gateway = FakeAuthGateway(user: testUser, opens: false);
+      final api = FakeDeleteApi();
+      final auth = AuthController(gateway, api: api)..start();
+      expect(await auth.deleteAccount(), contains('구글 확인을 시작하지 못했어요'));
+      gateway.returnFromGoogle();
+      await pumpEventQueue();
+      expect(api.deletes, isEmpty);
+      auth.dispose();
+    });
+  });
 }

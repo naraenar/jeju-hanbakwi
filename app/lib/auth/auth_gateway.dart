@@ -3,12 +3,15 @@
 
 /// 로그인한 사람. 서버에 보낼 토큰과 계정의 user_metadata(닉네임 · 아이콘)만 들고 있습니다.
 class AuthUser {
-  const AuthUser({required this.email, required this.token, this.metadata = const {}});
+  const AuthUser({required this.email, required this.token, this.metadata = const {}, this.googleToken});
   final String email;
 
   /// 서버 요청의 Authorization: Bearer 에 넣을 토큰
   final String token;
   final Map<String, dynamic> metadata;
+
+  /// 방금 구글 로그인을 마쳤을 때만 있는 구글 토큰 (탈퇴할 때 구글 연결 끊기에 씀). 토큰 갱신 · 저장 뒤에는 null
+  final String? googleToken;
 }
 
 abstract class AuthGateway {
@@ -28,6 +31,9 @@ abstract class AuthGateway {
   Future<bool> signInWithGoogle();
 
   Future<void> signOut();
+
+  /// 이 기기의 로그인 정보만 지웁니다 (탈퇴로 계정이 이미 없어졌을 때)
+  Future<void> signOutLocal();
 
   /// 계정의 user_metadata 에 넘긴 칸만 저장합니다(닉네임 · 아이콘). 실패하면 false
   Future<bool> updateMetadata(Map<String, String> data);
@@ -54,6 +60,9 @@ class NoAuthGateway implements AuthGateway {
 
   @override
   Future<void> signOut() async {}
+
+  @override
+  Future<void> signOutLocal() async {}
 
   @override
   Future<bool> updateMetadata(Map<String, String> data) async => false;

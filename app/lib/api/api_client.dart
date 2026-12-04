@@ -79,6 +79,30 @@ class ApiClient {
     return ChatTurn.fromReply(_decode(response) as Map<String, dynamic>);
   }
 
+  /// 탈퇴 (DELETE /me). 지울 사람은 토큰으로만 정합니다. 구글 토큰이 있으면 서버가 구글 연결도 끊습니다.
+  /// 구글 연결까지 끊었으면 true. 웹 lib/api.ts 의 deleteMe 와 같은 문구.
+  Future<bool> deleteMe(String token, {String? googleToken}) async {
+    final http.Response response;
+    try {
+      response = await _client.delete(Uri.parse('$baseUrl/me'), headers: {
+        'Accept': 'application/json',
+        'Authorization': 'Bearer $token',
+        if (googleToken != null) 'X-Google-Token': googleToken,
+      }).timeout(const Duration(seconds: 30));
+    } catch (_) {
+      throw const ApiException('서버에 연결하지 못했어요. 잠시 뒤 다시 시도해 주세요.');
+    }
+    // 401 은 토큰이 만료됐을 때도, 서버가 다른 Supabase 를 보고 있어 토큰을 확인하지 못할 때도 납니다
+    if (response.statusCode == 401) {
+      throw const ApiException('서버가 로그인 정보를 확인하지 못했어요. 다시 로그인한 뒤 시도해 주세요.', statusCode: 401);
+    }
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      throw ApiException('탈퇴를 처리하지 못했어요 (${response.statusCode}). 잠시 뒤 다시 시도해 주세요.', statusCode: response.statusCode);
+    }
+    final body = _decode(response);
+    return body is Map && body['google_disconnected'] == true;
+  }
+
   Future<dynamic> _get(String path) async {
     final uri = Uri.parse('$baseUrl$path');
     final http.Response response;
