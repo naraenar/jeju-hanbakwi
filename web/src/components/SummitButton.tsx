@@ -3,6 +3,8 @@
 // 이 파일이 하는 일: 오름 상세 창의 "완등" 스탬프 버튼.
 // 누르면 빨간 깃발 도장이 찍히고(완등), 한 번 더 누르면 취소됩니다. 상태와 저장은 hooks/useSummits.ts 가 합니다.
 // 로그인 전에는 "로그인하고 완등 표시하기", 기록을 불러오는 중 · 실패도 각각 보여 줍니다.
+// 완등을 취소하면 그 오름의 내 리뷰 · 사진도 지워지므로, 리뷰가 있거나 있을 수 있으면 먼저 묻습니다.
+import { useState } from "react";
 import { Flag, LogIn, RotateCw } from "lucide-react";
 import type { SummitControl } from "@/hooks/useSummits";
 import { BRAND } from "@/lib/brand";
@@ -17,10 +19,13 @@ type Props = {
   onLogin: () => void;
   /** 묶음 카드처럼 좁은 곳: 버튼을 조금 작게 */
   compact?: boolean;
+  /** 이 오름에 내 리뷰가 있는지. 모르면(undefined, 묶음 카드) 취소할 때 "있으면 지워져요"로 묻습니다 */
+  hasReview?: boolean;
 };
 
-export function SummitButton({ oreumId, summits, onLogin, compact = false }: Props) {
+export function SummitButton({ oreumId, summits, onLogin, compact = false, hasReview }: Props) {
   const size = compact ? "h-10 text-caption" : "h-11 text-body";
+  const [asking, setAsking] = useState(false);
 
   if (!summits.loggedIn) {
     return (
@@ -55,11 +60,36 @@ export function SummitButton({ oreumId, summits, onLogin, compact = false }: Pro
   const done = Boolean(record);
   const busy = summits.pending.has(oreumId);
 
+  // 리뷰가 없다고 확실할 때(false)만 바로 취소, 있거나 모르면 먼저 묻기
+  if (done && asking) {
+    return (
+      <div role="alertdialog" aria-label={text.cancelAsk} className="space-y-2 rounded-card bg-soil-100 p-3 text-center">
+        <p className="font-display text-body text-soil-900">{text.cancelAsk}</p>
+        <p className="text-caption text-soil-700">{hasReview ? text.cancelWithReview : text.cancelMaybeReview}</p>
+        <div className="flex gap-2">
+          <button type="button" onClick={() => setAsking(false)} className={`${secondaryButton} h-10 flex-1 text-caption`}>
+            {text.cancelNo}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setAsking(false);
+              summits.toggle(oreumId);
+            }}
+            className="h-10 flex-1 rounded-pill bg-error font-display text-caption text-white hover:opacity-90"
+          >
+            {text.cancelYes}
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-1">
       <button
         type="button"
-        onClick={() => summits.toggle(oreumId)}
+        onClick={() => (done && hasReview !== false ? setAsking(true) : summits.toggle(oreumId))}
         disabled={busy}
         aria-pressed={done}
         // 완등하면 빨간 깃발 도장(동백꽃 빨강), 아니면 점선 테두리의 빈 도장 칸

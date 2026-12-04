@@ -7,8 +7,11 @@ import { directionsUrl, usesStart, type LatLng } from "@/lib/directions";
 import { facilityText, locationNote, type Oreum } from "@/lib/oreum";
 import { useGrantedLocation } from "@/hooks/useMyLocation";
 import type { SummitControl } from "@/hooks/useSummits";
+import { useReviews } from "@/hooks/useReviews";
 import { DifficultyBadge } from "./DifficultyBadge";
+import { useAuth } from "./AuthProvider";
 import { OreumArt } from "./OreumArt";
+import { ReviewSection } from "./ReviewSection";
 import { SummitButton } from "./SummitButton";
 import { primaryButton, secondaryButton } from "./ui";
 
@@ -68,9 +71,28 @@ export function OreumDetail({ oreums, reason, onClose, summits, onLogin }: Props
             </ol>
           </>
         ) : (
-          oreums[0] && <OreumInfo oreum={oreums[0]} reason={reason} titleId={titleId} from={from} summit={summit} />
+          oreums[0] && <SingleOreum oreum={oreums[0]} reason={reason} titleId={titleId} from={from} summit={summit} />
         )}
       </aside>
+    </>
+  );
+}
+
+/**
+ * 오름 하나만 열렸을 때: 정보 + 리뷰. 리뷰 상태는 여기서 불러와,
+ * 완등 버튼(리뷰가 있으면 취소 전에 "리뷰도 지워져요" 확인)과 리뷰 칸이 함께 씁니다.
+ */
+function SingleOreum(props: Omit<InfoProps, "compact" | "index">) {
+  const auth = useAuth();
+  const summited = Boolean(props.summit?.summits.byId.has(props.oreum.id));
+  const reviews = useReviews(props.oreum.id, auth.token, auth.email, summited);
+  // 리뷰를 다 불러오기 전에는 "모름"(undefined) — 있는 리뷰를 확인 없이 지우지 않게
+  const hasReview = reviews.status === "ready" ? reviews.mine !== null : undefined;
+  const summit = props.summit && { ...props.summit, hasReview };
+  return (
+    <>
+      <OreumInfo {...props} summit={summit} />
+      <ReviewSection reviews={reviews} loggedIn={Boolean(props.summit?.summits.loggedIn)} summited={summited} />
     </>
   );
 }
@@ -84,7 +106,8 @@ type InfoProps = {
   compact?: boolean;
   index?: number;
   titleId?: string;
-  summit?: { summits: SummitControl; onLogin: () => void };
+  /** hasReview: 이 오름에 내 리뷰가 있는지 (모르면 없음 — 묶음 카드) */
+  summit?: { summits: SummitControl; onLogin: () => void; hasReview?: boolean };
 };
 
 /** 오름 하나의 정보. 상세 하나일 때는 크게, 묶음일 때는 작게 씁니다. */
@@ -144,7 +167,7 @@ function OreumInfo({ oreum, reason, compact = false, index, titleId, from, summi
           {/* 완등 스탬프는 이름 바로 아래: 올랐는지가 이 오름에 대한 "나의" 첫 정보라서 */}
           {summit && (
             <div className="mt-3">
-              <SummitButton oreumId={oreum.id} summits={summit.summits} onLogin={summit.onLogin} />
+              <SummitButton oreumId={oreum.id} summits={summit.summits} onLogin={summit.onLogin} hasReview={summit.hasReview} />
             </div>
           )}
         </>

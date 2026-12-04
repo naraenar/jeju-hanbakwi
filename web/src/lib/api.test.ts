@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ChatKeyRejected, deleteMe, deleteSummit, fetchSummits, putSummit, fetchOreumCourses, fetchOreums, fetchSunTimes, postChat, toOreum, type OreumResponse } from "./api";
+import { ChatKeyRejected, deleteMe, deleteReview, deleteSummit, fetchMyReview, fetchReviews, saveReview, fetchSummits, putSummit, fetchOreumCourses, fetchOreums, fetchSunTimes, postChat, toOreum, type OreumResponse } from "./api";
 
 const DARANGSHI: OreumResponse = {
   id: 86, name: "다랑쉬", city: "제주시", region: "제주시 구좌읍", area: "동",
@@ -167,5 +167,54 @@ describe("완등 (fetchSummits · putSummit · deleteSummit)", () => {
     await expect(fetchSummits("old")).rejects.toThrow("다시 로그인");
     vi.stubGlobal("fetch", vi.fn(async () => { throw new TypeError("Failed to fetch"); }));
     await expect(putSummit("abc", 86)).rejects.toThrow("서버에 연결하지 못했어요");
+  });
+});
+
+describe("리뷰 (fetchReviews · fetchMyReview · saveReview · deleteReview)", () => {
+  const RAW = {
+    id: 7, oreum_id: 86, nickname: "오름산책러", profile_icon: "unicorn", body: "정상에서 본 분화구가 둥글어요.",
+    photos: ["https://x.supabase.co/storage/v1/object/public/review-photos/u/86/a.jpg"],
+    created_at: "2026-12-04T03:00:00+00:00", updated_at: "2026-12-04T03:00:00+00:00",
+  };
+
+  it("공개 목록을 화면 이름으로 바꾸고, 모르는 아이콘은 돌하르방", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify([RAW]))));
+    const [review] = await fetchReviews(86);
+    expect(review.oreumId).toBe(86);
+    expect(review.profileIcon).toBe("dolharubang");
+    expect(review.photos).toHaveLength(1);
+  });
+
+  it("내 리뷰가 없으면(404) null", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ detail: "아직 리뷰를 쓰지 않았어요." }), { status: 404 })));
+    await expect(fetchMyReview("abc", 86)).resolves.toBeNull();
+  });
+
+  it("저장은 multipart 로 글 · 남길 사진 · 새 사진을 보낸다", async () => {
+    const fetchMock = vi.fn(async () => new Response(JSON.stringify(RAW)));
+    vi.stubGlobal("fetch", fetchMock);
+    await saveReview("abc", 86, { body: "글입니다 열 글자 넘게", keep: ["https://k/1.jpg"], photos: [new Blob(["x"], { type: "image/jpeg" })] });
+    const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toMatch(/\/me\/reviews\/86$/);
+    expect(init.method).toBe("PUT");
+    expect(init.headers).toEqual({ Authorization: "Bearer abc" }); // Content-Type 은 브라우저가
+    const form = init.body as FormData;
+    expect(form.get("body")).toBe("글입니다 열 글자 넘게");
+    expect(form.getAll("keep")).toEqual(["https://k/1.jpg"]);
+    expect(form.getAll("photos")).toHaveLength(1);
+  });
+
+  it("서버의 한국어 오류 문구를 그대로 보여 준다", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ detail: "완등한 오름에만 리뷰를 쓸 수 있어요." }), { status: 409 })));
+    await expect(saveReview("abc", 86, { body: "열 글자 넘는 글입니다", keep: [], photos: [] })).rejects.toThrow("완등한 오름에만");
+  });
+
+  it("지우기는 DELETE", async () => {
+    const fetchMock = vi.fn(async () => new Response(null, { status: 204 }));
+    vi.stubGlobal("fetch", fetchMock);
+    await deleteReview("abc", 86);
+    const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toMatch(/\/me\/reviews\/86$/);
+    expect(init.method).toBe("DELETE");
   });
 });

@@ -4,6 +4,7 @@
 import type { ChatMessage, ChatReply } from "./chat";
 import type { Area, CourseLevel, Difficulty, Oreum } from "./oreum";
 import type { SunDayTimes, SunWeatherAt } from "./sun";
+import { reviewIcon, type Review } from "./reviews";
 import type { Summit } from "./summits";
 
 /** 서버 주소. web/.env.local 의 NEXT_PUBLIC_API_URL (없으면 로컬 서버) */
@@ -230,4 +231,93 @@ export async function putSummit(token: string, oreumId: number): Promise<Summit>
 /** 완등 취소 (DELETE /me/summits/{id}) */
 export async function deleteSummit(token: string, oreumId: number): Promise<void> {
   await authRequest(`/me/summits/${oreumId}`, token, "DELETE");
+}
+
+// ---------- 리뷰 (docs/api.md 의 리뷰) ----------
+type ReviewResponse = {
+  id: number;
+  oreum_id: number;
+  nickname: string;
+  profile_icon: string;
+  body: string;
+  photos: string[];
+  created_at: string;
+  updated_at: string;
+};
+
+const toReview = (r: ReviewResponse): Review => ({
+  id: r.id,
+  oreumId: r.oreum_id,
+  nickname: r.nickname,
+  profileIcon: reviewIcon(r.profile_icon),
+  body: r.body,
+  photos: r.photos ?? [],
+  createdAt: r.created_at,
+  updatedAt: r.updated_at,
+});
+
+/** 서버가 준 한국어 오류(detail)가 있으면 그 문구를, 없으면 상태 번호로 */
+async function errorMessage(res: Response, fallback: string): Promise<string> {
+  try {
+    const body = (await res.json()) as { detail?: unknown };
+    if (typeof body.detail === "string") return body.detail;
+  } catch {
+    // 본문이 JSON 이 아니면 아래 문구
+  }
+  return `${fallback} (${res.status})`;
+}
+
+/** 그 오름의 리뷰 (GET /oreums/{id}/reviews, 로그인 없이, 최신순) */
+export async function fetchReviews(oreumId: number): Promise<Review[]> {
+  const body = await getJson<ReviewResponse[]>(`/oreums/${oreumId}/reviews`);
+  return body.map(toReview);
+}
+
+/** 그 오름에 내가 쓴 리뷰 (GET /me/reviews/{id}). 아직 안 썼으면 null */
+export async function fetchMyReview(token: string, oreumId: number): Promise<Review | null> {
+  let res: Response;
+  try {
+    res = await fetch(`${API_URL}/me/reviews/${oreumId}`, { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" });
+  } catch {
+    throw new Error("서버에 연결하지 못했어요. 잠시 뒤 다시 시도해 주세요.");
+  }
+  if (res.status === 404) return null;
+  if (res.status === 401) throw new Error("서버가 로그인 정보를 확인하지 못했어요. 다시 로그인해 주세요.");
+  if (!res.ok) throw new Error(await errorMessage(res, "리뷰를 불러오지 못했어요"));
+  return toReview((await res.json()) as ReviewResponse);
+}
+
+export type ReviewDraft = {
+  body: string;
+  /** 남길 기존 사진 주소 */
+  keep: string[];
+  /** 새로 올릴 사진 (화면에서 줄인 JPEG) */
+  photos: Blob[];
+};
+
+/**
+ * 리뷰 쓰기 · 고치기 (PUT /me/reviews/{id}, multipart/form-data).
+ * 서버의 규칙 위반(422) · 완등 안 함(409) · 사진 올리기 실패(502)는 서버 문구를 그대로 던집니다.
+ */
+export async function saveReview(token: string, oreumId: number, draft: ReviewDraft): Promise<Review> {
+  const form = new FormData();
+  form.append("body", draft.body);
+  draft.keep.forEach((url) => form.append("keep", url));
+  draft.photos.forEach((photo, i) => form.append("photos", photo, `photo-${i + 1}.jpg`));
+  let res: Response;
+  try {
+    // Content-Type 은 적지 않습니다: 브라우저가 multipart 경계(boundary)와 함께 알아서 붙입니다.
+    res = await fetch(`${API_URL}/me/reviews/${oreumId}`, { method: "PUT", headers: { Authorization: `Bearer ${token}` }, body: form });
+  } catch {
+    throw new Error("서버에 연결하지 못했어요. 잠시 뒤 다시 시도해 주세요.");
+  }
+  if (res.status === 401) throw new Error("서버가 로그인 정보를 확인하지 못했어요. 다시 로그인해 주세요.");
+  if (res.status === 413) throw new Error("사진이 너무 커서 보내지 못했어요. 사진 수를 줄여 주세요.");
+  if (!res.ok) throw new Error(await errorMessage(res, "리뷰를 저장하지 못했어요"));
+  return toReview((await res.json()) as ReviewResponse);
+}
+
+/** 리뷰 지우기 (DELETE /me/reviews/{id}) */
+export async function deleteReview(token: string, oreumId: number): Promise<void> {
+  await authRequest(`/me/reviews/${oreumId}`, token, "DELETE");
 }
