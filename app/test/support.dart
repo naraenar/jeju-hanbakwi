@@ -234,13 +234,67 @@ class FakeApi extends ApiClient {
     if (fail || reviewFail) throw const ApiException('서버가 오류를 돌려줬어요 (500). 잠시 뒤 다시 시도해 주세요.', statusCode: 500);
     return [for (final r in myReviews) Review.fromJson(r)];
   }
+
+  /// 남이 쓴 리뷰 (공개 목록에 내 리뷰와 함께 나옴)
+  List<Map<String, dynamic>> otherReviews = [];
+
+  /// 마지막으로 보낸 쓰기 · 고치기
+  ReviewDraft? lastDraft;
+  final List<String> reviewCalls = [];
+
+  @override
+  Future<List<Review>> getReviews(int oreumId) async {
+    if (fail || reviewFail) throw _down;
+    return [for (final r in [...myReviews, ...otherReviews]) if (r['oreum_id'] == oreumId) Review.fromJson(r)];
+  }
+
+  @override
+  Future<Review?> getMyReview(String token, int oreumId) async {
+    if (fail || reviewFail) throw _down;
+    for (final r in myReviews) {
+      if (r['oreum_id'] == oreumId) return Review.fromJson(r);
+    }
+    return null;
+  }
+
+  @override
+  Future<Review> saveReview(String token, int oreumId, ReviewDraft draft) async {
+    reviewCalls.add('PUT $oreumId');
+    lastDraft = draft;
+    if (reviewFail) throw const ApiException('사진을 올리지 못했어요. 잠시 뒤 다시 시도해 주세요.', statusCode: 502);
+    if (!summits.any((s) => s.oreumId == oreumId)) {
+      throw const ApiException('완등한 오름에만 리뷰를 쓸 수 있어요.', statusCode: 409);
+    }
+    final old = myReviews.where((r) => r['oreum_id'] == oreumId).firstOrNull;
+    final saved = {
+      ...reviewJson(id: 100 + oreumId, oreumId: oreumId, body: draft.body),
+      'photos': [...draft.keep, for (var i = 0; i < draft.photos.length; i++) 'https://x/new-${i + 1}.jpg'],
+      if (old != null) 'updated_at': '2026-12-05T03:00:00+00:00',
+    };
+    myReviews = old == null ? [saved, ...myReviews] : [for (final r in myReviews) r == old ? saved : r];
+    return Review.fromJson(saved);
+  }
+
+  @override
+  Future<void> deleteReview(String token, int oreumId) async {
+    reviewCalls.add('DELETE $oreumId');
+    if (reviewFail) throw const ApiException('서버가 오류를 돌려줬어요 (500). 잠시 뒤 다시 시도해 주세요.', statusCode: 500);
+    myReviews = [for (final r in myReviews) if (r['oreum_id'] != oreumId) r];
+  }
 }
 
 /// 서버가 돌려주는 리뷰 하나 (docs/api.md 의 Review 모양)
-Map<String, dynamic> reviewJson({int id = 7, int oreumId = 120, String body = '억새가 바람에 반짝여요.', List<String> photos = const []}) => {
+Map<String, dynamic> reviewJson({
+  int id = 7,
+  int oreumId = 120,
+  String body = '억새가 바람에 반짝여요.',
+  List<String> photos = const [],
+  String nickname = '오름왕',
+}) =>
+    {
       'id': id,
       'oreum_id': oreumId,
-      'nickname': '오름왕',
+      'nickname': nickname,
       'profile_icon': 'camellia',
       'body': body,
       'photos': photos,
@@ -395,3 +449,12 @@ class FakeDeleteApi extends FakeApi {
 }
 
 const testUser = AuthUser(email: 'tester@example.com', token: 'test-token', metadata: {'nickname': '오름왕', 'profile_icon': 'camellia'});
+
+/// 1×1 투명 PNG (사진 고르기를 흉내 낼 때)
+const transparentPng = <int>[
+  0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0x00, 0x00, 0x00, 0x0D, 0x49, 0x48, 0x44, 0x52, //
+  0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01, 0x08, 0x06, 0x00, 0x00, 0x00, 0x1F, 0x15, 0xC4,
+  0x89, 0x00, 0x00, 0x00, 0x0D, 0x49, 0x44, 0x41, 0x54, 0x78, 0x9C, 0x63, 0x00, 0x01, 0x00, 0x00,
+  0x05, 0x00, 0x01, 0x0D, 0x0A, 0x2D, 0xB4, 0x00, 0x00, 0x00, 0x00, 0x49, 0x45, 0x4E, 0x44, 0xAE,
+  0x42, 0x60, 0x82,
+];

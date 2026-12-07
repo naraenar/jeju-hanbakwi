@@ -8,6 +8,7 @@ import 'package:http/testing.dart';
 import 'package:jeju_hanbakwi/api/api_client.dart';
 import 'package:jeju_hanbakwi/config.dart';
 import 'package:jeju_hanbakwi/models/oreum.dart';
+import 'package:jeju_hanbakwi/models/review.dart';
 import 'package:jeju_hanbakwi/models/sun_times.dart';
 
 import 'support.dart';
@@ -205,5 +206,45 @@ void main() {
       api.getSummits('old'),
       throwsA(isA<ApiException>().having((e) => e.message, 'message', '서버가 로그인 정보를 확인하지 못했어요. 다시 로그인해 주세요.')),
     );
+  });
+
+  test('리뷰: 공개 목록, 내 리뷰(404 는 null), 쓰기는 multipart(글 · 남길 사진 · 새 사진), 규칙 위반은 서버 문구', () async {
+    final seen = <http.BaseRequest>[];
+    var putStatus = 200;
+    final api = ApiClient(
+      baseUrl: 'http://fake',
+      client: MockClient.streaming((req, body) async {
+        seen.add(req);
+        final bytes = await body.toBytes();
+        http.Response res;
+        if (req.url.path == '/oreums/86/reviews') {
+          res = jsonResponse([reviewJson(oreumId: 86)]);
+        } else if (req.method == 'GET') {
+          res = jsonResponse({'detail': '아직 리뷰를 쓰지 않았어요.'}, 404);
+        } else if (req.method == 'DELETE') {
+          res = http.Response('', 204);
+        } else {
+          // 보낸 본문에 칸 이름이 들어 있는지 확인
+          final text = latin1.decode(bytes);
+          expect(text, contains('name="body"'));
+          expect('name="keep"'.allMatches(text).length, 2);
+          expect(text, contains('name="photos"; filename="photo-1.jpg"'));
+          res = putStatus == 200 ? jsonResponse(reviewJson(oreumId: 86)) : jsonResponse({'detail': '리뷰는 10~500자로 써 주세요.'}, putStatus);
+        }
+        return http.StreamedResponse(Stream.value(res.bodyBytes), res.statusCode);
+      }),
+    );
+    expect((await api.getReviews(86)).single.oreumId, 86);
+    expect(await api.getMyReview('t', 86), isNull);
+    const draft = ReviewDraft(body: '억새가 바람에 반짝여요.', keep: ['https://x/a.jpg', 'https://x/b.jpg'], photos: [[0xff, 0xd8, 0xff]]);
+    expect((await api.saveReview('t', 86, draft)).body, '억새가 바람에 반짝여요.');
+    expect((seen.last.method, seen.last.headers['Authorization']), ('PUT', 'Bearer t'));
+    putStatus = 422;
+    await expectLater(
+      api.saveReview('t', 86, draft),
+      throwsA(isA<ApiException>().having((e) => e.message, 'message', '리뷰는 10~500자로 써 주세요.')),
+    );
+    await api.deleteReview('t', 86);
+    expect(seen.last.url.path, '/me/reviews/86');
   });
 }

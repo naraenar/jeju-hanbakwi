@@ -62,6 +62,36 @@ class MyReviewsController extends ChangeNotifier with SafeNotifier {
     notifyListeners();
   }
 
+  /// 고치기 · 지우기 중이면 true (버튼을 막음)
+  bool busy = false;
+
+  /// 리뷰 관리에서 고치기. 실패하면 문구, 성공하면 null (목록의 그 자리를 바꿈)
+  Future<String?> save(int oreumId, ReviewDraft draft) => _work(() async {
+        final saved = await api.saveReview(auth.token!, oreumId, draft);
+        list = [for (final r in list) r.oreumId == oreumId ? saved : r];
+      });
+
+  /// 리뷰 관리에서 지우기. 실패하면 문구, 성공하면 null (목록에서 뺌)
+  Future<String?> remove(int oreumId) => _work(() async {
+        await api.deleteReview(auth.token!, oreumId);
+        list = [for (final r in list) if (r.oreumId != oreumId) r];
+      });
+
+  Future<String?> _work(Future<void> Function() job) async {
+    if (auth.token == null) return '로그인한 뒤에 할 수 있어요.';
+    busy = true;
+    notifyListeners();
+    try {
+      await job();
+      return null;
+    } on ApiException catch (e) {
+      return e.message;
+    } finally {
+      busy = false;
+      notifyListeners();
+    }
+  }
+
   @override
   void dispose() {
     auth.removeListener(_onAuth);

@@ -17,6 +17,7 @@ dependencies:
   # 서버(api)를 부르는 데 씁니다. 부르는 곳은 lib/api/api_client.dart 한 곳뿐입니다.
   http: ^1.6.0
   # 버튼 · 시트 · 탭 같은 머티리얼 부품. Flutter 3.47 부터 flutter/material.dart 대신 이 패키지를 씁니다.
+  image_picker: ^1.2.4
   material_ui: ^1.11.1
   # 챗봇의 오늘 쓴 질문 수 · 본인 Gemini 키를 기기에 적어 둡니다. 부르는 곳은 lib/storage/chat_store.dart 한 곳뿐입니다.
   shared_preferences: ^2.5.6

@@ -124,6 +124,66 @@ class ApiClient {
     return [for (final r in json) Review.fromJson(r as Map<String, dynamic>)];
   }
 
+  /// 그 오름의 리뷰 (GET /oreums/{id}/reviews, 로그인 없이, 최신순)
+  Future<List<Review>> getReviews(int oreumId) async {
+    final json = await _get('/oreums/$oreumId/reviews') as List;
+    return [for (final r in json) Review.fromJson(r as Map<String, dynamic>)];
+  }
+
+  /// 그 오름에 내가 쓴 리뷰 (GET /me/reviews/{id}). 아직 안 썼으면(404) null
+  Future<Review?> getMyReview(String token, int oreumId) async {
+    try {
+      return Review.fromJson(await _auth('GET', '/me/reviews/$oreumId', token) as Map<String, dynamic>);
+    } on ApiException catch (e) {
+      if (e.statusCode == 404) return null;
+      rethrow;
+    }
+  }
+
+  /// 리뷰 쓰기 · 고치기 (PUT /me/reviews/{id}, multipart/form-data — 사진 파일을 함께 보내서).
+  /// 규칙 위반(422) · 완등 안 함(409) · 사진 올리기 실패(502)는 서버 문구를 그대로 던집니다 (웹 saveReview 와 같음)
+  Future<Review> saveReview(String token, int oreumId, ReviewDraft draft) async {
+    final request = http.MultipartRequest('PUT', Uri.parse('$baseUrl/me/reviews/$oreumId'))
+      ..headers.addAll({'Accept': 'application/json', 'Authorization': 'Bearer $token'})
+      ..fields['body'] = draft.body;
+    // 같은 이름(keep)을 여러 번 보내야 해서 fields(지도) 대신 files 처럼 하나씩 붙입니다
+    for (final url in draft.keep) {
+      request.files.add(http.MultipartFile.fromString('keep', url));
+    }
+    for (var i = 0; i < draft.photos.length; i++) {
+      // 사진 종류는 서버가 파일 앞부분(JPEG · PNG · WebP 표시)으로 확인합니다
+      request.files.add(http.MultipartFile.fromBytes('photos', draft.photos[i], filename: 'photo-${i + 1}.jpg'));
+    }
+    final http.Response response;
+    try {
+      // 사진을 올리느라 오래 걸릴 수 있어 60초까지
+      response = await http.Response.fromStream(await _client.send(request).timeout(const Duration(seconds: 60)));
+    } catch (_) {
+      throw const ApiException('서버에 연결하지 못했어요. 잠시 뒤 다시 시도해 주세요.');
+    }
+    if (response.statusCode == 401) {
+      throw const ApiException('서버가 로그인 정보를 확인하지 못했어요. 다시 로그인해 주세요.', statusCode: 401);
+    }
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      throw ApiException(_detail(response) ?? '리뷰를 올리지 못했어요 (${response.statusCode}).', statusCode: response.statusCode);
+    }
+    return Review.fromJson(_decode(response) as Map<String, dynamic>);
+  }
+
+  /// 내 리뷰 지우기 (DELETE /me/reviews/{id}). 사진도 서버가 함께 지웁니다
+  Future<void> deleteReview(String token, int oreumId) => _auth('DELETE', '/me/reviews/$oreumId', token);
+
+  /// 서버가 준 한국어 오류(detail)가 있으면 그 문구
+  String? _detail(http.Response response) {
+    try {
+      final body = jsonDecode(utf8.decode(response.bodyBytes));
+      if (body is Map && body['detail'] is String) return body['detail'] as String;
+    } catch (_) {
+      // 본문이 JSON 이 아니면 null
+    }
+    return null;
+  }
+
   /// 로그인이 필요한 주소(/me/...)를 부릅니다. 사람은 토큰으로만 정합니다 (웹 lib/api.ts 의 authRequest 와 같은 문구)
   Future<dynamic> _auth(String method, String path, String token) async {
     final http.Response response;

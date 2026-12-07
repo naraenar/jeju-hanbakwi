@@ -13,6 +13,7 @@ import '../theme.dart';
 import 'difficulty_badge.dart';
 import 'felt_paint.dart';
 import 'oreum_art.dart';
+import 'review_section.dart';
 import 'summit_button.dart';
 
 /// 아래에서 올라오는 상세 시트를 엽니다. 닫히면(끌어내리기 · 바깥 누르기) Future 가 끝납니다.
@@ -69,7 +70,8 @@ class _OreumDetailState extends State<OreumDetail> {
     final many = oreums.length > 1;
     return ListView(
       controller: widget.scrollController,
-      padding: const EdgeInsets.fromLTRB(20, 0, 20, 28),
+      // 리뷰를 쓸 때 올라온 자판에 칸이 가리지 않게 아래 여백을 자판 높이만큼 늘립니다
+      padding: EdgeInsets.fromLTRB(20, 0, 20, 28 + MediaQuery.viewInsetsOf(context).bottom),
       children: many
           ? [
               Text('이 근처 오름 ${oreums.length}곳', style: displayText(AppText.title)),
@@ -166,6 +168,8 @@ class OreumInfo extends StatelessWidget {
         if (!compact) ...[
           const SizedBox(height: 16),
           SummitButton(oreumId: oreum.id),
+          // 리뷰 칸 (웹과 같은 자리: 완등 버튼 아래. 묶음의 작은 카드에는 넣지 않음)
+          ReviewSection(oreumId: oreum.id),
         ],
         // 묶음의 작은 카드는 길찾기를 맨 아래에 (상세 하나일 때는 소재지 옆, 웹과 같음)
         if (compact) ...[

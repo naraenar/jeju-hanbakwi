@@ -120,6 +120,31 @@ class Brand {
     cancelNo: '그대로 두기',
   );
 
+  /// 오름 리뷰 (웹 brand.ts 의 review — 상세의 리뷰 칸 · 마이 메뉴 리뷰 관리)
+  static const review = (
+    title: '리뷰',
+    write: '리뷰 쓰기',
+    edit: '고치기',
+    remove: '지우기',
+    removeAsk: '내 리뷰를 지울까요? 사진도 함께 지워져요.',
+    removeYes: '지우기',
+    removeNo: '취소',
+    needLogin: '로그인하고 완등하면 리뷰를 쓸 수 있어요.',
+    needSummit: '완등하면 리뷰를 쓸 수 있어요.',
+    empty: '아직 리뷰가 없어요. 다녀온 이야기를 처음으로 남겨 보세요.',
+    loading: '리뷰를 불러오는 중…',
+    retry: '다시 불러오기',
+    mine: '내 리뷰',
+    edited: '고침',
+    placeholder: '오름은 어땠나요? 길 · 풍경 · 준비물 이야기를 들려주세요.',
+    addPhoto: '사진 추가',
+    removePhoto: '사진 빼기',
+    preparing: '사진 줄이는 중…',
+    save: '올리기',
+    saving: '올리는 중…',
+    cancel: '취소',
+  );
+
   /// "2026년 12월 4일 완등"
   static String summitDoneOn(String date) => '$date 완등';
 

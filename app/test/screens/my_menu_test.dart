@@ -187,7 +187,8 @@ void main() {
     expect(find.text('12월 4일'), findsOneWidget);
     await tester.tap(find.text('새별'));
     await tester.pumpAndSettle();
-    expect(find.text('억새가 바람에 반짝여요.'), findsNothing);
+    // 리뷰 관리 화면은 닫히고 (상세의 리뷰 칸에는 그 리뷰가 보임)
+    expect(find.widgetWithText(AppBar, Brand.myMenu.reviews), findsNothing);
     expect(find.text('길찾기'), findsOneWidget);
   });
 
