@@ -95,7 +95,7 @@ export function SunSpots({ plan, time, weather, tempC, weatherLabel, spots, alte
       <div className="relative flex flex-col-reverse items-start gap-1 sm:flex-row sm:items-end sm:gap-3">
         <Dolharubang waving talking onDark={dark} width={112} className="ml-4 h-auto w-[64px] shrink-0 sm:ml-0 sm:w-[88px] md:w-[112px]" />
 
-        <div className="felt stitch-soil relative w-full min-w-0 rounded-card bg-white p-3.5 sm:mb-2 sm:w-auto sm:flex-1 md:max-w-[600px] md:p-5">
+        <div className="felt stitch-soil relative w-full min-w-0 rounded-card bg-white p-3.5 sm:mb-2 sm:w-auto sm:flex-1 md:max-w-[700px] md:p-5">
           {/* 말풍선 꼬리: 돌하르방 얼굴 쪽 (휴대폰은 아래, 넓은 화면은 왼쪽) */}
           <svg aria-hidden="true" viewBox="0 0 14 20" className="absolute -bottom-[14px] left-12 h-5 w-[14px] -rotate-90 sm:hidden">
             <path d="M14 0 L1 12 Q0 13 1.5 13.6 L14 20 Z" fill="#fff" />

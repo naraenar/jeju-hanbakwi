@@ -69,7 +69,7 @@ export function SunGuide({ kind, time, minutesLeft, oreum, onOpen, onClose }: Pr
         </div>
 
         {/* 말풍선: 흰 펠트 + 흙빛 바느질. 캐릭터 얼굴 쪽으로 삼각형 꼬리 (휴대폰은 아래, 넓은 화면은 왼쪽) */}
-        <div className="felt stitch-soil relative min-w-0 flex-1 rounded-card bg-white p-3.5 sm:mb-4 md:mb-8 md:max-w-[620px] md:p-5">
+        <div className="felt stitch-soil relative min-w-0 flex-1 rounded-card bg-white p-3.5 sm:mb-4 md:mb-8 md:max-w-[720px] md:p-5">
           <svg aria-hidden="true" viewBox="0 0 14 20" className="absolute -bottom-[14px] left-8 h-5 w-[14px] -rotate-90 sm:hidden">
             <path d="M14 0 L1 12 Q0 13 1.5 13.6 L14 20 Z" fill="#fff" />
           </svg>

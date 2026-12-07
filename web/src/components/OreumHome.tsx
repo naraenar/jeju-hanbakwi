@@ -101,7 +101,7 @@ export function OreumHome({ forceStatus, sunPreview, spotsPreview, nowClock = "1
     <>
       <SiteHeader />
 
-      <main className="mx-auto max-w-[1200px] space-y-10 px-4 pb-16 pt-8 md:px-6 md:pt-12">
+      <main className="mx-auto max-w-[1440px] space-y-10 px-4 pb-16 pt-8 md:px-6 md:pt-12">
         {/* 대표 메시지 */}
         <section className="flex flex-col items-center gap-3 text-center">
           <h1 className="font-display text-display-sm text-soil-900 md:text-display">{BRAND.greeting}</h1>

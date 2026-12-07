@@ -8,7 +8,7 @@ import { OreumMark } from "./OreumLogo";
 export function SiteHeader() {
   return (
     <header className="felt sticky top-0 z-30 bg-white">
-      <div className="mx-auto flex h-16 max-w-[1200px] items-center gap-2 px-4 md:px-6">
+      <div className="mx-auto flex h-16 max-w-[1440px] items-center gap-2 px-4 md:px-6">
         {/* 로고를 누르면 첫 화면으로 (마이페이지에서 돌아갈 길) */}
         <Link href="/" className="flex items-center gap-2" aria-label={`${BRAND.name} 첫 화면`}>
           <OreumMark size={40} />
