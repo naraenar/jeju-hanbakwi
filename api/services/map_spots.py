@@ -14,6 +14,16 @@ from services.oreums import get_oreum
 LIMITS = {"tag": 20, "title": 40, "body": 160, "tip": 40}
 TEXT_KEYS = list(LIMITS)
 
+# 관리자가 고른 그림 = 이 추천의 주제. AI 초안의 이름표 · 제목 · 설명이 모두 이 낱말을 중심으로 쓰이게 합니다
+ART_TOPIC = {
+    "grass": "억새",
+    "horse": "조랑말",
+    "camellia": "동백꽃",
+    "canola": "유채꽃",
+    "crater": "분화구",
+    "plane": "비행기 이착륙 구경",
+}
+
 # AI 에게 그림 뜻을 알려 주는 말 (그림과 맞는 문구를 쓰라고)
 ART_MEANING = {
     "grass": "오름 곁에 바람에 흔들리는 억새 그림이 있어요. 억새 · 가을 산책 느낌으로.",
@@ -102,9 +112,12 @@ SYSTEM = (
     "너는 제주 오름 소개 서비스 '오롬'의 지도 카드 문구를 쓰는 사람이야. "
     "주어진 오름 정보에 있는 사실만 쓰고, 없는 시설 · 거리 · 시간을 지어내지 마. "
     "다정한 해요체로, 초보 여행자가 가 보고 싶게 써. "
+    # 예시를 한 주제(예: 억새)로만 들면 AI 가 고른 주제와 상관없이 그쪽으로 쏠려서, 주제 자리를 비워 둔 틀로 보여 줍니다
+    "요청마다 '추천 주제'가 있어. 관리자가 직접 고른 주제이니 꼭 따르고, tag · title · body 모두 그 주제를 중심으로 써. "
+    "지도에 그려진 그림 이야기(예: '그림이 있는')는 문구에 쓰지 말고, 실제 오름에서 보고 걷는 것처럼 써. "
     'JSON 하나로만 답해: {"tag": "...", "title": "...", "body": "...", "tip": "..."} '
-    f"tag 는 {LIMITS['tag']}자 안의 짧은 이름표(예: 억새 산책 추천), "
-    f"title 은 {LIMITS['title']}자 안(예: 용눈이오름에 억새 보러 가요), "
+    f"tag 는 {LIMITS['tag']}자 안의 짧은 이름표(틀: '<주제> 산책 추천'), "
+    f"title 은 {LIMITS['title']}자 안, 주제 낱말을 꼭 넣어서(틀: '<오름 이름>에 <주제> 보러 가요'), "
     f"body 는 {LIMITS['body']}자 안의 두 문장, "
     f"tip 은 {LIMITS['tip']}자 안의 걷기 한마디(예: 완만한 길이라 왕복 1시간쯤이에요)."
 )
@@ -112,7 +125,9 @@ SYSTEM = (
 
 def draft_prompt(art: str, oreum: dict) -> str:
     """AI 에게 주는 오름 정보. DB 에 있는 것만 줍니다(지어내지 않게)"""
+    topic = ART_TOPIC[art]
     lines = [
+        f"추천 주제: {topic}. 이름표 · 제목 · 설명 모두 '{topic}' 이야기를 중심으로 써 줘.",
         ART_MEANING[art],
         f"오름 이름: {oreum['name']}",
         f"지역: {oreum['region']} ({oreum['area']}쪽)",

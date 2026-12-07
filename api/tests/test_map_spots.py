@@ -145,3 +145,18 @@ def test_crater_is_a_spot_art(client, repo):
     login_as(OWNER)
     res = client.post("/admin/map-spots", json=spot(art="crater", title="분화구 둘레 걸어요"))
     assert res.status_code == 201 and res.json()["art"] == "crater"
+
+
+def test_draft_prompt_follows_chosen_art(client, repo):
+    """AI 초안은 고른 그림(주제)을 따라 씁니다: 요청 첫 줄에 주제, 시스템 예시는 한 주제(억새)에 쏠리지 않게."""
+    asked = {}
+
+    def fake_gemini(system, contents):
+        asked["system"], asked["prompt"] = system, contents[0]["parts"][0]["text"]
+        return {"text": '{"tag": "분화구 산책 추천", "title": "새별오름에 분화구 보러 가요", "body": "둘레를 걸어요.", "tip": "왕복 40분"}', "sources": []}
+
+    main.app.dependency_overrides[get_chat_model] = lambda: fake_gemini
+    login_as(OWNER)
+    assert client.post("/admin/map-spots/draft", json={"art": "crater", "oreum_id": 224}).status_code == 200
+    assert asked["prompt"].startswith("추천 주제: 분화구.")
+    assert "억새" not in asked["system"]
