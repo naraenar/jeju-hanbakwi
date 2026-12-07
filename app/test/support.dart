@@ -37,7 +37,6 @@ Map<String, dynamic> oreumJson({
       'relative_height': 227.0,
       'area_m2': 800463.0,
       'shape': '원형',
-      'summary': '오름의 여왕, 깊고 둥근 분화구',
       'description': '긴 소개 글',
       'image_url': null,
       'image_credit': null,

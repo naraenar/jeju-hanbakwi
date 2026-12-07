@@ -46,7 +46,6 @@ class Oreum {
     required this.difficulty,
     required this.trailKm,
     required this.minutes,
-    required this.summary,
     required this.description,
     required this.imageUrl,
     required this.imageCredit,
@@ -88,8 +87,6 @@ class Oreum {
   final double trailKm;
   final int minutes;
 
-  /// 한 줄 소개 (없으면 빈 글자)
-  final String summary;
   final String description;
   final String? imageUrl;
   final String? imageCredit;
@@ -122,7 +119,6 @@ class Oreum {
         difficulty: Difficulty.parse(j['difficulty']),
         trailKm: _toDouble(j['trail_km']),
         minutes: (j['minutes'] as num? ?? 0).toInt(),
-        summary: _toStr(j['summary']),
         description: _toStr(j['description']),
         imageUrl: j['image_url'] as String?,
         imageCredit: j['image_credit'] as String?,

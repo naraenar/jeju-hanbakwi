@@ -148,12 +148,8 @@ class OreumInfo extends StatelessWidget {
           Text('거리·시간은 높이와 넓이로 어림한 값이에요.',
               maxLines: 1, overflow: TextOverflow.ellipsis, style: bodyText(AppText.caption, color: AppColors.soil600)),
         ],
-        if (oreum.summary.isNotEmpty) ...[
-          SizedBox(height: compact ? 12 : 16),
-          Text(oreum.summary, style: displayText(AppText.cardTitle)),
-        ],
         if (!compact) ...[
-          SizedBox(height: oreum.summary.isNotEmpty ? 4 : 12),
+          const SizedBox(height: 12),
           Text(oreum.description, style: bodyText(AppText.body)),
           if (note != null) ...[
             const SizedBox(height: 4),
