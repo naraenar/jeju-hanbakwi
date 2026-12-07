@@ -24,12 +24,13 @@ type Props = {
 };
 
 export function SummitButton({ oreumId, summits, onLogin, compact = false, hasReview }: Props) {
-  const size = compact ? "h-10 text-caption" : "h-11 text-body";
+  // 길찾기 버튼(primaryButton)과 같은 크기 · 펠트 · 안쪽 점선 바느질로 맞춥니다
+  const size = compact ? "h-11 text-body" : "h-13 text-card-title";
   const [asking, setAsking] = useState(false);
 
   if (!summits.loggedIn) {
     return (
-      <button type="button" onClick={onLogin} className={`${secondaryButton} ${size} w-full`}>
+      <button type="button" onClick={onLogin} className={`felt stitch-soil stitch-sm flex ${size} w-full items-center justify-center gap-2 rounded-pill bg-white font-display text-soil-800 transition-transform hover:bg-soil-100 active:scale-95`}>
         <LogIn size={16} aria-hidden="true" />
         {text.login}
       </button>
@@ -92,11 +93,9 @@ export function SummitButton({ oreumId, summits, onLogin, compact = false, hasRe
         onClick={() => (done && hasReview !== false ? setAsking(true) : summits.toggle(oreumId))}
         disabled={busy}
         aria-pressed={done}
-        // 완등하면 빨간 깃발 도장(동백꽃 빨강), 아니면 점선 테두리의 빈 도장 칸
-        className={`flex ${size} w-full items-center justify-center gap-2 rounded-pill border-2 font-display transition-colors disabled:opacity-60 ${
-          done
-            ? "felt border-camellia bg-camellia text-white hover:bg-camellia-light"
-            : "border-dashed border-soil-400 bg-white text-soil-800 hover:border-camellia hover:text-camellia"
+        // 완등하면 빨간 깃발 도장(동백꽃 빨강, 흰 실), 아니면 흰 펠트(흙빛 실)의 빈 도장 칸
+        className={`felt stitch-sm flex ${size} w-full items-center justify-center gap-2 rounded-pill font-display transition-transform active:scale-95 disabled:opacity-60 ${
+          done ? "stitch bg-camellia text-white hover:bg-camellia-light" : "stitch-soil bg-white text-soil-800 hover:text-camellia"
         }`}
       >
         <Flag size={compact ? 16 : 18} strokeWidth={2.5} aria-hidden="true" className={done ? "fill-white" : ""} />
