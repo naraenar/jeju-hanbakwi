@@ -53,7 +53,8 @@ export function ChatBot({ onOpen, detailOpen = false }: Props) {
         <section
           role="dialog"
           aria-label={BRAND.chat.title}
-          className="felt-pop stitch-soil animate-slide-up fixed inset-x-2 bottom-2 z-50 flex h-[min(640px,calc(100dvh-16px))] flex-col rounded-card bg-cream md:inset-x-auto md:bottom-6 md:right-6 md:w-[400px]"
+          // 넓은 화면은 버튼과 같은 자리(오른쪽 아래 32px)에서, 조금 더 넓고 높게 엽니다
+          className="felt-pop stitch-soil animate-slide-up fixed inset-x-2 bottom-2 z-50 flex h-[min(640px,calc(100dvh-16px))] flex-col rounded-card bg-cream md:inset-x-auto md:bottom-8 md:right-8 md:h-[min(760px,calc(100dvh-64px))] md:w-[480px]"
         >
           <header className="flex items-center gap-2 border-b-2 border-dashed border-soil-200 px-4 py-3">
             <Dolharubang width={28} talking />
