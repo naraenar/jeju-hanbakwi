@@ -141,6 +141,38 @@ export function filterAdminOreums(list: AdminOreum[], query: string, onlyHidden:
   });
 }
 
+/** 관리자 오름 목록 한 쪽에 보이는 줄 수 */
+export const ADMIN_PAGE_SIZE = 15;
+
+/**
+ * 목록을 쪽으로 나눠 page 번째 쪽(1부터)만 돌려줍니다.
+ * 찾기 · 숨기기로 목록이 줄어 page 가 끝을 넘으면 마지막 쪽으로 맞춥니다. 빈 목록도 1쪽짜리.
+ */
+export function pageOf<T>(list: T[], page: number, size = ADMIN_PAGE_SIZE): { items: T[]; page: number; pages: number } {
+  const pages = Math.max(1, Math.ceil(list.length / size));
+  const current = Math.min(Math.max(1, page), pages);
+  return { items: list.slice((current - 1) * size, current * size), page: current, pages };
+}
+
+/**
+ * 쪽 버튼에 보일 번호들. 쪽이 많으면(368곳 ÷ 15 = 25쪽) 다 늘어놓지 않고
+ * 첫 쪽 · 끝 쪽 · 지금 쪽 앞뒤 2쪽만 두고, 건너뛴 곳은 "…" 로 표시합니다.
+ */
+export function pageNumbers(page: number, pages: number): (number | "…")[] {
+  const keep = new Set([1, pages]);
+  for (let n = page - 2; n <= page + 2; n++) if (n >= 1 && n <= pages) keep.add(n);
+  const sorted = [...keep].sort((a, b) => a - b);
+  const result: (number | "…")[] = [];
+  sorted.forEach((n, i) => {
+    const gap = i > 0 ? n - sorted[i - 1] : 1;
+    // 한 쪽만 빠졌으면 "…" 대신 그 번호를 그대로 (… 가 숫자 하나보다 쓸모없어서)
+    if (gap === 2) result.push(n - 1);
+    else if (gap > 2) result.push("…");
+    result.push(n);
+  });
+  return result;
+}
+
 /** 행정시를 바꾸면 지역 앞머리도 함께 바꿉니다 (서버는 지역이 행정시로 시작하는지 봄) */
 export function changeCity(form: OreumForm, city: string): OreumForm {
   const region = form.region.startsWith(form.city) ? city + form.region.slice(form.city.length) : form.region;

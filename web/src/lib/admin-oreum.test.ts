@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { changeCity, emptyOreumForm, filterAdminOreums, formToInput, oreumToForm, type AdminOreum } from "./admin-oreum";
+import { changeCity, emptyOreumForm, filterAdminOreums, formToInput, oreumToForm, pageNumbers, pageOf, type AdminOreum } from "./admin-oreum";
 
 const darangswi: AdminOreum = {
   id: 86, name: "다랑쉬", city: "제주시", region: "제주시 구좌읍", area: "동", address: "세화리 산6",
@@ -60,5 +60,32 @@ describe("filterAdminOreums", () => {
   });
   it("숨긴 것만", () => {
     expect(filterAdminOreums(list, "", true).map((o) => o.id)).toEqual([30]);
+  });
+});
+
+describe("pageOf", () => {
+  const list = Array.from({ length: 123 }, (_, i) => i + 1);
+  it("15개씩 나누고 마지막 쪽은 남은 만큼", () => {
+    expect(pageOf(list, 1)).toMatchObject({ page: 1, pages: 9 });
+    expect(pageOf(list, 1).items).toHaveLength(15);
+    expect(pageOf(list, 2).items[0]).toBe(16);
+    expect(pageOf(list, 9).items).toEqual(list.slice(120));
+  });
+  it("쪽 번호가 끝을 넘거나 1보다 작으면 맞춤, 빈 목록은 1쪽", () => {
+    expect(pageOf(list, 99).page).toBe(9);
+    expect(pageOf(list, 0).page).toBe(1);
+    expect(pageOf([], 4)).toEqual({ items: [], page: 1, pages: 1 });
+  });
+});
+
+describe("pageNumbers", () => {
+  it("쪽이 적으면 다 보여 줌", () => {
+    expect(pageNumbers(1, 5)).toEqual([1, 2, 3, 4, 5]);
+  });
+  it("쪽이 많으면 첫 · 끝 · 지금 앞뒤 2쪽만, 건너뛴 곳은 …", () => {
+    expect(pageNumbers(1, 25)).toEqual([1, 2, 3, "…", 25]);
+    expect(pageNumbers(12, 25)).toEqual([1, "…", 10, 11, 12, 13, 14, "…", 25]);
+    expect(pageNumbers(25, 25)).toEqual([1, "…", 23, 24, 25]);
+    expect(pageNumbers(4, 25)).toEqual([1, 2, 3, 4, 5, 6, "…", 25]);
   });
 });

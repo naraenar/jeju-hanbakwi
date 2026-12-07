@@ -107,19 +107,27 @@ export function AdminMapSpotForm({ title, initial, oreums, planeTaken, busy, onS
         <label htmlFor="spot-oreum" className="text-caption text-soil-800">
           {text.oreum}
         </label>
-        <div className="grid gap-2 sm:grid-cols-2">
-          <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder={text.oreumSearch} aria-label={text.oreumSearch} className={input} />
-          <select id="spot-oreum" value={spot.oreumId || ""} onChange={(e) => change({ oreumId: Number(e.target.value) })} className={input}>
-            <option value="" disabled>
-              {text.oreumPick}
-            </option>
-            {choices.map((o) => (
-              <option key={o.id} value={o.id}>
-                {o.name} · {o.region} ({o.id}번)
-              </option>
-            ))}
-          </select>
-        </div>
+        <input id="spot-oreum" type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder={text.oreumSearch} className={input} />
+        {/* 드롭다운 대신 밑에 목록으로 — 높이를 다섯 줄(h-10 × 5 + 안쪽 여백)로 고정해, 찾는 말에 따라 결과 수가 바뀌어도 아래 칸이 들썩이지 않게 합니다 */}
+        <ul role="listbox" aria-label={text.oreum} className="felt-scrollbar h-53 overflow-y-auto rounded-2xl border-2 border-soil-200 bg-white p-1">
+          {choices.length === 0 && <li className="flex h-10 items-center px-3 text-caption text-soil-500">{text.oreumPick}</li>}
+          {choices.map((o) => {
+            const on = o.id === spot.oreumId;
+            return (
+              <li key={o.id} role="option" aria-selected={on}>
+                <button
+                  type="button"
+                  onClick={() => change({ oreumId: o.id })}
+                  className={`flex h-10 w-full items-center rounded-xl px-3 text-left text-body ${on ? "bg-green-100 text-green-800" : "text-soil-900 hover:bg-soil-100"}`}
+                >
+                  <span className="truncate">
+                    {o.name} · {o.region} ({o.id}번)
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
         {picked && picked.lat === null && spot.art !== "plane" && <p className="text-caption text-soil-700">{text.noLocation}</p>}
       </div>
 

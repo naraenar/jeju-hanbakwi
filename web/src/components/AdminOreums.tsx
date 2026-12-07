@@ -1,12 +1,12 @@
 "use client";
 
-// 이 파일이 하는 일: 관리자 화면의 "오름 정보 편집" 칸 — 찾기 · 숨긴 것만 보기 · 새 오름 · 줄마다 고치기와 숨기기.
+// 이 파일이 하는 일: 관리자 화면의 "오름 정보 편집" 칸 — 찾기 · 숨긴 것만 보기 · 새 오름 · 줄마다 고치기와 숨기기 · 15개씩 쪽 넘기기.
 // 고치는 동안에는 목록 자리에 AdminOreumForm 을 보여 줍니다. 상태와 저장은 hooks/useAdminOreums.ts.
 // 오름은 지우지 않고 숨깁니다(완등 · 리뷰 기록을 지키려고 — 서버도 지우는 주소가 없음).
-import { useMemo, useState } from "react";
-import { Eye, EyeOff, Pencil, Plus, RotateCw, Search } from "lucide-react";
+import { useMemo, useRef, useState } from "react";
+import { ChevronLeft, ChevronRight, Eye, EyeOff, Pencil, Plus, RotateCw, Search } from "lucide-react";
 import { useAdminOreums } from "@/hooks/useAdminOreums";
-import { emptyOreumForm, filterAdminOreums, oreumToForm, type AdminOreum, type OreumInputBody } from "@/lib/admin-oreum";
+import { emptyOreumForm, filterAdminOreums, oreumToForm, pageNumbers, pageOf, type AdminOreum, type OreumInputBody } from "@/lib/admin-oreum";
 import { BRAND } from "@/lib/brand";
 import { AdminOreumForm } from "./AdminOreumForm";
 import { chip, primaryButton, secondaryButton } from "./ui";
@@ -24,8 +24,18 @@ export function AdminOreums({ token }: { token: string }) {
   const [asking, setAsking] = useState<number | null>(null);
   const [rowError, setRowError] = useState<{ id: number; message: string } | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [page, setPage] = useState(1);
+  const topRef = useRef<HTMLDivElement>(null);
 
   const shown = useMemo(() => filterAdminOreums(oreums.items, query, onlyHidden), [oreums.items, query, onlyHidden]);
+  // 찾기 · 숨기기로 목록이 줄면 pageOf 가 쪽 번호를 끝에 맞춥니다
+  const paged = pageOf(shown, page);
+
+  // 아래쪽 쪽 넘기기를 누르면 새 쪽의 첫 줄부터 보이게 칸 맨 위로 올립니다
+  function goTo(n: number) {
+    setPage(n);
+    topRef.current?.scrollIntoView({ block: "start" });
+  }
 
   async function save(input: OreumInputBody) {
     const result = await oreums.save(editing === "new" || editing === null ? null : editing.id, input);
@@ -34,6 +44,7 @@ export function AdminOreums({ token }: { token: string }) {
     // 방금 저장한 오름을 찾아 둔 채로 목록에 돌아갑니다
     setQuery(String(result.saved.id));
     setOnlyHidden(false);
+    setPage(1);
     setNotice(text.saved);
     return null;
   }
@@ -77,10 +88,10 @@ export function AdminOreums({ token }: { token: string }) {
     list = <p className="rounded-card bg-soil-100 p-4 text-center text-caption text-soil-600">{text.empty}</p>;
   } else {
     list = (
-      // 368곳을 한 번에 그려도 가벼운 줄이라, 쪽 나누기 대신 칸 안에서만 스크롤합니다
-      <ul className="max-h-[480px] space-y-2 overflow-y-auto pr-1">
-        {shown.map((o) => (
-          <li key={o.id} className={`rounded-card px-4 py-2 ${o.hidden ? "bg-soil-200/60" : "bg-soil-100"}`}>
+      // 한 번에 360여 곳이 보이면 부담스러워 15개씩 쪽으로 나눕니다(아래 쪽 넘기기)
+      <ul className="space-y-2">
+        {paged.items.map((o) => (
+          <li key={o.id} className={`group rounded-card px-4 py-2 ${o.hidden ? "bg-soil-200/60" : "bg-soil-100"}`}>
             <div className="flex items-center gap-2">
               <div className="min-w-0 flex-1">
                 <p className={`truncate text-body ${o.hidden ? "text-soil-600" : "text-soil-900"}`}>
@@ -91,45 +102,50 @@ export function AdminOreums({ token }: { token: string }) {
                   {o.id}번 · {o.region}
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={() => {
-                  setNotice(null);
-                  setEditing(o);
-                }}
-                aria-label={`${o.name} ${text.edit}`}
-                className="flex shrink-0 items-center gap-1 rounded-pill px-3 py-1 font-display text-caption text-soil-800 hover:bg-white"
-              >
-                <Pencil size={14} aria-hidden="true" />
-                {text.edit}
-              </button>
-              {o.hidden ? (
+              {/* 고치기 · 숨기기는 마우스를 올린 줄에만 (줄마다 다 보이면 목록이 복잡해서).
+                  키보드로 버튼에 오면(focus-within) · 마우스가 없는 터치 화면(hover:none)에서는 늘 보입니다.
+                  자리는 그대로 두고 투명하게만 해서, 버튼이 나타날 때 글자가 밀리지 않게 */}
+              <div className="flex shrink-0 items-center opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100">
                 <button
                   type="button"
-                  onClick={() => void toggle(o)}
-                  disabled={oreums.busy}
-                  aria-label={`${o.name} ${text.restore}`}
-                  className="flex shrink-0 items-center gap-1 rounded-pill px-3 py-1 font-display text-caption text-green-800 hover:bg-white disabled:opacity-60"
+                  onClick={() => {
+                    setNotice(null);
+                    setEditing(o);
+                  }}
+                  aria-label={`${o.name} ${text.edit}`}
+                  className="flex shrink-0 items-center gap-1 rounded-pill px-3 py-1 font-display text-caption text-soil-800 hover:bg-white"
                 >
-                  <Eye size={14} aria-hidden="true" />
-                  {text.restore}
+                  <Pencil size={14} aria-hidden="true" />
+                  {text.edit}
                 </button>
-              ) : (
-                asking !== o.id && (
+                {o.hidden ? (
                   <button
                     type="button"
-                    onClick={() => {
-                      setRowError(null);
-                      setAsking(o.id);
-                    }}
-                    aria-label={`${o.name} ${text.hide}`}
-                    className="flex shrink-0 items-center gap-1 rounded-pill px-3 py-1 font-display text-caption text-error hover:bg-white"
+                    onClick={() => void toggle(o)}
+                    disabled={oreums.busy}
+                    aria-label={`${o.name} ${text.restore}`}
+                    className="flex shrink-0 items-center gap-1 rounded-pill px-3 py-1 font-display text-caption text-green-800 hover:bg-white disabled:opacity-60"
                   >
-                    <EyeOff size={14} aria-hidden="true" />
-                    {text.hide}
+                    <Eye size={14} aria-hidden="true" />
+                    {text.restore}
                   </button>
-                )
-              )}
+                ) : (
+                  asking !== o.id && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setRowError(null);
+                        setAsking(o.id);
+                      }}
+                      aria-label={`${o.name} ${text.hide}`}
+                      className="flex shrink-0 items-center gap-1 rounded-pill px-3 py-1 font-display text-caption text-error hover:bg-white"
+                    >
+                      <EyeOff size={14} aria-hidden="true" />
+                      {text.hide}
+                    </button>
+                  )
+                )}
+              </div>
             </div>
             {asking === o.id && (
               <div className="mt-2 space-y-2">
@@ -161,7 +177,8 @@ export function AdminOreums({ token }: { token: string }) {
   }
 
   return (
-    <div className="space-y-4">
+    // scroll-mt: 맨 위로 올릴 때 붙박이 머리글(64px)에 가리지 않게
+    <div ref={topRef} className="scroll-mt-24 space-y-4">
       <div className="flex items-start justify-between gap-3">
         <div>
           <h2 className="font-display text-card-title text-soil-900">{text.title}</h2>
@@ -190,13 +207,17 @@ export function AdminOreums({ token }: { token: string }) {
             onChange={(e) => {
               setQuery(e.target.value);
               setNotice(null);
+              setPage(1);
             }}
             placeholder={text.search}
             aria-label={text.search}
             className="h-11 w-full rounded-pill border-2 border-soil-200 bg-white pl-10 pr-4 text-body text-soil-900 outline-none focus:border-green-500"
           />
         </div>
-        <button type="button" aria-pressed={onlyHidden} onClick={() => setOnlyHidden((v) => !v)} className={chip(onlyHidden)}>
+        <button type="button" aria-pressed={onlyHidden} onClick={() => {
+            setOnlyHidden((v) => !v);
+            setPage(1);
+          }} className={chip(onlyHidden)}>
           {text.onlyHidden}
         </button>
         {oreums.status === "ready" && (
@@ -209,6 +230,46 @@ export function AdminOreums({ token }: { token: string }) {
         </p>
       )}
       {list}
+      {oreums.status === "ready" && paged.pages > 1 && (
+        <nav aria-label={text.title} className="flex flex-wrap items-center justify-center gap-1.5 pt-2">
+          <button
+            type="button"
+            onClick={() => goTo(paged.page - 1)}
+            disabled={paged.page === 1}
+            className={`${secondaryButton} h-10 px-3 text-caption disabled:opacity-40`}
+          >
+            <ChevronLeft size={16} aria-hidden="true" />
+            {text.pagePrev}
+          </button>
+          {pageNumbers(paged.page, paged.pages).map((n, i) =>
+            n === "…" ? (
+              <span key={`gap${i}`} aria-hidden="true" className="px-1 text-caption text-soil-500">
+                …
+              </span>
+            ) : (
+            <button
+              key={n}
+              type="button"
+              onClick={() => goTo(n)}
+              aria-label={text.pageLabel(n)}
+              aria-current={n === paged.page ? "page" : undefined}
+              className={`${chip(n === paged.page)} min-w-10 justify-center tabular-nums`}
+            >
+              {n}
+            </button>
+            ),
+          )}
+          <button
+            type="button"
+            onClick={() => goTo(paged.page + 1)}
+            disabled={paged.page === paged.pages}
+            className={`${secondaryButton} h-10 px-3 text-caption disabled:opacity-40`}
+          >
+            {text.pageNext}
+            <ChevronRight size={16} aria-hidden="true" />
+          </button>
+        </nav>
+      )}
     </div>
   );
 }
