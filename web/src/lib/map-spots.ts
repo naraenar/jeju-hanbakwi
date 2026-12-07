@@ -3,7 +3,7 @@
 // 무엇을 어디에 둘지는 서버(GET /map-spots)가 주고 관리자가 /admin 에서 고칩니다. 그림은 화면에 그려 둔 네 가지뿐입니다.
 // (map-spots.test.ts)
 
-export type MapSpotArt = "grass" | "horse" | "camellia" | "canola" | "plane";
+export type MapSpotArt = "grass" | "horse" | "camellia" | "canola" | "crater" | "plane";
 
 export type MapSpot = {
   id: number;
@@ -16,7 +16,7 @@ export type MapSpot = {
 };
 
 /** 고를 수 있는 그림 (관리자 화면의 순서) */
-export const MAP_SPOT_ARTS: MapSpotArt[] = ["grass", "horse", "camellia", "canola", "plane"];
+export const MAP_SPOT_ARTS: MapSpotArt[] = ["grass", "horse", "camellia", "canola", "crater", "plane"];
 
 /** 그림 이름 (화면 읽기 · 관리자 고르기) */
 export const ART_LABEL: Record<MapSpotArt, string> = {
@@ -24,6 +24,7 @@ export const ART_LABEL: Record<MapSpotArt, string> = {
   horse: "말",
   camellia: "동백꽃",
   canola: "유채꽃",
+  crater: "분화구",
   plane: "비행기",
 };
 
