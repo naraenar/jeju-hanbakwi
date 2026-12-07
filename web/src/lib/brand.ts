@@ -95,8 +95,9 @@ export const BRAND = {
     notAdmin: "관리자만 볼 수 있는 화면이에요.",
     checkError: "관리자인지 확인하지 못했어요. 잠시 뒤 다시 시도해 주세요.",
     retry: "다시 확인",
-    intro: "오롬의 오름 정보와 추천, 관리자 계정을 다루는 곳이에요.",
-    // 다음 단계에서 하나씩 열립니다
+    tabOreums: "오름 정보",
+    tabMapSpots: "지도 추천",
+    tabAccounts: "관리자 계정",
     reviewsHint: "리뷰는 오름 상세의 리뷰 칸에서 '관리자 삭제'로 지울 수 있어요.",
     accounts: {
       title: "관리자 계정",

@@ -5,9 +5,7 @@
 import { LogIn, RotateCcw } from "lucide-react";
 import { useAdmin } from "@/hooks/useAdmin";
 import { BRAND } from "@/lib/brand";
-import { AdminAccounts } from "./AdminAccounts";
-import { AdminMapSpots } from "./AdminMapSpots";
-import { AdminOreums } from "./AdminOreums";
+import { AdminTabs } from "./AdminTabs";
 import { useAuth } from "./AuthProvider";
 import { SiteHeader } from "./SiteHeader";
 import { primaryButton, secondaryButton } from "./ui";
@@ -62,30 +60,17 @@ export function AdminPage() {
       </Card>
     );
   } else {
-    body = (
-      <>
-        <Card>
-          <AdminAccounts token={auth.token ?? ""} me={auth.email} />
-        </Card>
-        <Card>
-          <AdminOreums token={auth.token ?? ""} />
-        </Card>
-        <Card>
-          <AdminMapSpots token={auth.token ?? ""} />
-        </Card>
-        <Card>
-          <p className="text-body text-soil-700">{text.intro}</p>
-          <p className="mt-2 text-caption text-soil-600">{text.reviewsHint}</p>
-        </Card>
-      </>
-    );
+    // 관리자면 제목 "관리자"를 탭 칸(AdminTabs) 맨 위에 둡니다 (마이페이지와 같게)
+    body = <AdminTabs token={auth.token ?? ""} me={auth.email} />;
   }
+
+  const showTabs = auth.configured && !auth.loading && admin.status !== "loading" && !!auth.email && admin.status !== "error" && admin.isAdmin;
 
   return (
     <>
       <SiteHeader />
       <main className="mx-auto max-w-[560px] space-y-6 px-4 pb-16 pt-8 md:max-w-[800px] md:pt-12">
-        <h1 className="text-center font-display text-display-sm text-soil-900">{text.title}</h1>
+        {!showTabs && <h1 className="text-center font-display text-display-sm text-soil-900">{text.title}</h1>}
         {body}
       </main>
     </>
