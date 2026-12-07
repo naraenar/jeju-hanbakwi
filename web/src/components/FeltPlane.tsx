@@ -41,7 +41,7 @@ export function FeltPlane({ zoom = 1, label, onClick }: { zoom?: number; label: 
       <style>{KEYFRAMES}</style>
       {/* 바깥 g 가 칸마다 자리 · 기울기 · 크기를 바꿉니다.
           data-map-button: 지도의 "빈 곳 누름"(상세 닫기)으로 치지 않게 (hooks/useMapView).
-          키보드로는 고르지 않습니다 — 1분에 몇 초만 보이며 움직이는 과녁이라. 같은 안내는 장식일 뿐 다른 기능을 막지 않습니다 */}
+          키보드로는 고르지 않습니다 — 20초에 몇 초만 보이며 움직이는 과녁이라. 같은 안내는 장식일 뿐 다른 기능을 막지 않습니다 */}
       <g className="felt-plane" data-map-button aria-label={label} onClick={onClick}>
         {/* 손가락으로 누르기 쉽게 비행기보다 넓은 투명 과녁 (작아질수록 함께 작아짐) */}
         <g transform={`scale(${1 / zoom})`}>

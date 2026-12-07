@@ -71,10 +71,10 @@ describe("airportFlight", () => {
     expect(f[f.length - 2].rotate).toBeLessThan(90);
   });
 
-  it("1분 반복 가운데 앞 6.4초(약 10.7%)만 날고 나머지는 쉰다", () => {
+  it("20초 반복 가운데 앞 6.4초(32%)만 날고 나머지는 쉰다", () => {
     const f = airportFlight();
-    expect(PLANE_CYCLE_SECONDS).toBe(60);
-    expect(f[f.length - 2].at).toBeCloseTo((PLANE_FLIGHT_SECONDS / 60) * 100, 0);
+    expect(PLANE_CYCLE_SECONDS).toBe(20);
+    expect(f[f.length - 2].at).toBeCloseTo((PLANE_FLIGHT_SECONDS / 20) * 100, 0);
     expect(f[f.length - 1]).toMatchObject({ at: 100, opacity: 0 });
   });
 });

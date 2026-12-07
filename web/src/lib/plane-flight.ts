@@ -63,11 +63,11 @@ export function planeKeyframesCss(name: string, frames: PlaneFrame[]): string {
 }
 
 /** 비행기가 나타나는 간격(초). globals.css 의 .felt-plane 반복 시간과 같아야 합니다 */
-export const PLANE_CYCLE_SECONDS = 60;
+export const PLANE_CYCLE_SECONDS = 20;
 /** 한 번 날아오는 데 걸리는 시간(초). 나머지는 숨어서 쉽니다 */
 export const PLANE_FLIGHT_SECONDS = 6.4;
 
-/** 지도에 쓰는 비행 칸: 북쪽 바다 → 제주국제공항, 1분에 한 번 */
+/** 지도에 쓰는 비행 칸: 북쪽 바다 → 제주국제공항, 20초에 한 번 */
 export function airportFlight(): PlaneFrame[] {
   const flightShare = (PLANE_FLIGHT_SECONDS / PLANE_CYCLE_SECONDS) * 100;
   return planeFrames(PLANE_START, project(JEJU_AIRPORT.lat, JEJU_AIRPORT.lng), 18, flightShare);
