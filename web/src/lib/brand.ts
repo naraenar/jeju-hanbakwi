@@ -56,6 +56,8 @@ export const BRAND = {
     saving: "저장하는 중…",
     error: "저장하지 못했어요. 잠시 뒤 다시 눌러 주세요.",
   },
+  /** 머리글 로그인 버튼의 화면 읽기 이름 (보이는 글자는 "로그인" + 펠트 구글 G) */
+  googleLogin: "구글로 로그인",
   /** 마이페이지 (/my — MyPage · MyNicknameForm · MyProfileIconForm · MyDeleteAccount) */
   myPage: {
     title: "마이페이지",

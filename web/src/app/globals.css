@@ -85,6 +85,11 @@
   --color-cloudy-sky: #dfe3ea;
   --color-cloud-grey: #b9bfca;
   --color-rain: #7fa7cf;
+  /* 구글 로그인 버튼의 펠트 G (구글 로고 네 색 — 알아보기 쉽게 원래 색 그대로) */
+  --color-google-blue: #4285f4;
+  --color-google-red: #ea4335;
+  --color-google-yellow: #fbbc05;
+  --color-google-green: #34a853;
   /* 돌하르방 (구멍 숭숭 현무암 펠트) */
   --color-stone: #8f8e88;
   --color-stone-dark: #66655f;

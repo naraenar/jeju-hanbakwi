@@ -8,6 +8,7 @@ import { useAdmin } from "@/hooks/useAdmin";
 import { BRAND } from "@/lib/brand";
 import { DEFAULT_PROFILE_ICON } from "@/lib/profile";
 import { useAuth } from "./AuthProvider";
+import { FeltGoogleLogo } from "./FeltGoogleLogo";
 import { DeleteAccountDialog, DeleteAccountDone } from "./DeleteAccountDialog";
 import { ProfileMenu } from "./ProfileMenu";
 import { ProfilePicker } from "./ProfilePicker";
@@ -68,9 +69,12 @@ export function LoginButton() {
         type="button"
         // 로그인 뒤에는 지금 보던 화면으로 돌아옵니다.
         onClick={() => signInWithGoogle(window.location.pathname + window.location.search)}
-        className={`${secondaryButton} h-10 px-4`}
+        // 펠트 G 로 "구글로 로그인"임을 보여 주고, 화면 읽기에는 같은 뜻을 이름으로
+        aria-label={BRAND.googleLogin}
+        className={`${secondaryButton} h-10 pl-3 pr-4`}
       >
-        로그인
+        <FeltGoogleLogo size={20} />
+        <span className="optical-center">로그인</span>
       </button>
     </div>
   );
