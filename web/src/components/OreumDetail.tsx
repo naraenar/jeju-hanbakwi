@@ -3,8 +3,8 @@
 // 묶음 아이콘("+2")을 누르면 그 자리의 오름들이 차례로 함께 나옵니다.
 // 길찾기: 위치 권한을 이미 허용한 사람은 지금 위치를 출발지로 카카오맵에 넘깁니다(권한 창은 띄우지 않음).
 import { Car, Clock, Footprints, Lock, Mountain, Navigation, Sparkles, Toilet, X } from "lucide-react";
-import { directionsUrl, usesStart, type LatLng } from "@/lib/directions";
-import { facilityText, locationNote, type Oreum } from "@/lib/oreum";
+import { directionsUrl, type LatLng } from "@/lib/directions";
+import { facilityText, type Oreum } from "@/lib/oreum";
 import { useGrantedLocation } from "@/hooks/useMyLocation";
 import type { SummitControl } from "@/hooks/useSummits";
 import { useAdmin } from "@/hooks/useAdmin";
@@ -14,7 +14,7 @@ import { useAuth } from "./AuthProvider";
 import { OreumArt } from "./OreumArt";
 import { ReviewSection } from "./ReviewSection";
 import { SummitButton } from "./SummitButton";
-import { secondaryButton } from "./ui";
+import { primaryButton } from "./ui";
 
 type Props = {
   /** 보여 줄 오름 (하나 또는 묶음 아이콘의 여럿) */
@@ -151,18 +151,7 @@ function OreumInfo({ oreum, reason, compact = false, index, titleId, from, summi
             </Heading>
             <DifficultyBadge oreum={oreum} />
           </div>
-          {/* 소재지 옆에 길찾기: 주소를 보고 바로 길을 찾게 */}
-          <div className="mt-1 flex items-center justify-between gap-3">
-            <p className="min-w-0 text-caption text-soil-600">{oreum.address || oreum.region}</p>
-            <a
-              href={directionsUrl(oreum, from)}
-              target="_blank"
-              rel="noreferrer"
-              className="shrink-0 rounded-pill border-2 border-soil-200 bg-white px-3 py-1 font-display text-caption text-soil-800 hover:border-green-500"
-            >
-              길찾기
-            </a>
-          </div>
+          <p className="mt-1 text-caption text-soil-600">{oreum.address || oreum.region}</p>
         </>
       )}
 
@@ -190,16 +179,8 @@ function OreumInfo({ oreum, reason, compact = false, index, titleId, from, summi
           </div>
         ))}
       </dl>
-      {/* 어림값 안내는 한 줄로 (좁으면 끝을 … 으로) */}
-      {!compact && <p className="mt-2 truncate text-caption text-soil-600">거리·시간은 높이와 넓이로 어림한 값이에요.</p>}
-
-      {oreum.summary && <p className={`font-display text-card-title text-soil-900 ${compact ? "mt-3" : "mt-4"}`}>{oreum.summary}</p>}
-      {/* 한 줄 소개가 없으면 안내 문구와 붙지 않게 소개 글 위를 띄웁니다 */}
-      {!compact && <p className={`text-body text-soil-700 ${oreum.summary ? "mt-1" : "mt-3"}`}>{oreum.description}</p>}
-      {/* 직접 넣은 대략의 위치일 때만 안내 (OpenStreetMap 출처는 지도 상자 아래 오른쪽에 한 번) */}
-      {!compact && locationNote(oreum.locationSource) && (
-        <p className="mt-1 text-caption text-soil-500">{locationNote(oreum.locationSource)}</p>
-      )}
+      {/* 소개는 긴 소개(description) 하나만. 한 줄 소개 · 어림값 · 대략 위치 안내는 카드에서 뺐습니다(다른 곳에 따로 둘 예정) */}
+      {!compact && oreum.description && <p className="mt-4 text-body text-soil-700">{oreum.description}</p>}
 
       {/* 묶음의 작은 카드에서는 두 칩이 한 줄에 들어가게 여백·글자를 줄입니다 */}
       <ul className={`mt-3 flex flex-wrap text-soil-700 ${compact ? "gap-1.5 text-[12px] leading-4" : "gap-2 text-caption"}`}>
@@ -219,7 +200,12 @@ function OreumInfo({ oreum, reason, compact = false, index, titleId, from, summi
         ))}
       </ul>
 
-      {/* 완등 스탬프는 오름 소개 · 주차장 · 화장실을 본 다음에 */}
+      {/* 길찾기 → 완등 순서: 소개 · 주차장 · 화장실을 본 다음 길을 찾고, 다녀와서 완등을 누르게 */}
+      <a href={directionsUrl(oreum, from)} target="_blank" rel="noreferrer" className={`${primaryButton} mt-4 w-full`}>
+        <Navigation size={16} strokeWidth={2.25} className="shrink-0" aria-hidden="true" />
+        <span className="optical-center truncate">{compact ? `${oreum.name} 길찾기` : "길찾기"}</span>
+      </a>
+
       {summit && (
         <div className={compact ? "mt-3" : "mt-4"}>
           <SummitButton
@@ -230,17 +216,6 @@ function OreumInfo({ oreum, reason, compact = false, index, titleId, from, summi
             hasReview={compact ? undefined : summit.hasReview}
           />
         </div>
-      )}
-
-      {/* 묶음의 작은 카드는 길찾기를 맨 아래에 (상세 하나일 때는 소재지 옆) */}
-      {compact && (
-        <>
-          <a href={directionsUrl(oreum, from)} target="_blank" rel="noreferrer" className={`${secondaryButton} mt-3 w-full`}>
-            <Navigation size={16} strokeWidth={2.25} className="shrink-0" aria-hidden="true" />
-            <span className="optical-center truncate">{`${oreum.name} 길찾기`}</span>
-          </a>
-          {usesStart(oreum, from) && <p className="mt-1 text-center text-caption text-soil-600">출발지: 내 위치 · 위치는 카카오맵으로만 넘어가요</p>}
-        </>
       )}
     </>
   );
