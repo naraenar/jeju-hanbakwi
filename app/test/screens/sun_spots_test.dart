@@ -40,7 +40,7 @@ void main() {
     // 휴대폰 높이(400×900)에서 스크롤 없이 다 보이고, 닫기 X 버튼은 없음
     expect(_sheetOverflow(tester), 0);
     expect(find.byIcon(Icons.close), findsNothing);
-    expect(find.text('대신 이런 오름은 어떠시오?'), findsOneWidget);
+    expect(find.text('대신 이런 오름은 어때요?'), findsOneWidget);
     expect(find.textContaining('2시간 12분', findRichText: true), findsOneWidget);
     expect(find.text('오늘 해넘이는 구름이 해를 가려 보기 어려워요.'), findsOneWidget);
     expect(find.text('해넘이 무렵 흐림 · 9℃'), findsOneWidget);

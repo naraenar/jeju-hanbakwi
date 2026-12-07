@@ -117,7 +117,7 @@ SunAdvice sunAdvice(SunEvent kind, double tempC, [SkyWeather weather = SkyWeathe
     wear: byTemp.wear,
     carry: '우산 · 미끄럽지 않은 신발',
     icon: AdviceIcon.umbrella,
-    line: '비 온 뒤 오름 흙길은 미끄러워요. 조심조심 다니시게.',
+    line: '비 온 뒤 오름 흙길은 미끄러워요. 조심조심 다니세요.',
   );
 }
 
@@ -129,24 +129,24 @@ SunAdvice _adviceByTemp(SunEvent kind, double tempC) {
       wear: '두꺼운 패딩 · 장갑 · 목도리',
       carry: '보온병에 따뜻한 음료',
       icon: AdviceIcon.drink,
-      line: sunrise ? '새벽 꼭대기는 손이 꽁꽁 얼어요. 단단히 싸매고 오시게!' : '해 지면 금방 추워져요. 단단히 싸매고 오시게!',
+      line: sunrise ? '새벽 꼭대기는 손이 꽁꽁 얼어요. 단단히 싸매고 오세요!' : '해 지면 금방 추워져요. 단단히 싸매고 오세요!',
     );
   }
   if (feel <= 11) {
-    return (wear: '두툼한 겉옷', carry: '따뜻한 음료', icon: AdviceIcon.drink, line: '꼭대기 바람이 차가우니 겉옷을 꼭 챙기시게.');
+    return (wear: '두툼한 겉옷', carry: '따뜻한 음료', icon: AdviceIcon.drink, line: '꼭대기 바람이 차가우니 겉옷을 꼭 챙기세요.');
   }
   if (feel <= 19) {
     return (
       wear: '가벼운 겉옷',
       carry: sunrise ? '따뜻한 음료' : '물 한 병',
       icon: sunrise ? AdviceIcon.drink : AdviceIcon.water,
-      line: '걷기 좋은 날씨예요. 바람막이 하나면 넉넉하오.',
+      line: '걷기 좋은 날씨예요. 바람막이 하나면 넉넉해요.',
     );
   }
   if (feel <= 26) {
-    return (wear: '반팔 + 얇은 겉옷', carry: '물 한 병', icon: AdviceIcon.water, line: '오르다 보면 땀이 나요. 물을 꼭 챙기시게.');
+    return (wear: '반팔 + 얇은 겉옷', carry: '물 한 병', icon: AdviceIcon.water, line: '오르다 보면 땀이 나요. 물을 꼭 챙기세요.');
   }
-  return (wear: '가벼운 반팔 · 모자', carry: '손풍기와 시원한 물', icon: AdviceIcon.fan, line: '후텁지근한 날이에요. 손풍기 챙겨서 천천히 오르시게.');
+  return (wear: '가벼운 반팔 · 모자', carry: '손풍기와 시원한 물', icon: AdviceIcon.fan, line: '후텁지근한 날이에요. 손풍기 챙겨서 천천히 오르세요.');
 }
 
 // ── 보여 줄 오름 ──

@@ -13,12 +13,12 @@ export const BRAND = {
   },
   /** 일출 · 일몰 명소 추천 (SunSpots) — 돌하르방이 말풍선으로 */
   sunSpots: {
-    sunrise: { heading: "해돋이 보기 좋은 오름", event: "해돋이", lead: "해 뜨기 전에 동쪽 오름에 올라 해를 맞아 보시게." },
-    sunset: { heading: "노을 보기 좋은 오름", event: "해넘이", lead: "해 지기 전에 서쪽 오름에 올라 노을을 보시게." },
+    sunrise: { heading: "해돋이 보기 좋은 오름", event: "해돋이", lead: "해 뜨기 전에 동쪽 오름에 올라 해를 맞아 보세요." },
+    sunset: { heading: "노을 보기 좋은 오름", event: "해넘이", lead: "해 지기 전에 서쪽 오름에 올라 노을을 보세요." },
     /** 흐리거나 비 올 때 (명소 대신 다른 오름) */
     cloudy: "구름이 해를 가려 보기 어려워요",
     rain: "무렵에 비 소식이 있어요",
-    altHeading: "대신 이런 오름은 어떠시오?",
+    altHeading: "대신 이런 오름은 어때요?",
     tipTitle: "돌하르방의 오름 이야기",
   },
   /** 오름 챗봇 (ChatBot) — 돌하르방에게 묻기 */
