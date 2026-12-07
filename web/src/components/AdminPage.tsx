@@ -6,6 +6,7 @@ import { LogIn, RotateCcw } from "lucide-react";
 import { useAdmin } from "@/hooks/useAdmin";
 import { BRAND } from "@/lib/brand";
 import { AdminAccounts } from "./AdminAccounts";
+import { AdminOreums } from "./AdminOreums";
 import { useAuth } from "./AuthProvider";
 import { SiteHeader } from "./SiteHeader";
 import { primaryButton, secondaryButton } from "./ui";
@@ -64,6 +65,9 @@ export function AdminPage() {
       <>
         <Card>
           <AdminAccounts token={auth.token ?? ""} me={auth.email} />
+        </Card>
+        <Card>
+          <AdminOreums token={auth.token ?? ""} />
         </Card>
         <Card>
           <p className="text-body text-soil-700">{text.intro}</p>

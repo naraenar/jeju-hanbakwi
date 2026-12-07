@@ -130,6 +130,11 @@
 | GET | `/admin/admins` | 관리자 | 관리자 목록 |
 | POST | `/admin/admins` | 관리자 | 관리자 추가 (이메일) |
 | DELETE | `/admin/admins/{email}` | 관리자 | 관리자 삭제 |
+| GET | `/admin/oreums` | 관리자 | 오름 전체 (숨긴 것 포함) |
+| POST | `/admin/oreums` | 관리자 | 오름 추가 |
+| PUT | `/admin/oreums/{oreum_id}` | 관리자 | 오름 정보 고치기 |
+| DELETE | `/admin/oreums/{oreum_id}` | 관리자 | 오름 숨기기 (지우지 않음) |
+| POST | `/admin/oreums/{oreum_id}/restore` | 관리자 | 숨긴 오름 다시 보이기 |
 | GET | `/me/summits` | 필요 | 내가 완등한 오름 목록 |
 | PUT | `/me/summits/{oreum_id}` | 필요 | 완등 표시 |
 | DELETE | `/me/summits/{oreum_id}` | 필요 | 완등 취소 |
@@ -397,6 +402,39 @@
   - 주인 관리자는 `409` `{ "detail": "주인 관리자는 뺄 수 없어요." }`
   - 나 자신은 `409` `{ "detail": "나 자신은 뺄 수 없어요. 다른 관리자에게 부탁해 주세요." }` (실수로 내 권한을 잃지 않게)
   - 목록에 없으면 `404` `{ "detail": "관리자 목록에 없어요." }`
+
+### 오름 정보 편집 (관리자)
+
+오름은 **지우지 않고 숨깁니다.** 완등 기록 · 리뷰가 달린 오름을 지우면 사용자 기록이 함께 사라지기 때문입니다.
+숨긴 오름(`oreums.hidden = true`, `010_oreums_hidden.sql`)은 누구나 보는 주소(`/oreums`, `/oreums/{id}`, `/oreum-courses`, 대화 추천)에서 빠지고,
+그 오름에는 새 완등 · 리뷰를 남길 수 없습니다(`404`). 기록은 DB 에 그대로 남아 다시 보이게 하면 돌아옵니다.
+
+- `GET /admin/oreums` → `{ "items": [Oreum + "hidden"], "total": 368 }` — 숨긴 것까지 모두, 이름 가나다순. 검색은 화면이 합니다.
+- `POST /admin/oreums` 요청 OreumInput → `201` 만든 오름(Oreum + `hidden: false`). `id` 는 서버가 정합니다(지금 가장 큰 연번 + 1).
+- `PUT /admin/oreums/86` 요청 OreumInput → `200` 고친 오름. 없는 번호면 `404` `{ "detail": "오름을 찾을 수 없습니다." }`
+- `DELETE /admin/oreums/86` → `204` 숨김(이미 숨겼어도 `204`). `POST /admin/oreums/86/restore` → `200` 다시 보이는 오름. 없는 번호면 `404`.
+- 난이도 · 거리 · 시간은 여기서도 서버가 계산합니다(입력받지 않음).
+
+OreumInput — Oreum 에서 `id` · 계산값을 뺀 칸:
+
+```json
+{
+  "name": "다랑쉬", "city": "제주시", "region": "제주시 구좌읍", "area": "동",
+  "address": "", "lat": 33.475208, "lng": 126.819862, "location_source": "public",
+  "elevation": 382.4, "relative_height": 227.0, "area_m2": 800463.0,
+  "shape": "원형", "summary": "", "description": "",
+  "image_url": null, "image_credit": null, "image_source_url": null,
+  "parking": null, "toilet": null, "restricted": false
+}
+```
+
+규칙이 맞지 않으면 `422` `{ "detail": "이유" }` (한 번에 하나):
+- 이름 1~30자(앞뒤 빈칸 뺌), `city` 는 제주시 · 서귀포시, `region` 은 `city` 로 시작, `area` 는 동 · 서 · 남 · 북 · 중산간
+- 표고 · 비고 · 면적은 0 이상, 비고는 표고보다 클 수 없음
+- 위치는 `lat` · `lng` 둘 다 있거나 둘 다 없음. 있으면 제주 안(위도 33.0~33.7, 경도 126.0~127.0).
+  위치가 있는데 `location_source` 가 없으면 `manual`, 위치가 없으면 `location_source` 는 `null` 로 저장
+- `summary` 100자, `description` 2000자까지. `image_url` · `image_source_url` 은 `https://` 로 시작
+- 타입이 틀린 요청(숫자 칸에 글자 등)은 FastAPI 기본 `422`(detail 이 목록)
 
 ### 완등 (오롬)
 

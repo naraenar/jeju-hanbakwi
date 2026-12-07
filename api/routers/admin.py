@@ -8,7 +8,8 @@ from fastapi import APIRouter, Depends, HTTPException, Response
 
 from auth import require_admin
 from repo import get_repo
-from schemas import AdminAccount, AdminAdd, AdminList, User
+from schemas import AdminAccount, AdminAdd, AdminList, AdminOreum, AdminOreumList, OreumInput, User
+from services import admin_oreums
 from services.admin import (
     AdminAlready,
     AdminEmailInvalid,
@@ -60,3 +61,49 @@ def delete_admin(email: str, user: User = Depends(require_admin), repo=Depends(g
     except AdminNotFound:
         raise HTTPException(status_code=404, detail="관리자 목록에 없어요.")
     return Response(status_code=204)
+
+
+@router.get("/oreums", response_model=AdminOreumList)
+def get_all_oreums(repo=Depends(get_repo)):
+    """오름 전부 (숨긴 것 포함)"""
+    items = admin_oreums.list_all(repo)
+    return {"items": items, "total": len(items)}
+
+
+@router.post("/oreums", response_model=AdminOreum, status_code=201)
+def post_oreum(body: OreumInput, repo=Depends(get_repo)):
+    """오름 넣기 (번호는 서버가 정함)"""
+    try:
+        return admin_oreums.create(body.model_dump(), repo)
+    except admin_oreums.OreumInvalid as e:
+        raise HTTPException(status_code=422, detail=str(e))
+
+
+@router.put("/oreums/{oreum_id}", response_model=AdminOreum)
+def put_oreum(oreum_id: int, body: OreumInput, repo=Depends(get_repo)):
+    """오름 정보 고치기"""
+    try:
+        return admin_oreums.update(oreum_id, body.model_dump(), repo)
+    except admin_oreums.OreumInvalid as e:
+        raise HTTPException(status_code=422, detail=str(e))
+    except admin_oreums.OreumMissing:
+        raise HTTPException(status_code=404, detail="오름을 찾을 수 없습니다.")
+
+
+@router.delete("/oreums/{oreum_id}", status_code=204)
+def hide_oreum(oreum_id: int, repo=Depends(get_repo)):
+    """오름 숨기기 (지우지 않음 — 완등 · 리뷰를 지키려고)"""
+    try:
+        admin_oreums.set_hidden(oreum_id, True, repo)
+    except admin_oreums.OreumMissing:
+        raise HTTPException(status_code=404, detail="오름을 찾을 수 없습니다.")
+    return Response(status_code=204)
+
+
+@router.post("/oreums/{oreum_id}/restore", response_model=AdminOreum)
+def restore_oreum(oreum_id: int, repo=Depends(get_repo)):
+    """숨긴 오름 다시 보이기"""
+    try:
+        return admin_oreums.set_hidden(oreum_id, False, repo)
+    except admin_oreums.OreumMissing:
+        raise HTTPException(status_code=404, detail="오름을 찾을 수 없습니다.")

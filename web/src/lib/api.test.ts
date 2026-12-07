@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { addAdmin, fetchAdmins, removeAdmin, ChatKeyRejected, deleteMe, deleteReviewAsAdmin, fetchAdminStatus, deleteReview, deleteSummit, fetchMyReview, fetchReviews, saveReview, fetchSummits, putSummit, fetchOreumCourses, fetchOreums, fetchSunTimes, postChat, toOreum, type OreumResponse } from "./api";
+import { addAdmin, fetchAdmins, removeAdmin, fetchAdminOreums, saveAdminOreum, hideAdminOreum, restoreAdminOreum, ChatKeyRejected, deleteMe, deleteReviewAsAdmin, fetchAdminStatus, deleteReview, deleteSummit, fetchMyReview, fetchReviews, saveReview, fetchSummits, putSummit, fetchOreumCourses, fetchOreums, fetchSunTimes, postChat, toOreum, type OreumResponse } from "./api";
+import { formToInput, oreumToForm } from "./admin-oreum";
 
 const DARANGSHI: OreumResponse = {
   id: 86, name: "다랑쉬", city: "제주시", region: "제주시 구좌읍", area: "동",
@@ -284,5 +285,46 @@ describe("관리자 계정 (fetchAdmins · addAdmin · removeAdmin)", () => {
     await expect(addAdmin("abc", "owner@example.com")).rejects.toThrow("이미 관리자예요.");
     vi.stubGlobal("fetch", vi.fn(async () => new Response("", { status: 403 })));
     await expect(fetchAdmins("abc")).rejects.toThrow("관리자만 쓸 수 있어요");
+  });
+});
+
+describe("관리자 오름 편집 (fetchAdminOreums · saveAdminOreum · hideAdminOreum · restoreAdminOreum)", () => {
+  it("넣기는 POST, 고치기는 PUT, 숨기기는 DELETE, 다시 보이기는 restore 를 부르고 hidden 을 붙인다", async () => {
+    const row = { ...DARANGSHI, hidden: false };
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify({ items: [{ ...row, hidden: true }], total: 1 })))
+      .mockResolvedValueOnce(new Response(JSON.stringify(row), { status: 201 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify(row)))
+      .mockResolvedValueOnce(new Response(null, { status: 204 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify(row)));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const [listed] = await fetchAdminOreums("abc");
+    expect(listed.hidden).toBe(true);
+    expect(listed.relativeHeight).toBe(227);
+    const made = formToInput(oreumToForm(listed));
+    if (!("input" in made)) throw new Error(made.error);
+    await expect(saveAdminOreum("abc", null, made.input)).resolves.toMatchObject({ id: 86, hidden: false });
+    await saveAdminOreum("abc", 86, made.input);
+    await expect(hideAdminOreum("abc", 86)).resolves.toBeUndefined();
+    await expect(restoreAdminOreum("abc", 86)).resolves.toMatchObject({ hidden: false });
+
+    const calls = fetchMock.mock.calls as unknown as [string, RequestInit][];
+    expect(calls.map(([url, init]) => [url.replace(/^https?:\/\/[^/]+/, ""), init.method])).toEqual([
+      ["/admin/oreums", "GET"],
+      ["/admin/oreums", "POST"],
+      ["/admin/oreums/86", "PUT"],
+      ["/admin/oreums/86", "DELETE"],
+      ["/admin/oreums/86/restore", "POST"],
+    ]);
+    expect(JSON.parse(String(calls[1][1].body))).toMatchObject({ relative_height: 227, location_source: "osm" });
+  });
+
+  it("서버가 준 이유(422)를 그대로 보여 준다", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ detail: "위치가 제주 밖이에요." }), { status: 422 })));
+    const made = formToInput(oreumToForm(toOreum(DARANGSHI)));
+    if (!("input" in made)) throw new Error(made.error);
+    await expect(saveAdminOreum("abc", 86, made.input)).rejects.toThrow("위치가 제주 밖이에요.");
   });
 });

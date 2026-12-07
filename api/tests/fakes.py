@@ -76,6 +76,10 @@ OREUMS = [
 ]
 
 
+def _public(oreum: dict) -> dict:
+    return {k: v for k, v in oreum.items() if k != "hidden"}
+
+
 class FakeRepo:
     def __init__(self):
         self.spots = [dict(spot) for spot in SPOTS]
@@ -94,11 +98,33 @@ class FakeRepo:
     def get_spot(self, spot_id):
         return next((s for s in self.spots if s["id"] == spot_id), None)
 
+    # 진짜 repo 처럼 숨긴 오름은 빼고, 누구나 보는 쪽에는 hidden 칸을 내보내지 않습니다.
     def list_oreums(self):
-        return sorted(self.oreums, key=lambda o: o["id"])   # 진짜 repo 처럼 연번 순 (이름 정렬은 서버 일)
+        shown = [_public(o) for o in self.oreums if not o.get("hidden")]
+        return sorted(shown, key=lambda o: o["id"])   # 진짜 repo 처럼 연번 순 (이름 정렬은 서버 일)
 
     def get_oreum(self, oreum_id):
-        return next((o for o in self.oreums if o["id"] == oreum_id), None)
+        found = next((o for o in self.oreums if o["id"] == oreum_id and not o.get("hidden")), None)
+        return _public(found) if found else None
+
+    def list_all_oreums(self):
+        return [{**o, "hidden": bool(o.get("hidden"))} for o in sorted(self.oreums, key=lambda o: o["id"])]
+
+    def get_oreum_any(self, oreum_id):
+        found = next((o for o in self.oreums if o["id"] == oreum_id), None)
+        return {**found, "hidden": bool(found.get("hidden"))} if found else None
+
+    def insert_oreum(self, fields):
+        row = {"hidden": False, **fields}
+        self.oreums.append(row)
+        return dict(row)
+
+    def update_oreum(self, oreum_id, fields):
+        found = next((o for o in self.oreums if o["id"] == oreum_id), None)
+        if found is None:
+            return None
+        found.update(fields)
+        return dict(found)
 
     # ---------- 완등 ----------
     # 진짜 DB 처럼 user_id 로 거르고, 같은 사람 · 같은 오름은 한 줄만 둡니다.

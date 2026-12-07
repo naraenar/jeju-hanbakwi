@@ -2,6 +2,16 @@
 
 마지막 갱신: 2026-12-07
 
+## 오롬 — 관리자 모드 4단계: 오름 정보 편집 (2026-12-07, `my-jeju` 브랜치, 서버 → 웹)
+
+기획: `/admin` "오름 정보 편집" 칸 — 찾기 · 숨긴 것만 · 새 오름 · 고치기 · 숨기기/다시 보이기. **오름은 지우지 않고 숨김**(summits · reviews 가 on delete cascade 라 지우면 사용자 기록이 사라짐 — 사용자가 고름). 숨긴 오름은 누구나 보는 목록 · 상세 · 코스 · 대화 추천에서 빠지고 새 완등 · 리뷰는 404, 기록은 남음. 새 오름 번호는 가장 큰 연번 + 1. 난이도 · 거리 · 시간은 서버 계산 그대로.
+
+| 할 일 | 단위 테스트 | 로컬 확인 |
+|---|---|---|
+| DB: `010_oreums_hidden.sql`(`oreums.hidden` 칸) | — | ✅ 사용자가 Supabase 에서 실행 |
+| 서버: `GET/POST /admin/oreums` · `PUT/DELETE /admin/oreums/{id}` · `POST /admin/oreums/{id}/restore` (api.md 먼저). 새 `services/admin_oreums.py`(입력 규칙 → 422 한국어 이유) → `repo.list_all_oreums` · `get_oreum_any` · `insert_oreum` · `update_oreum`. 누구나 보는 `list_oreums` · `get_oreum` 은 숨긴 오름을 거름 | ✅ 새 `test_admin_oreums.py` 18건: 401 · 403, 새 번호 · 빈칸 정리 · manual 출처, 규칙 10가지 422, 위치 없으면 출처 null, 고치기 · 없는 번호 404, 숨기기(두 번도 204) → 공개 목록 · 상세에서 빠짐 · 완등 기록 남음 → 다시 보이기, 숨긴 오름 완등 404, 관리자 목록 가나다순 · pytest 117건 | ✅ 로컬 서버(실제 Supabase)에서 크롬으로 `GET /admin/oreums` 200, 105번 숨기기 `DELETE` 204 → 홈 목록 200, 다시 보이기 `restore` 200(사용자 확인) / ⏳ 고치기(`PUT`) · 새 오름(`POST`)은 서버 기록에 없음 — 실제 DB 로는 아직 확인 못 함(단위 테스트로만) |
+| 웹: `AdminOreums.tsx`(찾기 · 숨긴 것만 · 개수 · 줄마다 고치기 · 숨기기 한 번 더 묻기 · 다시 보이기, 불러오는 중 · 없음 · 오류 다시 시도) → 고치는 동안 `AdminOreumForm.tsx`. `hooks/useAdminOreums.ts` → `lib/api.ts`(`fetchAdminOreums` · `saveAdminOreum` · `hideAdminOreum` · `restoreAdminOreum`). 칸 ↔ 서버 모양 · 거르기는 `lib/admin-oreum.ts` | ✅ 새 `admin-oreum.test.ts` 8건 · `api.test.ts` +2건 · vitest 198건, lint · tsc · build 통과 | ✅ 위 숨기기 · 다시 보이기 / ⏳ 저장 칸은 위와 같은 이유, 배포 안 함 |
+
 ## 오롬 — 관리자 모드 3단계: 관리자 계정 넣기 · 빼기 (2026-12-07, `my-jeju` 브랜치, 서버 → 웹)
 
 기획: `/admin` 맨 위 "관리자 계정" 칸. 관리자는 누구나 이메일로 다른 관리자를 넣고 뺌. 주인(`OWNER_EMAIL`)은 목록 맨 위 왕관 · 뺄 수 없음, 나 자신도 뺄 수 없음(관리자가 0명이 되는 일을 막음). 아직 가입 안 한 이메일도 넣을 수 있음(그 사람이 로그인하는 순간부터 관리자).

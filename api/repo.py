@@ -6,8 +6,12 @@
 다른 파일이 기대하는 함수는 아래가 전부입니다. 가짜 DB 도 이 이름과 모양만 맞추면 됩니다.
   list_spots(page, size) → (목록, 전체 개수)
   get_spot(spot_id) → 한 곳 또는 None
-  list_oreums() → 오름 전체 목록 (연번 순, DB 칸 그대로)
-  get_oreum(oreum_id) → 한 곳 또는 None
+  list_oreums() → 오름 전체 목록 (연번 순, DB 칸 그대로, 숨긴 오름은 빼고)
+  get_oreum(oreum_id) → 한 곳 또는 None (숨긴 오름도 None)
+  list_all_oreums() → 숨긴 것까지 오름 전부 + hidden 칸 (관리자용)
+  get_oreum_any(oreum_id) → 숨긴 것까지 한 곳 + hidden 칸 또는 None (관리자용)
+  insert_oreum(fields) → 넣은 한 줄 (fields 에 id 포함)
+  update_oreum(oreum_id, fields) → 고친 한 줄 또는 None
   delete_user(user_id) → 로그인 계정 지우기 (탈퇴, 실패하면 예외)
   is_admin_email(email) → admins 표에 있는 이메일인지 (소문자로 받음)
   list_admins() → admins 표 전부 (먼저 넣은 순)
@@ -30,6 +34,7 @@
   photo_url(path) → 누구나 열 수 있는 사진 주소
 """
 
+from datetime import datetime, timezone
 from functools import lru_cache
 
 from supabase import Client, create_client
@@ -69,12 +74,31 @@ class SupabaseRepo:
         " summary, description, image_url, image_credit, image_source_url, parking, toilet, restricted"
     )
 
+    # 관리자가 숨긴 오름(hidden)은 누구나 보는 목록 · 상세 · 완등 · 리뷰에서 없는 오름처럼 다룹니다. (010_oreums_hidden.sql)
     def list_oreums(self):
-        result = self.db.table("oreums").select(self._OREUM_COLUMNS).order("id").execute()
+        result = self.db.table("oreums").select(self._OREUM_COLUMNS).eq("hidden", False).order("id").execute()
         return result.data
 
     def get_oreum(self, oreum_id: int):
-        result = self.db.table("oreums").select(self._OREUM_COLUMNS).eq("id", oreum_id).limit(1).execute()
+        result = (
+            self.db.table("oreums").select(self._OREUM_COLUMNS)
+            .eq("id", oreum_id).eq("hidden", False).limit(1).execute()
+        )
+        return result.data[0] if result.data else None
+
+    def list_all_oreums(self):
+        return self.db.table("oreums").select(self._OREUM_COLUMNS + ", hidden").order("id").execute().data
+
+    def get_oreum_any(self, oreum_id: int):
+        result = self.db.table("oreums").select(self._OREUM_COLUMNS + ", hidden").eq("id", oreum_id).limit(1).execute()
+        return result.data[0] if result.data else None
+
+    def insert_oreum(self, fields: dict):
+        return self.db.table("oreums").insert(fields).execute().data[0]
+
+    def update_oreum(self, oreum_id: int, fields: dict):
+        # updated_at 은 DB 가 스스로 바꾸지 않아서(트리거 없음) 여기서 함께 적습니다.
+        result = self.db.table("oreums").update({**fields, "updated_at": datetime.now(timezone.utc).isoformat()}).eq("id", oreum_id).execute()
         return result.data[0] if result.data else None
 
     # ---------- 완등 (오롬) ----------

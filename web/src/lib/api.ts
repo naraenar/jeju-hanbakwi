@@ -9,6 +9,7 @@ import type { Summit } from "./summits";
 
 /** 서버 주소. web/.env.local 의 NEXT_PUBLIC_API_URL (없으면 로컬 서버) */
 import type { AdminAccount } from "./admin";
+import type { AdminOreum, OreumInputBody } from "./admin-oreum";
 
 export const API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").replace(/\/+$/, "");
 
@@ -388,4 +389,37 @@ export async function addAdmin(token: string, email: string): Promise<AdminAccou
 /** 관리자 빼기 (DELETE /admin/admins/{email}) */
 export async function removeAdmin(token: string, email: string): Promise<void> {
   await adminRequest(`/admin/admins/${encodeURIComponent(email)}`, token, { method: "DELETE" }, "관리자를 빼지 못했어요");
+}
+
+// ---------- 관리자: 오름 정보 편집 (/admin/oreums) ----------
+type AdminOreumResponse = OreumResponse & { hidden: boolean };
+const toAdminOreum = (r: AdminOreumResponse): AdminOreum => ({ ...toOreum(r), hidden: r.hidden });
+
+/** 오름 전부, 숨긴 것까지 (GET /admin/oreums) */
+export async function fetchAdminOreums(token: string): Promise<AdminOreum[]> {
+  const res = await adminRequest("/admin/oreums", token, { method: "GET" }, "오름 목록을 불러오지 못했어요");
+  const body = (await res.json()) as { items: AdminOreumResponse[] };
+  return body.items.map(toAdminOreum);
+}
+
+/** 오름 넣기(id 가 null) 또는 고치기 (POST /admin/oreums · PUT /admin/oreums/{id}) */
+export async function saveAdminOreum(token: string, id: number | null, input: OreumInputBody): Promise<AdminOreum> {
+  const res = await adminRequest(
+    id === null ? "/admin/oreums" : `/admin/oreums/${id}`,
+    token,
+    { method: id === null ? "POST" : "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(input) },
+    "오름 정보를 저장하지 못했어요",
+  );
+  return toAdminOreum((await res.json()) as AdminOreumResponse);
+}
+
+/** 오름 숨기기 (DELETE /admin/oreums/{id}) — 지우지 않음 */
+export async function hideAdminOreum(token: string, id: number): Promise<void> {
+  await adminRequest(`/admin/oreums/${id}`, token, { method: "DELETE" }, "오름을 숨기지 못했어요");
+}
+
+/** 숨긴 오름 다시 보이기 (POST /admin/oreums/{id}/restore) */
+export async function restoreAdminOreum(token: string, id: number): Promise<AdminOreum> {
+  const res = await adminRequest(`/admin/oreums/${id}/restore`, token, { method: "POST" }, "오름을 다시 보이게 하지 못했어요");
+  return toAdminOreum((await res.json()) as AdminOreumResponse);
 }

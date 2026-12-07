@@ -188,6 +188,41 @@ class AdminAdd(BaseModel):
     email: str
 
 
+class OreumInput(BaseModel):
+    """관리자가 오름을 넣고 고칠 때 보내는 칸 (Oreum 에서 id · 계산값을 뺀 것).
+    타입만 여기서 보고, 이름 길이 · 위치 범위 같은 규칙은 services/admin_oreums.py 가 한국어 이유와 함께 확인합니다."""
+    name: str
+    city: str
+    region: str
+    area: str
+    address: str = ""
+    lat: float | None = None
+    lng: float | None = None
+    location_source: Literal["public", "osm", "manual"] | None = None
+    elevation: float
+    relative_height: float
+    area_m2: float
+    shape: str = ""
+    summary: str = ""
+    description: str = ""
+    image_url: str | None = None
+    image_credit: str | None = None
+    image_source_url: str | None = None
+    parking: bool | None = None
+    toilet: bool | None = None
+    restricted: bool = False
+
+
+class AdminOreum(Oreum):
+    """관리자가 보는 오름: 숨겼는지까지."""
+    hidden: bool = False
+
+
+class AdminOreumList(BaseModel):
+    items: list[AdminOreum]
+    total: int
+
+
 class User(BaseModel):
     """Supabase 가 토큰으로 확인해 준 사용자. 화면이 보낸 ID 가 아니라 이것만 믿습니다."""
     id: str
