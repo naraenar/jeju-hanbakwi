@@ -43,37 +43,40 @@ export function OreumDetail({ oreums, reason, onClose, summits, onLogin }: Props
         role="dialog"
         aria-modal="false"
         aria-labelledby={titleId}
-        className="felt-pop felt-scrollbar animate-slide-up fixed inset-x-0 bottom-0 z-50 max-h-[78vh] overflow-y-auto rounded-t-sheet bg-white p-5 pt-3 md:absolute md:inset-auto md:right-4 md:top-4 md:bottom-4 md:w-[360px] md:rounded-card md:p-5"
+        // 스크롤은 안쪽 칸이 맡고, 카드는 오른쪽에 여백(pr-2)을 둬서 스크롤바가 카드 가장자리 · 지도 테두리 점선에서 떨어져 보이게
+        className="felt-pop animate-slide-up fixed inset-x-0 bottom-0 z-50 flex max-h-[78vh] flex-col overflow-hidden rounded-t-sheet bg-white py-2 pr-2 md:absolute md:inset-auto md:right-4 md:top-4 md:bottom-4 md:w-[360px] md:rounded-card"
       >
-        {/* 휴대폰 시트 손잡이 */}
-        <div aria-hidden="true" className="mx-auto mb-3 h-1.5 w-12 rounded-pill bg-soil-200 md:hidden" />
+        <div className="felt-scrollbar relative min-h-0 flex-1 overflow-y-auto pb-3 pl-5 pr-3 pt-1 md:pt-3">
+          {/* 휴대폰 시트 손잡이 */}
+          <div aria-hidden="true" className="mx-auto mb-3 h-1.5 w-12 rounded-pill bg-soil-200 md:hidden" />
 
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="닫기"
-          className="absolute right-3 top-3 z-10 flex size-7 items-center justify-center rounded-full bg-white/90 text-soil-800 shadow-soft hover:bg-soil-100"
-        >
-          <X size={15} strokeWidth={2.5} />
-        </button>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="닫기"
+            className="absolute right-3 top-3 z-10 flex size-7 items-center justify-center rounded-full bg-white/90 text-soil-800 shadow-soft hover:bg-soil-100"
+          >
+            <X size={15} strokeWidth={2.5} />
+          </button>
 
-        {many ? (
-          <>
-            <h2 id={titleId} className="pr-10 font-display text-title text-soil-900">
-              이 근처 오름 {oreums.length}곳
-            </h2>
-            <p className="text-caption text-soil-600">가까이 모여 있어 한 아이콘으로 묶었어요.</p>
-            <ol className="mt-4 space-y-4">
-              {oreums.map((oreum, i) => (
-                <li key={oreum.id} className="felt stitch-soil rounded-card bg-cream p-4">
-                  <OreumInfo oreum={oreum} compact index={i + 1} from={from} summit={summit} />
-                </li>
-              ))}
-            </ol>
-          </>
-        ) : (
-          oreums[0] && <SingleOreum oreum={oreums[0]} reason={reason} titleId={titleId} from={from} summit={summit} />
-        )}
+          {many ? (
+            <>
+              <h2 id={titleId} className="pr-10 font-display text-title text-soil-900">
+                이 근처 오름 {oreums.length}곳
+              </h2>
+              <p className="text-caption text-soil-600">가까이 모여 있어 한 아이콘으로 묶었어요.</p>
+              <ol className="mt-4 space-y-4">
+                {oreums.map((oreum, i) => (
+                  <li key={oreum.id} className="felt stitch-soil rounded-card bg-cream p-4">
+                    <OreumInfo oreum={oreum} compact index={i + 1} from={from} summit={summit} />
+                  </li>
+                ))}
+              </ol>
+            </>
+          ) : (
+            oreums[0] && <SingleOreum oreum={oreums[0]} reason={reason} titleId={titleId} from={from} summit={summit} />
+          )}
+        </div>
       </aside>
     </>
   );
