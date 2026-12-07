@@ -5,7 +5,8 @@ from typing import Literal
 from fastapi import APIRouter, Depends, HTTPException, Query
 
 from repo import get_repo
-from schemas import CourseList, Oreum, OreumList
+from schemas import CourseList, MapSpot, Oreum, OreumList
+from services import map_spots
 from services import oreums as oreum_service
 
 router = APIRouter(tags=["오름"])
@@ -33,3 +34,9 @@ def get_oreum(oreum_id: int, repo=Depends(get_repo)):
 @router.get("/oreum-courses", response_model=CourseList)
 def oreum_courses(repo=Depends(get_repo)):
     return {"levels": oreum_service.courses(repo)}
+
+
+@router.get("/map-spots", response_model=list[MapSpot])
+def list_map_spots(repo=Depends(get_repo)):
+    """지도 장식(억새 · 말 · 동백꽃 · 비행기)을 누르면 뜨는 오름 추천"""
+    return map_spots.list_public(repo)

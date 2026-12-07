@@ -223,6 +223,43 @@ class AdminOreumList(BaseModel):
     total: int
 
 
+MapSpotArt = Literal["grass", "horse", "camellia", "plane"]
+
+
+class MapSpot(BaseModel):
+    """지도 장식을 누르면 뜨는 오름 추천 (011_map_spots.sql)."""
+    id: int
+    art: MapSpotArt
+    oreum_id: int
+    tag: str
+    title: str
+    body: str
+    tip: str
+
+
+class MapSpotInput(BaseModel):
+    """관리자가 지도 추천을 넣고 고칠 때. 글자 길이 규칙은 services/map_spots.py"""
+    art: MapSpotArt
+    oreum_id: int
+    tag: str
+    title: str
+    body: str
+    tip: str
+
+
+class MapSpotDraftRequest(BaseModel):
+    art: MapSpotArt
+    oreum_id: int
+
+
+class MapSpotDraft(BaseModel):
+    """AI 가 만든 문구 초안 (저장하지 않음)"""
+    tag: str
+    title: str
+    body: str
+    tip: str
+
+
 class User(BaseModel):
     """Supabase 가 토큰으로 확인해 준 사용자. 화면이 보낸 ID 가 아니라 이것만 믿습니다."""
     id: str

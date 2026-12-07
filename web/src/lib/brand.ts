@@ -43,45 +43,10 @@ export const BRAND = {
     keyInvalid: "키 모양이 맞지 않아요. 빈칸 없이 붙여 넣어 주세요.",
     keyNote: "키는 이 브라우저에만 저장돼요. 질문할 때 우리 서버를 거쳐 Gemini 에만 쓰이고, 서버에는 남지 않아요.",
   },
-  /** 지도 비행기를 누르면 나오는 안내 (PlaneSpotCard) */
-  planeSpot: {
-    tag: "비행기 구경 명소",
-    title: "도두봉에서 이착륙 구경해요",
-    body: "제주공항 바로 옆 바닷가 오름이에요. 꼭대기에 서면 머리 위로 비행기가 뜨고 내리는 모습이 아주 가까이 보여요.",
-    tip: "계단길이라 15분이면 올라요",
-    show: "지도에서 도두봉 보기",
-    close: "비행기 구경 안내 닫기",
-    planeLabel: "날아가는 비행기 — 누르면 비행기 구경 명소 안내",
-  },
-  /** 지도 동백꽃을 누르면 나오는 사라봉 추천 (CamelliaSpotCard) */
-  camelliaSpot: {
-    tag: "동백꽃 산책 추천",
-    title: "사라봉에 동백꽃 보러 가요",
-    body: "제주항 바로 옆 동네 오름이에요. 겨울부터 이른 봄까지 붉은 동백꽃이 핀 길을 걷고, 꼭대기에서는 제주항 노을도 볼 수 있어요.",
-    tip: "산책길이라 30분이면 올라요",
-    show: "지도에서 사라봉 보기",
-    close: "동백꽃 안내 닫기",
-    flowerLabel: "동백꽃 — 누르면 사라봉 추천",
-  },
-  /** 지도 억새를 누르면 나오는 용눈이오름 추천 (SilverGrass · MapSpotCard) */
-  silverGrassSpot: {
-    tag: "억새 산책 추천",
-    title: "용눈이오름에 억새 보러 가요",
-    body: "부드러운 곡선 능선을 따라 가을부터 겨울까지 은빛 억새가 바람에 일렁여요. 꼭대기에서는 다랑쉬오름과 성산일출봉이 한눈에 보여요.",
-    tip: "완만한 길이라 왕복 1시간쯤이에요",
-    show: "지도에서 용눈이오름 보기",
-    close: "억새 안내 닫기",
-    label: "억새 — 누르면 용눈이오름 추천",
-  },
-  /** 지도 말을 누르면 나오는 따라비 추천 (FeltHorse · MapSpotCard) */
-  horseSpot: {
-    tag: "조랑말 만나는 오름",
-    title: "따라비오름에서 말 구경해요",
-    body: "'오름의 여왕'이라 불리는 따라비는 굼부리 세 개가 이어진 능선이 아름다워요. 둘레 목장에서 풀을 뜯는 제주 조랑말도 만날 수 있어요.",
-    tip: "가을 억새도 좋아요 · 왕복 1시간쯤",
-    show: "지도에서 따라비 보기",
-    close: "말 안내 닫기",
-    label: "말 — 누르면 따라비 추천",
+  /** 지도 장식을 누르면 나오는 추천 카드의 버튼 (MapSpotCard). 카드 문구는 서버(GET /map-spots)가 줍니다 */
+  mapSpot: {
+    show: (oreumName: string) => `지도에서 ${oreumName} 보기`,
+    close: (artName: string) => `${artName} 안내 닫기`,
   },
   /** 처음 로그인하면 뜨는 프로필 고르기 (ProfilePicker) */
   profilePicker: {
@@ -131,8 +96,6 @@ export const BRAND = {
     intro: "오롬의 오름 정보와 추천, 관리자 계정을 다루는 곳이에요.",
     // 다음 단계에서 하나씩 열립니다
     reviewsHint: "리뷰는 오름 상세의 리뷰 칸에서 '관리자 삭제'로 지울 수 있어요.",
-    sections: ["지도 추천 오름 편집"],
-    soon: "준비 중",
     accounts: {
       title: "관리자 계정",
       help: "이메일을 넣으면 그 사람이 구글로 로그인하는 순간부터 관리자예요. 주인과 나 자신은 뺄 수 없어요.",
@@ -146,6 +109,35 @@ export const BRAND = {
       remove: "빼기",
       removeAsk: (email: string) => `${email} 님을 관리자에서 뺄까요?`,
       addedBy: (email: string) => `${email} 님이 넣음`,
+    },
+    mapSpots: {
+      title: "지도 추천 오름 편집",
+      help: "지도 위 억새 · 말 · 동백꽃은 그 오름 곁에 그려지고, 비행기는 공항으로 날아오는 한 대라 하나만 둘 수 있어요. 누르면 이 문구의 카드가 떠요.",
+      loading: "지도 추천을 불러오는 중…",
+      empty: "아직 지도 추천이 없어요.",
+      add: "새 추천",
+      edit: "고치기",
+      remove: "지우기",
+      removeAsk: (title: string) => `'${title}' 추천을 지울까요? 지도에서 그 장식이 사라져요.`,
+      formNew: "새 지도 추천",
+      formEdit: "지도 추천 고치기",
+      art: "그림",
+      planeTaken: "비행기는 이미 있어요",
+      oreum: "추천할 오름",
+      oreumSearch: "오름 이름으로 찾기",
+      oreumPick: "오름을 골라 주세요",
+      noLocation: "위치가 없어 지도에 그려지지 않아요",
+      tag: "이름표",
+      headline: "제목",
+      body: "설명",
+      tip: "한마디 (걷기 안내)",
+      draft: "AI 초안 만들기",
+      drafting: "AI 가 쓰는 중…",
+      draftHelp: "AI 는 우리 오름 정보로 문구만 써요. 꼭 읽고 고친 뒤 저장해 주세요.",
+      draftNeedOreum: "오름을 먼저 골라 주세요.",
+      save: "저장",
+      saving: "저장하는 중…",
+      cancel: "취소",
     },
     oreums: {
       title: "오름 정보 편집",

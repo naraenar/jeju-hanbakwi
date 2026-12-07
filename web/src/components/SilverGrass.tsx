@@ -1,6 +1,5 @@
-// 지도 위 용눈이오름 곁의 펠트 억새. 줄기 밑동을 축으로 이삭들이 바람에 살랑살랑 흔들립니다(globals.css 의 .grass-sway).
-// 누르면 onClick (용눈이오름 억새 안내). 동백꽃(CamelliaFlower)과 같은 크기 · 겹 · 자리(점의 오른쪽 위)로 둡니다.
-import { BRAND } from "@/lib/brand";
+// 지도 위 추천 오름(GET /map-spots) 곁의 펠트 억새. 줄기 밑동을 축으로 이삭들이 바람에 살랑살랑 흔들립니다(globals.css 의 .grass-sway).
+// 누르면 onClick (그 오름 추천 카드). 동백꽃(CamelliaFlower)과 같은 크기 · 겹 · 자리(점의 오른쪽 위)로 둡니다.
 
 /** 이삭 하나: 휜 줄기 + 끝의 깃털 같은 이삭 (밑동이 (x, 24)) */
 function Stalk({ x, lean, height, delay }: { x: number; lean: number; height: number; delay?: string }) {
@@ -37,19 +36,21 @@ export function SilverGrassArt({ animated = false }: { animated?: boolean }) {
 }
 
 type Props = {
-  /** 용눈이오름 자리 (지도 상자 안 %) */
+  /** 추천 오름 자리 (지도 상자 안 %) */
   left: number;
   top: number;
+  /** 화면 읽기 · 마우스를 올리면 보이는 이름 (예: 억새 — 누르면 용눈이오름 추천) */
+  label: string;
   onClick: () => void;
 };
 
-export function SilverGrass({ left, top, onClick }: Props) {
+export function SilverGrass({ left, top, label, onClick }: Props) {
   return (
     <button
       type="button"
       onClick={onClick}
-      aria-label={BRAND.silverGrassSpot.label}
-      title={BRAND.silverGrassSpot.label}
+      aria-label={label}
+      title={label}
       // 오름 아이콘(점 위쪽)을 덮지 않게 점의 오른쪽 위. 그림은 28px, 누르는 과녁은 44px(손가락 크기)
       className="absolute z-[11] flex h-11 w-11 -translate-y-[75%] items-center justify-center rounded-full transition-transform hover:scale-110 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-green-700"
       style={{ left: `calc(${left}% + 8px)`, top: `${top}%` }}

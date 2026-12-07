@@ -119,6 +119,7 @@
 | GET | `/oreums/{id}` | - | 오름 한 곳 (없으면 404) |
 | GET | `/oreums/{id}/reviews` | - | 그 오름의 리뷰 (최신순) |
 | GET | `/oreum-courses` | - | 난이도별 등산 코스 (단계 → 쪽 → 오름) |
+| GET | `/map-spots` | - | 지도 장식 추천 (억새 · 말 · 동백꽃 · 비행기) |
 | GET | `/sun-times` | - | 오늘 · 내일 해돋이 · 해넘이 시각과 그 무렵 날씨 (일출 · 일몰 명소 추천) |
 | POST | `/chat` | - | 오름 챗봇 (오름 추천 · 이야기 · 실제 후기 링크) |
 | GET | `/weather` | - | 제주시·서귀포시 오늘부터 4일 날씨 |
@@ -135,6 +136,11 @@
 | PUT | `/admin/oreums/{oreum_id}` | 관리자 | 오름 정보 고치기 |
 | DELETE | `/admin/oreums/{oreum_id}` | 관리자 | 오름 숨기기 (지우지 않음) |
 | POST | `/admin/oreums/{oreum_id}/restore` | 관리자 | 숨긴 오름 다시 보이기 |
+| GET | `/admin/map-spots` | 관리자 | 지도 추천 전부 |
+| POST | `/admin/map-spots` | 관리자 | 지도 추천 넣기 |
+| PUT | `/admin/map-spots/{spot_id}` | 관리자 | 지도 추천 고치기 |
+| DELETE | `/admin/map-spots/{spot_id}` | 관리자 | 지도 추천 지우기 |
+| POST | `/admin/map-spots/draft` | 관리자 | AI(Gemini) 문구 초안 |
 | GET | `/me/summits` | 필요 | 내가 완등한 오름 목록 |
 | PUT | `/me/summits/{oreum_id}` | 필요 | 완등 표시 |
 | DELETE | `/me/summits/{oreum_id}` | 필요 | 완등 취소 |
@@ -236,6 +242,41 @@
 ```
 
 - 오름이 하나도 없는 쪽은 `areas` 에 나오지 않습니다. `has_location` 이 `false` 면 지도에 위치가 없는 오름입니다.
+
+### GET /map-spots (지도 추천)
+
+지도 위 장식(억새 · 말 · 동백꽃 · 비행기)을 누르면 뜨는 오름 추천 카드입니다. 관리자가 `/admin` 에서 고칩니다(`011_map_spots.sql`, 처음 4곳이 들어 있음).
+
+```json
+[
+  { "id": 1, "art": "grass", "oreum_id": 224, "tag": "억새 산책 추천", "title": "용눈이오름에 억새 보러 가요",
+    "body": "부드러운 곡선 능선을 따라 …", "tip": "완만한 길이라 왕복 1시간쯤이에요" }
+]
+```
+
+- `art`: `grass`(억새) · `horse`(말) · `camellia`(동백꽃) · `plane`(비행기). 그림은 화면에 미리 그려 둔 것 중에서 고릅니다.
+  - 억새 · 말 · 동백꽃은 그 오름 곁(점의 오른쪽 위)에 그립니다. 같은 그림을 여러 오름에 둘 수 있습니다.
+  - 비행기는 늘 북쪽 바다 → 제주공항으로 날아오는 한 대라 **하나만** 둘 수 있고, 카드는 그 오름을 권합니다.
+- 먼저 넣은 순서(`id`). 숨긴 오름(`hidden`)의 추천은 빠집니다. 위치가 없는 오름은 화면이 그리지 않습니다.
+- "지도에서 ○○ 보기" · 닫기 문구는 화면이 오름 이름으로 만듭니다.
+
+### 지도 추천 편집 (관리자)
+
+- `GET /admin/map-spots` → 위와 같은 모양, 숨긴 오름의 추천까지 모두.
+- `POST /admin/map-spots` 요청 `{ "art", "oreum_id", "tag", "title", "body", "tip" }` → `201` 만든 추천
+- `PUT /admin/map-spots/1` 같은 요청 → `200` 고친 추천. 없으면 `404` `{ "detail": "지도 추천을 찾을 수 없어요." }`
+- `DELETE /admin/map-spots/1` → `204` (추천에는 사용자 기록이 없어 정말 지웁니다). 없으면 `404`.
+- 규칙이 맞지 않으면 `422` `{ "detail": "이유" }`:
+  - 문구는 모두 앞뒤 빈칸을 빼고 1자 이상, `tag` 20자 · `title` 40자 · `body` 160자 · `tip` 40자까지
+  - `oreum_id` 는 있는(숨기지 않은) 오름. `art` 가 네 가지 밖이면 FastAPI 기본 `422`.
+- 비행기가 이미 있는데 또 비행기를 넣거나 다른 추천을 비행기로 바꾸면 `409` `{ "detail": "비행기는 하나만 둘 수 있어요." }`
+
+### POST /admin/map-spots/draft (관리자: AI 문구 초안)
+
+- 요청 `{ "art": "grass", "oreum_id": 224 }` → `200` `{ "tag", "title", "body", "tip" }` — 저장하지 않고 초안만 줍니다. 관리자가 고쳐서 저장합니다.
+- 서버가 우리 DB 의 오름 정보(이름 · 지역 · 높이 · 소개)와 그림 뜻을 Gemini 에 주고, 위 길이에 맞춰 자릅니다. 그림은 AI 가 만들지 않습니다.
+- 없는 오름이면 `404` `{ "detail": "오름을 찾을 수 없습니다." }`
+- Gemini 키가 없거나 응답이 없으면 `503`, 답을 읽지 못하면 `502` — 둘 다 `{ "detail": "AI 초안을 만들지 못했어요. 직접 적어 주세요." }`
 
 ### GET /sun-times
 

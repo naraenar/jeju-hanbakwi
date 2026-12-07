@@ -1,8 +1,7 @@
-// 지도 위 따라비 곁의 펠트 말(제주 조랑말). 풀밭을 살짝씩 걸어다닙니다(globals.css):
+// 지도 위 추천 오름(GET /map-spots) 곁의 펠트 말(제주 조랑말). 풀밭을 살짝씩 걸어다닙니다(globals.css):
 //   .horse-walk — 몇 걸음 오른쪽으로 갔다가 멈춰 돌아서 다시 돌아오기 (중간중간 쉬기)
 //   .horse-bob · .horse-leg-a/b — 걷는 동안 몸이 살짝 들썩이고 앞뒤 다리가 번갈아 움직이기
-// 누르면 onClick (따라비 말 안내). 동백꽃 · 억새와 같은 크기 · 겹 · 자리(점의 오른쪽 위)로 둡니다.
-import { BRAND } from "@/lib/brand";
+// 누르면 onClick (그 오름 추천 카드). 동백꽃 · 억새와 같은 크기 · 겹 · 자리(점의 오른쪽 위)로 둡니다.
 
 /** 펠트 말 그림 ((0,0) 이 가운데, 오른쪽을 봄, 가로 약 56 · 세로 약 44단위). 지도와 안내 카드가 함께 씁니다 */
 export function HorseArt({ animated = false }: { animated?: boolean }) {
@@ -43,19 +42,21 @@ export function HorseArt({ animated = false }: { animated?: boolean }) {
 }
 
 type Props = {
-  /** 따라비 자리 (지도 상자 안 %) */
+  /** 추천 오름 자리 (지도 상자 안 %) */
   left: number;
   top: number;
+  /** 화면 읽기 · 마우스를 올리면 보이는 이름 (예: 억새 — 누르면 용눈이오름 추천) */
+  label: string;
   onClick: () => void;
 };
 
-export function FeltHorse({ left, top, onClick }: Props) {
+export function FeltHorse({ left, top, label, onClick }: Props) {
   return (
     <button
       type="button"
       onClick={onClick}
-      aria-label={BRAND.horseSpot.label}
-      title={BRAND.horseSpot.label}
+      aria-label={label}
+      title={label}
       // 오름 아이콘(점 위쪽)을 덮지 않게 점의 오른쪽 위. 누르는 과녁(44px)은 그대로 두고 그림만 걸어다닙니다
       className="absolute z-[11] flex h-11 w-11 -translate-y-[75%] items-center justify-center rounded-full transition-transform hover:scale-110 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-green-700"
       style={{ left: `calc(${left}% + 8px)`, top: `${top}%` }}

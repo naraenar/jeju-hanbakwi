@@ -6,6 +6,7 @@ import { LogIn, RotateCcw } from "lucide-react";
 import { useAdmin } from "@/hooks/useAdmin";
 import { BRAND } from "@/lib/brand";
 import { AdminAccounts } from "./AdminAccounts";
+import { AdminMapSpots } from "./AdminMapSpots";
 import { AdminOreums } from "./AdminOreums";
 import { useAuth } from "./AuthProvider";
 import { SiteHeader } from "./SiteHeader";
@@ -70,16 +71,11 @@ export function AdminPage() {
           <AdminOreums token={auth.token ?? ""} />
         </Card>
         <Card>
+          <AdminMapSpots token={auth.token ?? ""} />
+        </Card>
+        <Card>
           <p className="text-body text-soil-700">{text.intro}</p>
           <p className="mt-2 text-caption text-soil-600">{text.reviewsHint}</p>
-          <ul className="mt-4 space-y-2">
-            {text.sections.map((label) => (
-              <li key={label} className="flex items-center justify-between gap-3 rounded-pill bg-soil-100 px-4 py-2 text-body text-soil-800">
-                {label}
-                <span className="shrink-0 text-caption text-soil-500">{text.soon}</span>
-              </li>
-            ))}
-          </ul>
         </Card>
       </>
     );

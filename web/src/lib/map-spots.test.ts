@@ -1,15 +1,37 @@
 import { describe, expect, it } from "vitest";
-import { findSpotByName, HORSE_SPOT_NAME, SILVER_GRASS_SPOT_NAME } from "./map-spots";
+import { planeSpot, spotButtonLabel, spotsBeside, spotTextError, type MapSpot } from "./map-spots";
 
-describe("findSpotByName", () => {
-  const list = [{ name: "다랑쉬" }, { name: "용눈이오름" }, { name: "따라비" }];
+const make = (id: number, art: MapSpot["art"], oreumId: number): MapSpot => ({ id, art, oreumId, tag: "t", title: "t", body: "b", tip: "p" });
 
-  it("억새는 용눈이오름, 말은 따라비 (자료에 적힌 이름 그대로)", () => {
-    expect(findSpotByName(list, (o) => o.name, SILVER_GRASS_SPOT_NAME)).toBe(list[1]);
-    expect(findSpotByName(list, (o) => o.name, HORSE_SPOT_NAME)).toBe(list[2]);
+describe("spotsBeside", () => {
+  const located = [{ id: 224 }, { id: 122 }];
+  it("위치가 있는 오름 곁의 장식만, 비행기는 빼고, 받은 순서대로", () => {
+    const spots = [make(1, "grass", 224), make(2, "plane", 105), make(3, "horse", 122), make(4, "camellia", 999)];
+    expect(spotsBeside(spots, located, (l) => l.id).map((s) => s.spot.id)).toEqual([1, 3]);
   });
+  it("같은 그림을 여러 오름에 둘 수 있음", () => {
+    expect(spotsBeside([make(1, "grass", 224), make(2, "grass", 122)], located, (l) => l.id)).toHaveLength(2);
+  });
+});
 
-  it("자료에 없으면 null", () => {
-    expect(findSpotByName([{ name: "도두봉" }], (o) => o.name, SILVER_GRASS_SPOT_NAME)).toBeNull();
+describe("planeSpot", () => {
+  it("비행기 추천을 찾고, 없으면 null", () => {
+    expect(planeSpot([make(1, "grass", 224), make(2, "plane", 105)])?.id).toBe(2);
+    expect(planeSpot([make(1, "grass", 224)])).toBeNull();
+  });
+});
+
+describe("spotButtonLabel", () => {
+  it("그림 이름과 오름 이름", () => {
+    expect(spotButtonLabel("grass", "용눈이오름")).toBe("억새 — 누르면 용눈이오름 추천");
+  });
+});
+
+describe("spotTextError", () => {
+  const ok = { tag: "억새", title: "가요", body: "좋아요", tip: "1시간" };
+  it("맞으면 null", () => expect(spotTextError(ok)).toBeNull());
+  it("비었거나 길면 이유", () => {
+    expect(spotTextError({ ...ok, tag: "  " })).toContain("이름표");
+    expect(spotTextError({ ...ok, body: "가".repeat(161) })).toContain("1~160자");
   });
 });

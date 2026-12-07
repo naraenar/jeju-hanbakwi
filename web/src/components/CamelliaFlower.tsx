@@ -1,7 +1,6 @@
-// 지도 위 사라봉 곁의 펠트 동백꽃. 바람에 흔들리듯 줄기 밑동을 축으로 살랑살랑 기울어집니다(globals.css 의 .camellia-sway).
-// 누르면 onClick (사라봉 동백꽃 안내). 비행기와 달리 한자리에 늘 있어 키보드로도 고를 수 있게 HTML 버튼으로 둡니다.
+// 지도 위 추천 오름(GET /map-spots) 곁의 펠트 동백꽃. 바람에 흔들리듯 줄기 밑동을 축으로 살랑살랑 기울어집니다(globals.css 의 .camellia-sway).
+// 누르면 onClick (그 오름 추천 카드). 비행기와 달리 한자리에 늘 있어 키보드로도 고를 수 있게 HTML 버튼으로 둡니다.
 // 오름 아이콘 버튼과 같은 겹(z-10)이 아니라 바로 위(z-[11]): 섬 전체일 때 "제주시" 이름표에 가려지지 않게.
-import { BRAND } from "@/lib/brand";
 
 /** 펠트 동백꽃 그림 ((0,0) 이 가운데, 가로 · 세로 약 56단위). 지도와 안내 카드가 함께 씁니다 */
 export function CamelliaArt({ felt = false }: { felt?: boolean }) {
@@ -31,19 +30,21 @@ export function CamelliaArt({ felt = false }: { felt?: boolean }) {
 }
 
 type Props = {
-  /** 사라봉 자리 (지도 상자 안 %) */
+  /** 추천 오름 자리 (지도 상자 안 %) */
   left: number;
   top: number;
+  /** 화면 읽기 · 마우스를 올리면 보이는 이름 (예: 억새 — 누르면 용눈이오름 추천) */
+  label: string;
   onClick: () => void;
 };
 
-export function CamelliaFlower({ left, top, onClick }: Props) {
+export function CamelliaFlower({ left, top, label, onClick }: Props) {
   return (
     <button
       type="button"
       onClick={onClick}
-      aria-label={BRAND.camelliaSpot.flowerLabel}
-      title={BRAND.camelliaSpot.flowerLabel}
+      aria-label={label}
+      title={label}
       // 오름 아이콘(점 위쪽)을 덮지 않게 점의 오른쪽 위에 둡니다. 꽃 그림은 28px 로 작게, 누르는 과녁은 44px(손가락 크기)
       className="absolute z-[11] flex h-11 w-11 -translate-y-[75%] items-center justify-center rounded-full transition-transform hover:scale-110 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-green-700"
       style={{ left: `calc(${left}% + 8px)`, top: `${top}%` }}

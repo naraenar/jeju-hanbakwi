@@ -10,6 +10,7 @@ import type { Summit } from "./summits";
 /** 서버 주소. web/.env.local 의 NEXT_PUBLIC_API_URL (없으면 로컬 서버) */
 import type { AdminAccount } from "./admin";
 import type { AdminOreum, OreumInputBody } from "./admin-oreum";
+import type { MapSpot, MapSpotArt, SpotTextKey } from "./map-spots";
 
 export const API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").replace(/\/+$/, "");
 
@@ -124,6 +125,15 @@ async function getJson<T>(path: string): Promise<T> {
 }
 
 /** 오름 전체 (GET /oreums) */
+// ---------- 지도 추천 (GET /map-spots, 관리자 /admin/map-spots) ----------
+type MapSpotResponse = { id: number; art: MapSpotArt; oreum_id: number; tag: string; title: string; body: string; tip: string };
+const toMapSpot = (r: MapSpotResponse): MapSpot => ({ id: r.id, art: r.art, oreumId: r.oreum_id, tag: r.tag, title: r.title, body: r.body, tip: r.tip });
+
+/** 지도 장식을 누르면 뜨는 오름 추천 (로그인 없이) */
+export async function fetchMapSpots(): Promise<MapSpot[]> {
+  return (await getJson<MapSpotResponse[]>("/map-spots")).map(toMapSpot);
+}
+
 export async function fetchOreums(): Promise<Oreum[]> {
   const body = await getJson<{ items: OreumResponse[] }>("/oreums");
   return body.items.map(toOreum);
@@ -422,4 +432,46 @@ export async function hideAdminOreum(token: string, id: number): Promise<void> {
 export async function restoreAdminOreum(token: string, id: number): Promise<AdminOreum> {
   const res = await adminRequest(`/admin/oreums/${id}/restore`, token, { method: "POST" }, "오름을 다시 보이게 하지 못했어요");
   return toAdminOreum((await res.json()) as AdminOreumResponse);
+}
+
+/** 지도 추천 전부, 숨긴 오름의 것까지 (GET /admin/map-spots) */
+export async function fetchAdminMapSpots(token: string): Promise<MapSpot[]> {
+  const res = await adminRequest("/admin/map-spots", token, { method: "GET" }, "지도 추천을 불러오지 못했어요");
+  return ((await res.json()) as MapSpotResponse[]).map(toMapSpot);
+}
+
+/** 지도 추천에서 보내는 칸 (id 없이) */
+export type MapSpotInput = Omit<MapSpot, "id">;
+
+/** 지도 추천 넣기(id 가 null) 또는 고치기 */
+export async function saveAdminMapSpot(token: string, id: number | null, spot: MapSpotInput): Promise<MapSpot> {
+  const body = { art: spot.art, oreum_id: spot.oreumId, tag: spot.tag, title: spot.title, body: spot.body, tip: spot.tip };
+  const res = await adminRequest(
+    id === null ? "/admin/map-spots" : `/admin/map-spots/${id}`,
+    token,
+    { method: id === null ? "POST" : "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) },
+    "지도 추천을 저장하지 못했어요",
+  );
+  return toMapSpot((await res.json()) as MapSpotResponse);
+}
+
+/** 지도 추천 지우기. 404(다른 관리자가 먼저 지움)도 지운 것으로 봅니다 */
+export async function deleteAdminMapSpot(token: string, id: number): Promise<void> {
+  try {
+    await adminRequest(`/admin/map-spots/${id}`, token, { method: "DELETE" }, "지도 추천을 지우지 못했어요");
+  } catch (e) {
+    if (e instanceof Error && e.message === "지도 추천을 찾을 수 없어요.") return;
+    throw e;
+  }
+}
+
+/** AI(Gemini) 문구 초안 — 서버가 만들고 저장하지 않음 (POST /admin/map-spots/draft) */
+export async function draftMapSpot(token: string, art: MapSpotArt, oreumId: number): Promise<Record<SpotTextKey, string>> {
+  const res = await adminRequest(
+    "/admin/map-spots/draft",
+    token,
+    { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ art, oreum_id: oreumId }) },
+    "AI 초안을 만들지 못했어요. 직접 적어 주세요.",
+  );
+  return (await res.json()) as Record<SpotTextKey, string>;
 }

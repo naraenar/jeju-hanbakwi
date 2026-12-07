@@ -62,14 +62,6 @@ export function planeKeyframesCss(name: string, frames: PlaneFrame[]): string {
   return `@keyframes ${name}{${steps.join("")}}`;
 }
 
-/** 비행기를 누르면 권하는 오름: 공항 바로 옆이라 이착륙이 가까이 보입니다 */
-export const PLANE_SPOT_NAME = "도두봉";
-
-/** 오름 목록에서 비행기 구경 오름 찾기 (자료가 없으면 null — 안내 카드에서 "지도에서 보기" 버튼만 뺍니다) */
-export function findPlaneSpot<T extends { name: string }>(oreums: T[]): T | null {
-  return oreums.find((o) => o.name === PLANE_SPOT_NAME) ?? null;
-}
-
 /** 비행기가 나타나는 간격(초). globals.css 의 .felt-plane 반복 시간과 같아야 합니다 */
 export const PLANE_CYCLE_SECONDS = 60;
 /** 한 번 날아오는 데 걸리는 시간(초). 나머지는 숨어서 쉽니다 */

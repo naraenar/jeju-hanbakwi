@@ -1,6 +1,6 @@
 "use client";
 
-// 지도 장식(억새 · 말)을 누르면 지도 위에 뜨는 펠트 추천 카드. 동백꽃 카드(CamelliaSpotCard)와 같은 모양에,
+// 지도 장식(억새 · 말 · 동백꽃 · 비행기)을 누르면 지도 위에 뜨는 펠트 추천 카드. 네 가지가 같은 모양에,
 // 동그란 창 안의 그림 · 문구만 바꿔 씁니다. Esc · 닫기 버튼으로 닫고, "지도에서 ○○ 보기"는 그 오름 상세를 엽니다.
 import { useEffect, useRef, type ReactNode } from "react";
 import { Footprints, X } from "lucide-react";
@@ -15,7 +15,7 @@ export type SpotCardText = {
 };
 
 type Props = {
-  /** 문구 (lib/brand.ts) */
+  /** 문구 (서버의 지도 추천 + "보기" · "닫기"는 brand.ts) */
   text: SpotCardText;
   /** 동그란 창 안의 그림 (viewBox -30 -30 60 60) */
   art: ReactNode;

@@ -76,6 +76,14 @@ OREUMS = [
 ]
 
 
+# 지도 추천 2곳: 용눈이오름 억새, 다랑쉬 비행기 (비행기는 하나만)
+MAP_SPOTS = [
+    {"id": 1, "art": "grass", "oreum_id": 224, "tag": "억새 산책 추천", "title": "용눈이오름에 억새 보러 가요",
+     "body": "은빛 억새가 일렁여요.", "tip": "왕복 1시간쯤"},
+    {"id": 2, "art": "plane", "oreum_id": 86, "tag": "비행기 구경", "title": "다랑쉬에서 비행기 봐요",
+     "body": "비행기가 보여요.", "tip": "30분이면 올라요"},
+]
+
 def _public(oreum: dict) -> dict:
     return {k: v for k, v in oreum.items() if k != "hidden"}
 
@@ -90,6 +98,8 @@ class FakeRepo:
         self.storage = {}   # 사진 보관함 흉내: 경로 → (내용, 종류)
         self.admins = set()   # admins 표의 이메일 (소문자)
         self.admin_rows = {}  # 이메일 → admins 표 한 줄
+        # 지도 추천: 011_map_spots.sql 이 처음 넣는 것처럼 (가짜 오름 5곳 중 있는 것으로)
+        self.map_spots = [dict(spot) for spot in MAP_SPOTS]
 
     def list_spots(self, page=1, size=20):
         start = (page - 1) * size
@@ -125,6 +135,29 @@ class FakeRepo:
             return None
         found.update(fields)
         return dict(found)
+
+    # ---------- 지도 추천 ----------
+    def list_map_spots(self):
+        return [dict(m) for m in sorted(self.map_spots, key=lambda m: m["id"])]
+
+    def get_map_spot(self, spot_id):
+        found = next((m for m in self.map_spots if m["id"] == spot_id), None)
+        return dict(found) if found else None
+
+    def insert_map_spot(self, fields):
+        row = {"id": max((m["id"] for m in self.map_spots), default=0) + 1, **fields}
+        self.map_spots.append(row)
+        return dict(row)
+
+    def update_map_spot(self, spot_id, fields):
+        found = next((m for m in self.map_spots if m["id"] == spot_id), None)
+        if found is None:
+            return None
+        found.update(fields)
+        return dict(found)
+
+    def delete_map_spot(self, spot_id):
+        self.map_spots = [m for m in self.map_spots if m["id"] != spot_id]
 
     # ---------- 완등 ----------
     # 진짜 DB 처럼 user_id 로 거르고, 같은 사람 · 같은 오름은 한 줄만 둡니다.

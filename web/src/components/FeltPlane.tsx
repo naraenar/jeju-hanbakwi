@@ -2,8 +2,7 @@
 // JejuMap 의 <svg> 안에 넣는 조각이라, 지도를 확대 · 이동하면 비행기도 함께 움직입니다.
 // 칸(자세)들은 lib/plane-flight.ts 가 계산하고, 여기서는 @keyframes 글로 바꿔 넣기만 합니다.
 // 반복 시간 · 움직임 줄이기 설정은 globals.css 의 .felt-plane. 펠트 가장자리 · 그림자 필터는 JejuMap 의 것을 씁니다.
-// 누르면 onClick (도두봉 비행기 구경 안내). 지도 svg 는 누르기를 통과시키지만 비행기만은 받습니다(.felt-plane 의 pointer-events).
-import { BRAND } from "@/lib/brand";
+// 누르면 onClick (관리자가 정한 비행기 추천 카드). 지도 svg 는 누르기를 통과시키지만 비행기만은 받습니다(.felt-plane 의 pointer-events).
 import { airportFlight, planeKeyframesCss } from "@/lib/plane-flight";
 
 // 지도 모양처럼 바뀌지 않아서 한 번만 만듭니다
@@ -36,14 +35,14 @@ export function PlaneArt({ felt = false }: { felt?: boolean }) {
 }
 
 /** zoom: 지금 지도 배율. 자리는 지도를 따라가되 그림 크기는 화면에서 늘 같게(확대하면 비행기가 화면을 덮지 않게) */
-export function FeltPlane({ zoom = 1, onClick }: { zoom?: number; onClick?: () => void }) {
+export function FeltPlane({ zoom = 1, label, onClick }: { zoom?: number; label: string; onClick?: () => void }) {
   return (
     <g>
       <style>{KEYFRAMES}</style>
       {/* 바깥 g 가 칸마다 자리 · 기울기 · 크기를 바꿉니다.
           data-map-button: 지도의 "빈 곳 누름"(상세 닫기)으로 치지 않게 (hooks/useMapView).
           키보드로는 고르지 않습니다 — 1분에 몇 초만 보이며 움직이는 과녁이라. 같은 안내는 장식일 뿐 다른 기능을 막지 않습니다 */}
-      <g className="felt-plane" data-map-button aria-label={BRAND.planeSpot.planeLabel} onClick={onClick}>
+      <g className="felt-plane" data-map-button aria-label={label} onClick={onClick}>
         {/* 손가락으로 누르기 쉽게 비행기보다 넓은 투명 과녁 (작아질수록 함께 작아짐) */}
         <g transform={`scale(${1 / zoom})`}>
           <circle r="48" fill="transparent" />

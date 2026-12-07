@@ -8,8 +8,21 @@ from fastapi import APIRouter, Depends, HTTPException, Response
 
 from auth import require_admin
 from repo import get_repo
-from schemas import AdminAccount, AdminAdd, AdminList, AdminOreum, AdminOreumList, OreumInput, User
-from services import admin_oreums
+from deps import get_chat_model
+from schemas import (
+    AdminAccount,
+    AdminAdd,
+    AdminList,
+    AdminOreum,
+    AdminOreumList,
+    MapSpot,
+    MapSpotDraft,
+    MapSpotDraftRequest,
+    MapSpotInput,
+    OreumInput,
+    User,
+)
+from services import admin_oreums, map_spots
 from services.admin import (
     AdminAlready,
     AdminEmailInvalid,
@@ -107,3 +120,60 @@ def restore_oreum(oreum_id: int, repo=Depends(get_repo)):
         return admin_oreums.set_hidden(oreum_id, False, repo)
     except admin_oreums.OreumMissing:
         raise HTTPException(status_code=404, detail="오름을 찾을 수 없습니다.")
+
+
+# ---------- 지도 추천 ----------
+SPOT_MISSING = "지도 추천을 찾을 수 없어요."
+PLANE_TAKEN = "비행기는 하나만 둘 수 있어요."
+DRAFT_FAILED = "AI 초안을 만들지 못했어요. 직접 적어 주세요."
+
+
+@router.get("/map-spots", response_model=list[MapSpot])
+def get_all_map_spots(repo=Depends(get_repo)):
+    """지도 추천 전부 (숨긴 오름의 것까지)"""
+    return map_spots.list_all(repo)
+
+
+@router.post("/map-spots/draft", response_model=MapSpotDraft)
+def draft_map_spot(body: MapSpotDraftRequest, repo=Depends(get_repo), generate=Depends(get_chat_model)):
+    """AI(Gemini) 문구 초안 — 저장하지 않음"""
+    try:
+        return map_spots.draft(body.art, body.oreum_id, repo, generate)
+    except map_spots.OreumMissing:
+        raise HTTPException(status_code=404, detail="오름을 찾을 수 없습니다.")
+    except map_spots.DraftFailed as e:
+        raise HTTPException(status_code=503 if e.unavailable else 502, detail=DRAFT_FAILED)
+
+
+@router.post("/map-spots", response_model=MapSpot, status_code=201)
+def post_map_spot(body: MapSpotInput, repo=Depends(get_repo)):
+    """지도 추천 넣기"""
+    try:
+        return map_spots.create(body.model_dump(), repo)
+    except map_spots.MapSpotInvalid as e:
+        raise HTTPException(status_code=422, detail=str(e))
+    except map_spots.PlaneTaken:
+        raise HTTPException(status_code=409, detail=PLANE_TAKEN)
+
+
+@router.put("/map-spots/{spot_id}", response_model=MapSpot)
+def put_map_spot(spot_id: int, body: MapSpotInput, repo=Depends(get_repo)):
+    """지도 추천 고치기"""
+    try:
+        return map_spots.update(spot_id, body.model_dump(), repo)
+    except map_spots.MapSpotMissing:
+        raise HTTPException(status_code=404, detail=SPOT_MISSING)
+    except map_spots.MapSpotInvalid as e:
+        raise HTTPException(status_code=422, detail=str(e))
+    except map_spots.PlaneTaken:
+        raise HTTPException(status_code=409, detail=PLANE_TAKEN)
+
+
+@router.delete("/map-spots/{spot_id}", status_code=204)
+def delete_map_spot(spot_id: int, repo=Depends(get_repo)):
+    """지도 추천 지우기 (사용자 기록이 없어 정말 지움)"""
+    try:
+        map_spots.delete(spot_id, repo)
+    except map_spots.MapSpotMissing:
+        raise HTTPException(status_code=404, detail=SPOT_MISSING)
+    return Response(status_code=204)

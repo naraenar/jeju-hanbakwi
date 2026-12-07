@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { addAdmin, fetchAdmins, removeAdmin, fetchAdminOreums, saveAdminOreum, hideAdminOreum, restoreAdminOreum, ChatKeyRejected, deleteMe, deleteReviewAsAdmin, fetchAdminStatus, deleteReview, deleteSummit, fetchMyReview, fetchReviews, saveReview, fetchSummits, putSummit, fetchOreumCourses, fetchOreums, fetchSunTimes, postChat, toOreum, type OreumResponse } from "./api";
+import { fetchMapSpots, fetchAdminMapSpots, saveAdminMapSpot, deleteAdminMapSpot, draftMapSpot, addAdmin, fetchAdmins, removeAdmin, fetchAdminOreums, saveAdminOreum, hideAdminOreum, restoreAdminOreum, ChatKeyRejected, deleteMe, deleteReviewAsAdmin, fetchAdminStatus, deleteReview, deleteSummit, fetchMyReview, fetchReviews, saveReview, fetchSummits, putSummit, fetchOreumCourses, fetchOreums, fetchSunTimes, postChat, toOreum, type OreumResponse } from "./api";
 import { formToInput, oreumToForm } from "./admin-oreum";
 
 const DARANGSHI: OreumResponse = {
@@ -326,5 +326,52 @@ describe("관리자 오름 편집 (fetchAdminOreums · saveAdminOreum · hideAdm
     const made = formToInput(oreumToForm(toOreum(DARANGSHI)));
     if (!("input" in made)) throw new Error(made.error);
     await expect(saveAdminOreum("abc", 86, made.input)).rejects.toThrow("위치가 제주 밖이에요.");
+  });
+});
+
+describe("지도 추천 (fetchMapSpots · 관리자 편집 · AI 초안)", () => {
+  const row = { id: 1, art: "grass", oreum_id: 224, tag: "억새", title: "가요", body: "좋아요", tip: "1시간" };
+  const spot = { id: 1, art: "grass" as const, oreumId: 224, tag: "억새", title: "가요", body: "좋아요", tip: "1시간" };
+
+  it("서버 이름을 화면 이름으로 바꾸고, 관리자 주소를 알맞게 부른다", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify([row])))
+      .mockResolvedValueOnce(new Response(JSON.stringify([row])))
+      .mockResolvedValueOnce(new Response(JSON.stringify(row), { status: 201 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify(row)))
+      .mockResolvedValueOnce(new Response(null, { status: 204 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ tag: "a", title: "b", body: "c", tip: "d" })));
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(fetchMapSpots()).resolves.toEqual([spot]);
+    await expect(fetchAdminMapSpots("abc")).resolves.toEqual([spot]);
+    const { id: _id, ...input } = spot;
+    void _id;
+    await saveAdminMapSpot("abc", null, input);
+    await saveAdminMapSpot("abc", 1, input);
+    await deleteAdminMapSpot("abc", 1);
+    await expect(draftMapSpot("abc", "grass", 224)).resolves.toEqual({ tag: "a", title: "b", body: "c", tip: "d" });
+
+    const calls = fetchMock.mock.calls as unknown as [string, RequestInit | undefined][];
+    expect(calls.map(([url, init]) => [url.replace(/^https?:\/\/[^/]+/, ""), init?.method ?? "GET"])).toEqual([
+      ["/map-spots", "GET"],
+      ["/admin/map-spots", "GET"],
+      ["/admin/map-spots", "POST"],
+      ["/admin/map-spots/1", "PUT"],
+      ["/admin/map-spots/1", "DELETE"],
+      ["/admin/map-spots/draft", "POST"],
+    ]);
+    expect(JSON.parse(String(calls[2][1]?.body))).toEqual({ art: "grass", oreum_id: 224, tag: "억새", title: "가요", body: "좋아요", tip: "1시간" });
+    expect(JSON.parse(String(calls[5][1]?.body))).toEqual({ art: "grass", oreum_id: 224 });
+  });
+
+  it("비행기 409 · 이미 지운 404 · AI 실패 503", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ detail: "비행기는 하나만 둘 수 있어요." }), { status: 409 })));
+    await expect(saveAdminMapSpot("abc", null, { art: "plane", oreumId: 1, tag: "a", title: "b", body: "c", tip: "d" })).rejects.toThrow("비행기는 하나만");
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ detail: "지도 추천을 찾을 수 없어요." }), { status: 404 })));
+    await expect(deleteAdminMapSpot("abc", 9)).resolves.toBeUndefined();
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ detail: "AI 초안을 만들지 못했어요. 직접 적어 주세요." }), { status: 503 })));
+    await expect(draftMapSpot("abc", "grass", 224)).rejects.toThrow("직접 적어 주세요");
   });
 });

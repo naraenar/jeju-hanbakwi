@@ -12,6 +12,11 @@
   get_oreum_any(oreum_id) → 숨긴 것까지 한 곳 + hidden 칸 또는 None (관리자용)
   insert_oreum(fields) → 넣은 한 줄 (fields 에 id 포함)
   update_oreum(oreum_id, fields) → 고친 한 줄 또는 None
+  list_map_spots() → 지도 추천 전부 (먼저 넣은 순)
+  get_map_spot(spot_id) → 한 줄 또는 None
+  insert_map_spot(fields) → 넣은 한 줄
+  update_map_spot(spot_id, fields) → 고친 한 줄 또는 None
+  delete_map_spot(spot_id) → 지우기 (없어도 조용히 끝남)
   delete_user(user_id) → 로그인 계정 지우기 (탈퇴, 실패하면 예외)
   is_admin_email(email) → admins 표에 있는 이메일인지 (소문자로 받음)
   list_admins() → admins 표 전부 (먼저 넣은 순)
@@ -100,6 +105,26 @@ class SupabaseRepo:
         # updated_at 은 DB 가 스스로 바꾸지 않아서(트리거 없음) 여기서 함께 적습니다.
         result = self.db.table("oreums").update({**fields, "updated_at": datetime.now(timezone.utc).isoformat()}).eq("id", oreum_id).execute()
         return result.data[0] if result.data else None
+
+    # ---------- 지도 추천 (오롬, 011_map_spots.sql) ----------
+    _MAP_SPOT_COLUMNS = "id, art, oreum_id, tag, title, body, tip"
+
+    def list_map_spots(self):
+        return self.db.table("map_spots").select(self._MAP_SPOT_COLUMNS).order("id").execute().data
+
+    def get_map_spot(self, spot_id: int):
+        result = self.db.table("map_spots").select(self._MAP_SPOT_COLUMNS).eq("id", spot_id).limit(1).execute()
+        return result.data[0] if result.data else None
+
+    def insert_map_spot(self, fields: dict):
+        return self.db.table("map_spots").insert(fields).execute().data[0]
+
+    def update_map_spot(self, spot_id: int, fields: dict):
+        result = self.db.table("map_spots").update(fields).eq("id", spot_id).execute()
+        return result.data[0] if result.data else None
+
+    def delete_map_spot(self, spot_id: int):
+        self.db.table("map_spots").delete().eq("id", spot_id).execute()
 
     # ---------- 완등 (오롬) ----------
     # 서버는 비밀 키로 접속해 RLS 를 건너뜁니다. 그래서 모든 질의에 user_id 조건을 직접 붙입니다(남의 기록을 건드리지 않게).

@@ -2,6 +2,16 @@
 
 마지막 갱신: 2026-12-07
 
+## 오롬 — 관리자 모드 5단계: 지도 추천 오름 편집 (2026-12-07, `my-jeju` 브랜치, 서버 → 웹)
+
+기획: 화면 코드(brand.ts)에 박혀 있던 지도 장식 추천 4곳을 DB(`map_spots`)로 옮기고 관리자가 `/admin` 에서 넣기 · 고치기 · 지우기. 그림은 미리 그려 둔 억새 · 말 · 동백꽃 · 비행기 중에서 고르고(비행기는 하나만), AI(Gemini)는 문구 초안만 씀(저장은 관리자가 읽고 고친 뒤). 숨긴 오름의 추천은 공개 목록에서 빠짐.
+
+| 할 일 | 단위 테스트 | 로컬 확인 |
+|---|---|---|
+| DB: `011_map_spots.sql`(표 + 비행기 하나만 인덱스 + 처음 4곳) | — | ✅ 사용자가 Supabase 에서 실행 → `GET /map-spots` 200 |
+| 서버: `GET /map-spots`(공개) · `GET/POST /admin/map-spots` · `PUT/DELETE /admin/map-spots/{id}` · `POST /admin/map-spots/draft` (api.md 먼저). 새 `services/map_spots.py`(문구 길이 422, 숨긴 · 없는 오름 422, 비행기 둘 409, AI 초안: DB 사실만 주고 길이에 맞춰 자름, 실패 503/502) → `repo` 지도 추천 함수 5개 | ✅ 새 `test_map_spots.py` 16건 · pytest 133건 | ✅ 로컬 서버(실제 Supabase)에서 `GET /map-spots` · `GET /admin/map-spots` 200 / ⏳ 넣기 · 고치기 · 지우기 · AI 초안은 서버 기록에 없음 — 실제 DB · 실제 Gemini 로는 아직 확인 못 함(단위 테스트 · 가짜 Gemini 로만) |
+| 웹: 지도(`JejuMap`)가 `hooks/useMapSpots` 로 서버 추천을 받아 장식을 그림(억새 · 말 · 동백꽃은 오름 곁, 비행기는 추천이 있을 때만, 불러오지 못하면 장식만 빠짐). 카드는 `MapSpotCard` 하나로, 그림은 `MapSpotArt.tsx`. 예전 `CamelliaSpotCard` · `PlaneSpotCard` · `lib/camellia.ts` · `findPlaneSpot` · brand 의 추천 문구 지움. 관리자 칸 `AdminMapSpots.tsx` · `AdminMapSpotForm.tsx`(그림 고르기 · 오름 찾기 · 글자 수 · AI 초안) → `hooks/useAdminMapSpots.ts` → `lib/api.ts` | ✅ `map-spots.test.ts` 다시 씀 · `api.test.ts` +2건 · vitest 201건, lint · tsc · build 통과 | ✅ 앱 브라우저(3000): 옛 서버(`/map-spots` 404)에서도 지도 · 이름표 13개 그대로 · 장식만 빠짐. 새 서버에서 억새 · 말 · 동백꽃 버튼과 비행기가 그려지고, 억새를 누르면 용눈이오름 카드(DB 문구) 표시 / ⏳ 관리자 편집 칸의 저장 · AI 초안은 위와 같은 이유, 배포 안 함 |
+
 ## 오롬 — 관리자 모드 4단계: 오름 정보 편집 (2026-12-07, `my-jeju` 브랜치, 서버 → 웹)
 
 기획: `/admin` "오름 정보 편집" 칸 — 찾기 · 숨긴 것만 · 새 오름 · 고치기 · 숨기기/다시 보이기. **오름은 지우지 않고 숨김**(summits · reviews 가 on delete cascade 라 지우면 사용자 기록이 사라짐 — 사용자가 고름). 숨긴 오름은 누구나 보는 목록 · 상세 · 코스 · 대화 추천에서 빠지고 새 완등 · 리뷰는 404, 기록은 남음. 새 오름 번호는 가장 큰 연번 + 1. 난이도 · 거리 · 시간은 서버 계산 그대로.
