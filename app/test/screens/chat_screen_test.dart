@@ -13,7 +13,7 @@ void main() {
     final api = await pumpApp(tester);
     await tester.tap(find.byType(ChatButton));
     await tester.pumpAndSettle();
-    expect(find.text('오름 추천, 오름 이야기, 실제 후기 링크까지 물어보시게.'), findsOneWidget);
+    expect(find.text('오름 추천, 오름 이야기, 실제 후기 링크까지 물어보세요.'), findsOneWidget);
 
     await tester.tap(find.text('지금 가볍게 오를 오름 추천해 줘'));
     await tester.pumpAndSettle();
