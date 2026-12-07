@@ -6,7 +6,7 @@ import type { SkyMood } from "./sun";
  * 남색은 맨 위 1/3 안에만 둡니다(어두운 색이 많으면 무거워 보여서).
  * - 일몰: 남색 → 보라 → 연보라 → 분홍 (아래로 갈수록 분홍)
  * - 일출: 남색 → 자줏빛 → 붉은색 → 붉은 주황 (아래로 갈수록 붉게). 새벽(해 뜨기 1시간 전부터)은 남색이 더 짧고 붉은빛이 더 넓습니다.
- * - 흐림 · 비: 해 쪽 색 대신 회색 띠 (흐린 낮은 회색 하늘 한 장)
+ * - 흐림 · 비: 해 쪽 색 대신 회색 띠. 흐린 낮(일몰)은 맑은 날처럼 네 겹 — 회청색 → 구름 회색 → 옅은 회색 → 흐린 하늘 (아래로 갈수록 밝게)
  */
 export type Band = { fill: string; top: number };
 export function skyBands(sky: SkyMood, clear: boolean): Band[] {
@@ -14,7 +14,7 @@ export function skyBands(sky: SkyMood, clear: boolean): Band[] {
   if (sky === "sunset") {
     return clear
       ? [navy, { fill: "fill-twilight-purple", top: 30 }, { fill: "fill-twilight-mauve", top: 54 }, { fill: "fill-twilight-pink", top: 76 }]
-      : [{ fill: "fill-cloudy-sky", top: 0 }];
+      : [{ fill: "fill-cloudy-slate", top: 0 }, { fill: "fill-cloud-grey", top: 30 }, { fill: "fill-cloudy-mist", top: 54 }, { fill: "fill-cloudy-sky", top: 76 }];
   }
   const start = sky === "night" ? 33 : 25;
   if (!clear) return [navy, { fill: "fill-stone", top: start }, { fill: "fill-cloud-grey", top: start + 27 }];

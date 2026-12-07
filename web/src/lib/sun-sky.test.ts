@@ -21,6 +21,10 @@ describe("skyBands (펠트 하늘 띠)", () => {
     expect(skyBands("sunset", true).map((b) => b.fill)).toEqual(["fill-sky-navy", "fill-twilight-purple", "fill-twilight-mauve", "fill-twilight-pink"]);
   });
 
+  it("흐린 일몰도 네 겹 회색 띠로, 아래로 갈수록 밝아진다", () => {
+    expect(skyBands("sunset", false).map((b) => b.fill)).toEqual(["fill-cloudy-slate", "fill-cloud-grey", "fill-cloudy-mist", "fill-cloudy-sky"]);
+  });
+
   it("일출은 아래로 갈수록 붉어지고, 새벽은 밤보다 남색이 짧다", () => {
     for (const sky of ["night", "dawn"] as const) {
       expect(skyBands(sky, true).at(-1)?.fill).toBe("fill-sunrise-ember");

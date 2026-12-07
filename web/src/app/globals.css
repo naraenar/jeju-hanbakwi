@@ -86,6 +86,9 @@
   /* 흐린 날 · 비 오는 날 하늘과 구름, 빗줄기 */
   --color-cloudy-sky: #dfe3ea;
   --color-cloud-grey: #b9bfca;
+  /* 흐린 해넘이 하늘의 펠트 띠: 짙은 회청색(cloudy-slate) → 구름 회색(cloud-grey) → 옅은 회색(cloudy-mist) → 흐린 하늘(cloudy-sky) */
+  --color-cloudy-slate: #9ba4b6;
+  --color-cloudy-mist: #ccd1db;
   --color-rain: #7fa7cf;
   /* 구글 로그인 버튼의 펠트 G (구글 로고 네 색 — 알아보기 쉽게 원래 색 그대로) */
   --color-google-blue: #4285f4;

@@ -104,6 +104,7 @@
 | `sunrise-plum` · `sunrise-red` · `sunrise-ember` | `#9A5A8C` · `#E0605A` · `#F4874F` | 일출 하늘 띠: 자줏빛 → 붉은색 → 붉은빛 도는 주황 |
 | `twilight-purple` · `twilight-mauve` · `twilight-pink` | `#8B6CB8` · `#C58FC4` · `#F6B3C8` | 일몰 하늘 띠: 보라 → 연보라 → 분홍 |
 | `cloudy-sky` · `cloud-grey` · `rain` | `#DFE3EA` · `#B9BFCA` · `#7FA7CF` | 흐린 날 · 비 오는 날의 하늘 · 구름 · 빗줄기 |
+| `cloudy-slate` · `cloudy-mist` | `#9BA4B6` · `#CCD1DB` | 흐린 해넘이 하늘 펠트 띠 (회청색 → 구름 회색 → 옅은 회색 → 흐린 하늘, 아래로 갈수록 밝게) |
 | `stone` · `stone-dark` · `stone-light` | `#8F8E88` · `#66655F` · `#B5B3AB` | 돌하르방(현무암) 몸 · 구멍과 그림자 · 밝은 면 |
 | `blackpig` · `blackpig-light` | `#3F3A38` · `#6B6360` | 프로필 흑돼지 털 · 귓속 (`ProfileIcon.tsx`) |
 

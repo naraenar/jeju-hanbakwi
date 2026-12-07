@@ -46,7 +46,7 @@ type Props = {
 
 /** 하늘 바탕색 (펠트 띠 아래 깔리는 색, globals.css 토큰) */
 const SKY_BG: Record<SkyMood, { clear: string; bad: string }> = {
-  sunset: { clear: "bg-sky-navy", bad: "bg-cloudy-sky" },
+  sunset: { clear: "bg-sky-navy", bad: "bg-cloudy-slate" },
   night: { clear: "bg-sky-navy", bad: "bg-sky-navy" },
   dawn: { clear: "bg-sky-navy", bad: "bg-sky-navy" },
 };
@@ -250,16 +250,17 @@ function SkyDecor({ sky, weather }: { sky: SkyMood; weather: SkyWeather }) {
         </svg>
       )}
 
-      {/* 흐림 · 비: 위쪽에 회색 펠트 구름 띠 */}
+      {/* 흐림 · 비: 위쪽에 회색 펠트 구름 띠.
+          비율을 지키며 꽉 채우면(slice) 넓은 화면에서 그림이 높이의 몇 배로 커져 구름 아랫부분이 잘린 띠처럼 보여서, 카드 너비 · 띠 높이에 맞춰 늘립니다 */}
       {!clear && (
-        <svg viewBox="0 0 400 70" preserveAspectRatio="xMidYMin slice" className="absolute inset-x-0 top-0 h-20 w-full md:h-24">
+        <svg viewBox="0 0 400 70" preserveAspectRatio="none" className="absolute inset-x-0 top-0 h-20 w-full md:h-24">
           <g className={sky === "sunset" ? "fill-cloud-grey" : "fill-stone"} opacity={sky === "sunset" ? 1 : 0.75}>
             <ellipse cx="40" cy="10" rx="70" ry="30" />
             <ellipse cx="140" cy="4" rx="60" ry="28" />
             <ellipse cx="240" cy="12" rx="75" ry="32" />
             <ellipse cx="350" cy="6" rx="70" ry="30" />
           </g>
-          <path d="M-10 36 Q40 50 100 34 T220 38 T330 36 T420 34" fill="none" stroke="#fff" strokeWidth="1.6" strokeDasharray="4 4" opacity="0.7" />
+          <path d="M-10 36 Q40 50 100 34 T220 38 T330 36 T420 34" fill="none" stroke="#fff" strokeWidth="1.6" strokeDasharray="4 4" opacity="0.7" vectorEffect="non-scaling-stroke" />
         </svg>
       )}
 
