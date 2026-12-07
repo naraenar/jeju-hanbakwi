@@ -96,9 +96,8 @@ export const BRAND = {
     checkError: "관리자인지 확인하지 못했어요. 잠시 뒤 다시 시도해 주세요.",
     retry: "다시 확인",
     tabOreums: "오름 정보",
-    tabMapSpots: "지도 추천",
+    tabMapSpots: "추천 오름",
     tabAccounts: "관리자 계정",
-    reviewsHint: "리뷰는 오름 상세의 리뷰 칸에서 '관리자 삭제'로 지울 수 있어요.",
     accounts: {
       title: "관리자 계정",
       help: "이메일을 넣으면 그 사람이 구글로 로그인하는 순간부터 관리자예요. 주인과 나 자신은 뺄 수 없어요.",
