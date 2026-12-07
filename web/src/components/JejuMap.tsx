@@ -427,8 +427,8 @@ export function JejuMap({ oreums, selectedIds, highlightIds, summitIds, onSelect
               style={{ left: `${at.left}%`, top: `${at.top}%` }}
             >
               <span
-                className={`oreum-marker relative flex h-6 items-end justify-center pb-0.5 group-hover:scale-110 group-focus-visible:outline-3 group-focus-visible:outline-offset-2 group-focus-visible:outline-green-700 ${
-                  isGroup ? "w-[38px]" : "w-[34px]"
+                className={`oreum-marker relative flex h-7 items-end justify-center pb-0.5 group-hover:scale-110 group-focus-visible:outline-3 group-focus-visible:outline-offset-2 group-focus-visible:outline-green-700 ${
+                  isGroup ? "w-[44px]" : "w-[40px]"
                 } ${color} ${selected ? "scale-125 outline-3 outline-offset-2 outline-soil-800" : ""} ${
                   highlighted && !selected ? "oreum-marker-highlight" : ""
                 }`}
@@ -442,9 +442,9 @@ export function JejuMap({ oreums, selectedIds, highlightIds, summitIds, onSelect
               {/* 완등한 오름: 아이콘 꼭대기에 빨간 깃발을 꽂습니다(아이콘과 함께 커지도록 같은 group 효과) */}
               {summited && <SummitFlag selected={selected} />}
               {/* 이름 말풍선: 마우스를 올리거나, 선택했거나, 검색 결과일 때.
-                  버튼(44px)의 위가 아니라 아이콘(24px) 바로 위에 붙입니다: 아래에서 28px = 아이콘 높이 + 틈 4px */}
+                  버튼(44px)의 위가 아니라 아이콘(28px) 바로 위에 붙입니다: 아래에서 32px = 아이콘 높이 + 틈 4px */}
               <span
-                className={`felt-pop pointer-events-none absolute ${summited ? "bottom-11" : "bottom-7"} whitespace-nowrap rounded-pill bg-white px-2.5 py-1 font-display text-caption text-soil-900 ${
+                className={`felt-pop pointer-events-none absolute ${summited ? "bottom-12" : "bottom-8"} whitespace-nowrap rounded-pill bg-white px-2.5 py-1 font-display text-caption text-soil-900 ${
                   selected || highlighted ? "block" : "hidden group-hover:block group-focus-visible:block"
                 }`}
               >
@@ -557,7 +557,7 @@ function SummitFlag({ selected }: { selected: boolean }) {
     <svg
       aria-hidden="true"
       viewBox="0 0 18 22"
-      className={`pointer-events-none absolute bottom-5 left-1/2 h-[22px] w-[18px] -translate-x-[3px] transition-transform group-hover:scale-110 ${
+      className={`pointer-events-none absolute bottom-6 left-1/2 h-[25px] w-[20px] -translate-x-[3px] transition-transform group-hover:scale-110 ${
         selected ? "-translate-y-1.5 scale-125" : ""
       }`}
     >

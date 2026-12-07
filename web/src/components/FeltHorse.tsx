@@ -62,7 +62,7 @@ export function FeltHorse({ left, top, label, onClick }: Props) {
       style={{ left: `calc(${left}% + 8px)`, top: `${top}%` }}
     >
       <span className="horse-walk block">
-        <svg viewBox="-30 -30 60 60" className="h-8 w-8 overflow-visible" aria-hidden="true">
+        <svg viewBox="-30 -30 60 60" className="h-9 w-9 overflow-visible" aria-hidden="true">
           <HorseArt animated />
         </svg>
       </span>

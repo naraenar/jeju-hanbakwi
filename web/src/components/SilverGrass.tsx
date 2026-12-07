@@ -51,11 +51,11 @@ export function SilverGrass({ left, top, label, onClick }: Props) {
       onClick={onClick}
       aria-label={label}
       title={label}
-      // 오름 아이콘(점 위쪽)을 덮지 않게 점의 오른쪽 위. 그림은 28px, 누르는 과녁은 44px(손가락 크기)
+      // 오름 아이콘(점 위쪽)을 덮지 않게 점의 오른쪽 위. 그림은 32px, 누르는 과녁은 44px(손가락 크기)
       className="absolute z-[11] flex h-11 w-11 -translate-y-[75%] items-center justify-center rounded-full transition-transform hover:scale-110 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-green-700"
       style={{ left: `calc(${left}% + 8px)`, top: `${top}%` }}
     >
-      <svg viewBox="-30 -30 60 60" className="h-7 w-7 overflow-visible" aria-hidden="true">
+      <svg viewBox="-30 -30 60 60" className="h-8 w-8 overflow-visible" aria-hidden="true">
         <SilverGrassArt animated />
       </svg>
     </button>
