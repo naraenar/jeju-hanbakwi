@@ -11,7 +11,7 @@ function oreum(key: string, over: Partial<Oreum> = {}): Oreum & { key: string } 
     key, id: nextId++, name: `${key}오름`, city: "제주시", region: "제주시 애월읍", area: "서",
     address: "제주특별자치도 제주시 애월읍", lat: 33.4, lng: 126.5, locationSource: "public",
     elevation: 300, relativeHeight: 100, areaM2: 300000, shape: "원형", difficulty: "easy", trailKm: 1, minutes: 40,
-    summary: "", description: "", imageUrl: null, imageCredit: null, imageSourceUrl: null,
+    description: "", imageUrl: null, imageCredit: null, imageSourceUrl: null,
     parking: true, toilet: true, restricted: false, ...over,
   };
 }

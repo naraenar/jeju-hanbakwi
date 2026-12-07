@@ -127,7 +127,6 @@ export function AdminOreumForm({ title, initial, busy, onSave, onCancel }: Props
         {f.restricted}
       </label>
 
-      {textInput("summary", f.summary)}
       <Field id="oreum-description" label={f.description}>
         <textarea id="oreum-description" rows={5} value={form.description} onChange={(e) => set("description", e.target.value)} className={area} />
       </Field>

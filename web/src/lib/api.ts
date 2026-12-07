@@ -29,7 +29,6 @@ export type OreumResponse = {
   relative_height: number;
   area_m2: number;
   shape: string;
-  summary: string;
   description: string;
   image_url: string | null;
   image_credit: string | null;
@@ -82,7 +81,6 @@ export function toOreum(r: OreumResponse): Oreum {
     difficulty: r.difficulty,
     trailKm: r.trail_km,
     minutes: r.minutes,
-    summary: r.summary,
     description: r.description,
     imageUrl: r.image_url,
     imageCredit: r.image_credit,

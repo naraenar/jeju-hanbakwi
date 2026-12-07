@@ -176,7 +176,6 @@ export const BRAND = {
         relativeHeight: "비고 (m, 오르는 높이)",
         areaM2: "면적 (㎡)",
         shape: "형태",
-        summary: "한 줄 소개 (100자)",
         description: "긴 소개 (2000자)",
         imageUrl: "사진 주소 (https://)",
         imageCredit: "사진 저작자 · 라이선스",

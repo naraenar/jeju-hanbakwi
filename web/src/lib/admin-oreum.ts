@@ -19,7 +19,6 @@ export type OreumInputBody = {
   relative_height: number;
   area_m2: number;
   shape: string;
-  summary: string;
   description: string;
   image_url: string | null;
   image_credit: string | null;
@@ -46,7 +45,6 @@ export type OreumForm = {
   relativeHeight: string;
   areaM2: string;
   shape: string;
-  summary: string;
   description: string;
   imageUrl: string;
   imageCredit: string;
@@ -64,7 +62,7 @@ export function emptyOreumForm(): OreumForm {
     name: "", city: "제주시", region: "제주시 ", area: "동", address: "",
     lat: "", lng: "", locationSource: null,
     elevation: "", relativeHeight: "", areaM2: "", shape: "",
-    summary: "", description: "",
+    description: "",
     imageUrl: "", imageCredit: "", imageSourceUrl: "",
     parking: "", toilet: "", restricted: false,
   };
@@ -79,7 +77,7 @@ export function oreumToForm(o: Oreum): OreumForm {
     name: o.name, city: o.city, region: o.region, area: o.area, address: o.address,
     lat: numText(o.lat), lng: numText(o.lng), locationSource: o.locationSource,
     elevation: String(o.elevation), relativeHeight: String(o.relativeHeight), areaM2: String(o.areaM2),
-    shape: o.shape, summary: o.summary, description: o.description,
+    shape: o.shape, description: o.description,
     imageUrl: o.imageUrl ?? "", imageCredit: o.imageCredit ?? "", imageSourceUrl: o.imageSourceUrl ?? "",
     parking: yesNo(o.parking), toilet: yesNo(o.toilet), restricted: o.restricted,
   };
@@ -122,7 +120,6 @@ export function formToInput(form: OreumForm): { input: OreumInputBody } | { erro
       relative_height: relativeHeight as number,
       area_m2: areaM2 as number,
       shape: form.shape.trim(),
-      summary: form.summary.trim(),
       description: form.description.trim(),
       image_url: orNull(form.imageUrl),
       image_credit: orNull(form.imageCredit),

@@ -43,8 +43,6 @@ export type Oreum = {
   difficulty: Difficulty;
   trailKm: number;
   minutes: number;
-  /** 한 줄 소개 (없으면 빈 글자) */
-  summary: string;
   description: string;
   imageUrl: string | null;
   imageCredit: string | null;

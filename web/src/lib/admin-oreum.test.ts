@@ -4,7 +4,7 @@ import { changeCity, emptyOreumForm, filterAdminOreums, formToInput, oreumToForm
 const darangswi: AdminOreum = {
   id: 86, name: "다랑쉬", city: "제주시", region: "제주시 구좌읍", area: "동", address: "세화리 산6",
   lat: 33.47, lng: 126.82, locationSource: "public", elevation: 382.4, relativeHeight: 227, areaM2: 800463,
-  shape: "원형", difficulty: "hard", trailKm: 1.7, minutes: 60, summary: "", description: "",
+  shape: "원형", difficulty: "hard", trailKm: 1.7, minutes: 60, description: "",
   imageUrl: null, imageCredit: null, imageSourceUrl: null, parking: true, toilet: null, restricted: false, hidden: false,
 };
 

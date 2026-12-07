@@ -6,7 +6,7 @@ const DARANGSHI: OreumResponse = {
   id: 86, name: "다랑쉬", city: "제주시", region: "제주시 구좌읍", area: "동",
   address: "제주특별자치도 제주시 구좌읍 세화리 산6", lat: 33.475208, lng: 126.819862,
   location_source: "osm", elevation: 382.4, relative_height: 227, area_m2: 800463, shape: "원형",
-  summary: "오름의 여왕", description: "긴 소개", image_url: null, image_credit: null, image_source_url: null,
+  description: "긴 소개", image_url: null, image_credit: null, image_source_url: null,
   parking: null, toilet: null, restricted: false, difficulty: "hard", trail_km: 1.7, minutes: 60,
 };
 
