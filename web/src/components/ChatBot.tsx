@@ -133,7 +133,7 @@ export function ChatBot({ onOpen, detailOpen = false }: Props) {
                   type="submit"
                   disabled={sending || !draft.trim()}
                   aria-label="보내기"
-                  className="felt flex size-11 shrink-0 items-center justify-center rounded-full bg-green-500 text-soil-900 hover:bg-green-400 disabled:opacity-40"
+                  className="felt flex size-11 shrink-0 items-center justify-center rounded-full bg-green-500 text-white hover:bg-green-400 disabled:opacity-40"
                 >
                   <ArrowUp size={20} strokeWidth={2.5} />
                 </button>

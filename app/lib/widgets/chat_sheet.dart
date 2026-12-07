@@ -159,7 +159,7 @@ class _ChatViewState extends State<ChatView> {
                   IconButton.filled(
                     onPressed: sending ? null : () => _submit(_draft.text),
                     tooltip: '보내기',
-                    style: IconButton.styleFrom(backgroundColor: AppColors.green500, foregroundColor: AppColors.soil900),
+                    style: IconButton.styleFrom(backgroundColor: AppColors.green500, foregroundColor: AppColors.white),
                     icon: const Icon(Icons.arrow_upward),
                   ),
                 ]),
