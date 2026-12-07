@@ -18,7 +18,7 @@ List<String> _rowNames(WidgetTester tester) {
 }
 
 void main() {
-  testWidgets('탭바는 지도 · 목록 · 마이 메뉴, 마이 메뉴는 계정 칸 + 자료 안내', (tester) async {
+  testWidgets('탭바는 지도 · 목록 · 마이 메뉴, 마이 메뉴는 계정 칸', (tester) async {
     await pumpApp(tester);
     // "돌하르방에게 묻기"는 지도 탭에서만
     expect(find.text(Brand.chat.open), findsOneWidget);
@@ -38,11 +38,6 @@ void main() {
     // 테스트는 로그인 설정이 없는 앱이라 설정 안내가 나옵니다
     expect(find.text(Brand.myMenu.notConfigured), findsOneWidget);
     expect(find.text(Brand.chat.open), findsNothing);
-    // 자료 출처 안내 (목록 끝 바닥글에서 옮겨 옴)
-    expect(find.text(Brand.myMenu.sourceTitle), findsOneWidget);
-    expect(find.textContaining('공공데이터포털'), findsOneWidget);
-    expect(find.textContaining('OpenStreetMap'), findsOneWidget);
-    expect(tester.getRect(find.text(Brand.myMenu.sourceTitle)).top, greaterThan(tester.getRect(find.text(Brand.myMenu.notConfigured)).bottom));
     await tester.tap(find.text(Brand.tabs.map));
     await tester.pumpAndSettle();
     expect(find.text(Brand.chat.open), findsOneWidget);

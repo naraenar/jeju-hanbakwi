@@ -1,7 +1,6 @@
-// 마이 메뉴 탭: 맨 위에 내 계정(로그인 전이면 구글 로그인 버튼), 로그인 뒤에는 메뉴 버튼 둘, 맨 아래 자료 출처 안내.
+// 마이 메뉴 탭: 맨 위에 내 계정(로그인 전이면 구글 로그인 버튼), 로그인 뒤에는 메뉴 버튼 둘.
 // - 계정 설정: 닉네임 · 프로필 바꾸기, 로그아웃, 탈퇴 (화면 하나를 위에 엶)
 // - 리뷰 관리: 내가 쓴 리뷰 목록 (widgets/my_lists.dart 의 MyReviewsView)
-// 자료 안내는 목록 끝 바닥글을 뺀 뒤 사용자 요청으로 여기로 옮겼습니다 (공공데이터 · OpenStreetMap 출처).
 
 import 'package:material_ui/material_ui.dart';
 
@@ -27,34 +26,7 @@ class MyMenuScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ListView(
         padding: const EdgeInsets.all(16),
-        children: [
-          CenteredBody(child: _AccountCard(oreums: oreums)),
-          const SizedBox(height: 16),
-          const CenteredBody(child: _SourceCard()),
-        ],
-      );
-}
-
-/// 자료 출처 안내 카드
-class _SourceCard extends StatelessWidget {
-  const _SourceCard();
-
-  @override
-  Widget build(BuildContext context) => FeltCard(
-        color: AppColors.white,
-        padding: const EdgeInsets.all(16),
-        child: SizedBox(
-          width: double.infinity,
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Row(children: [
-              const Icon(Icons.info_outline, size: 18, color: AppColors.green700),
-              const SizedBox(width: 6),
-              Text(Brand.myMenu.sourceTitle, style: displayText(AppText.cardTitle)),
-            ]),
-            const SizedBox(height: 8),
-            Text(Brand.myMenu.source, style: bodyText(AppText.caption, color: AppColors.soil700)),
-          ]),
-        ),
+        children: [CenteredBody(child: _AccountCard(oreums: oreums))],
       );
 }
 
