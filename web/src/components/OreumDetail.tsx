@@ -43,7 +43,7 @@ export function OreumDetail({ oreums, reason, onClose, summits, onLogin }: Props
         role="dialog"
         aria-modal="false"
         aria-labelledby={titleId}
-        className="felt-pop animate-slide-up fixed inset-x-0 bottom-0 z-50 max-h-[78vh] overflow-y-auto rounded-t-sheet bg-white p-5 pt-3 md:absolute md:inset-auto md:right-4 md:top-4 md:bottom-4 md:w-[360px] md:rounded-card md:p-5"
+        className="felt-pop felt-scrollbar animate-slide-up fixed inset-x-0 bottom-0 z-50 max-h-[78vh] overflow-y-auto rounded-t-sheet bg-white p-5 pt-3 md:absolute md:inset-auto md:right-4 md:top-4 md:bottom-4 md:w-[360px] md:rounded-card md:p-5"
       >
         {/* 휴대폰 시트 손잡이 */}
         <div aria-hidden="true" className="mx-auto mb-3 h-1.5 w-12 rounded-pill bg-soil-200 md:hidden" />
