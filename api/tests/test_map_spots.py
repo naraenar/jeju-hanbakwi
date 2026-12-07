@@ -138,3 +138,10 @@ def test_canola_is_a_spot_art(client, repo):
     res = client.post("/admin/map-spots", json=spot(art="canola", title="유채꽃 보러 가요"))
     assert res.status_code == 201 and res.json()["art"] == "canola"
     assert client.post("/admin/map-spots", json=spot(art="tulip")).status_code == 422
+
+
+def test_crater_is_a_spot_art(client, repo):
+    """분화구도 고를 수 있는 그림 (014 의 DB 제약과 같게)."""
+    login_as(OWNER)
+    res = client.post("/admin/map-spots", json=spot(art="crater", title="분화구 둘레 걸어요"))
+    assert res.status_code == 201 and res.json()["art"] == "crater"
