@@ -14,6 +14,13 @@ Future<void> openMyMenu(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
+/// 마이 메뉴 → "계정 설정" 화면
+Future<void> openSettings(WidgetTester tester) async {
+  await openMyMenu(tester);
+  await tester.tap(find.text(Brand.myMenu.settings));
+  await tester.pumpAndSettle();
+}
+
 /// 계정 카드의 이름 줄 (닉네임 칸에도 같은 글자가 있어 Text 만 셉니다)
 Finder nameLine(String text) => find.byWidgetPredicate((w) => w is Text && w.data == text);
 
@@ -36,13 +43,19 @@ void main() {
     // 아이콘을 이미 골랐으면 고르기 창은 뜨지 않음
     expect(find.text(Brand.profilePicker.title), findsNothing);
 
-    // 로그아웃은 맨 아래 탈퇴 버튼 바로 위
+    // 로그인 뒤 메뉴 버튼 둘
+    expect(find.text(Brand.myMenu.reviews), findsOneWidget);
+    // 로그아웃은 계정 설정 화면 맨 아래 탈퇴 버튼 바로 위
+    await tester.tap(find.text(Brand.myMenu.settings));
+    await tester.pumpAndSettle();
     await tester.ensureVisible(find.text(Brand.myMenu.logout));
     expect(tester.getRect(find.text(Brand.myMenu.logout)).bottom, lessThan(tester.getRect(find.text(Brand.deleteAccount.menu)).top));
     await tester.tap(find.text(Brand.myMenu.logout));
     await tester.pumpAndSettle();
     expect(auth.signOutCalls, 1);
+    // 로그인이 풀리면 계정 설정 화면이 닫히고 마이 메뉴의 로그인 버튼
     expect(find.text(Brand.myMenu.login), findsOneWidget);
+    expect(find.text(Brand.myMenu.settings), findsNothing);
   });
 
   testWidgets('처음 로그인: 프로필 고르기 창(닫기 없음) → 고르면 저장하고 닫힘, 닉네임 없으면 "오롬 친구"', (tester) async {
@@ -69,7 +82,7 @@ void main() {
   testWidgets('닉네임: 규칙은 저장을 누를 때만 알리고, 맞으면 저장', (tester) async {
     final auth = FakeAuthGateway(user: testUser);
     await pumpApp(tester, auth: auth);
-    await openMyMenu(tester);
+    await openSettings(tester);
     final field = find.byType(TextField);
     await tester.enterText(field, '오 름');
     await tester.pump();
@@ -83,13 +96,16 @@ void main() {
     await tester.tap(find.text(Brand.myMenu.save).first);
     await tester.pumpAndSettle();
     expect(auth.saved.last, {'nickname': '한라산친구'});
+    // 마이 메뉴로 돌아가면 계정 카드에도 새 닉네임
+    await tester.pageBack();
+    await tester.pumpAndSettle();
     expect(nameLine('한라산친구'), findsOneWidget);
   });
 
   testWidgets('프로필 바꾸기: 바꿨을 때만 저장, 실패하면 안내', (tester) async {
     final auth = FakeAuthGateway(user: testUser)..saves = false;
     await pumpApp(tester, auth: auth);
-    await openMyMenu(tester);
+    await openSettings(tester);
     final save = find.text(Brand.myMenu.save).last;
     await tester.ensureVisible(save);
     expect(tester.widget<FilledButton>(find.ancestor(of: save, matching: find.byType(FilledButton))).onPressed, isNull);
@@ -113,7 +129,7 @@ void main() {
     final auth = FakeAuthGateway(user: testUser);
     final api = FakeDeleteApi();
     await pumpApp(tester, auth: auth, api: api);
-    await openMyMenu(tester);
+    await openSettings(tester);
     final menu = find.text(Brand.deleteAccount.menu);
     await tester.ensureVisible(menu);
     await tester.tap(menu);
@@ -145,7 +161,7 @@ void main() {
   testWidgets('탈퇴 실패: 문구와 다시 시도(구글부터 다시)', (tester) async {
     final auth = FakeAuthGateway(user: testUser);
     await pumpApp(tester, auth: auth, api: FakeDeleteApi(deleteFails: true));
-    await openMyMenu(tester);
+    await openSettings(tester);
     final menu = find.text(Brand.deleteAccount.menu);
     await tester.ensureVisible(menu);
     await tester.tap(menu);
@@ -159,5 +175,27 @@ void main() {
     await tester.pumpAndSettle();
     expect(auth.signInCalls, 2);
     expect(find.text(Brand.myMenu.logout), findsOneWidget);
+  });
+
+  testWidgets('리뷰 관리: 내 리뷰 카드, 없으면 안내, 카드를 누르면 닫고 지도에서 상세', (tester) async {
+    final api = FakeApi()..myReviews = [reviewJson(oreumId: 120, body: '억새가 바람에 반짝여요.')];
+    await pumpApp(tester, api: api, auth: FakeAuthGateway(user: testUser));
+    await openMyMenu(tester);
+    await tester.tap(find.text(Brand.myMenu.reviews));
+    await tester.pumpAndSettle();
+    expect(find.text('억새가 바람에 반짝여요.'), findsOneWidget);
+    expect(find.text('12월 4일'), findsOneWidget);
+    await tester.tap(find.text('새별'));
+    await tester.pumpAndSettle();
+    expect(find.text('억새가 바람에 반짝여요.'), findsNothing);
+    expect(find.text('길찾기'), findsOneWidget);
+  });
+
+  testWidgets('리뷰 관리: 쓴 리뷰가 없으면 안내', (tester) async {
+    await pumpApp(tester, auth: FakeAuthGateway(user: testUser));
+    await openMyMenu(tester);
+    await tester.tap(find.text(Brand.myMenu.reviews));
+    await tester.pumpAndSettle();
+    expect(find.text(Brand.myMenu.reviewsEmpty), findsOneWidget);
   });
 }

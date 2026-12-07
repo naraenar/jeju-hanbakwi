@@ -9,6 +9,8 @@ import 'package:http/http.dart' as http;
 import '../config.dart';
 import '../models/chat.dart';
 import '../models/oreum.dart';
+import '../models/review.dart';
+import '../models/summit.dart';
 import '../models/sun_times.dart';
 
 /// 서버가 돌려준 오류(또는 서버에 닿지 못한 상황)를 한국어 메시지로 담습니다.
@@ -101,6 +103,45 @@ class ApiClient {
     }
     final body = _decode(response);
     return body is Map && body['google_disconnected'] == true;
+  }
+
+  /// 내가 완등한 오름 (GET /me/summits, 최근 순)
+  Future<List<Summit>> getSummits(String token) async {
+    final json = await _auth('GET', '/me/summits', token) as List;
+    return [for (final s in json) Summit.fromJson(s as Map<String, dynamic>)];
+  }
+
+  /// 완등 표시 (PUT /me/summits/{id}). 이미 했으면 처음 표시한 것을 돌려받습니다
+  Future<Summit> putSummit(String token, int oreumId) async =>
+      Summit.fromJson(await _auth('PUT', '/me/summits/$oreumId', token) as Map<String, dynamic>);
+
+  /// 완등 취소 (DELETE /me/summits/{id}). 그 오름의 내 리뷰 · 사진도 서버가 함께 지웁니다
+  Future<void> deleteSummit(String token, int oreumId) => _auth('DELETE', '/me/summits/$oreumId', token);
+
+  /// 내가 쓴 리뷰 전부 (GET /me/reviews, 최신순). 오름 이름은 없어서 화면이 오름 목록에서 찾습니다
+  Future<List<Review>> getMyReviews(String token) async {
+    final json = await _auth('GET', '/me/reviews', token) as List;
+    return [for (final r in json) Review.fromJson(r as Map<String, dynamic>)];
+  }
+
+  /// 로그인이 필요한 주소(/me/...)를 부릅니다. 사람은 토큰으로만 정합니다 (웹 lib/api.ts 의 authRequest 와 같은 문구)
+  Future<dynamic> _auth(String method, String path, String token) async {
+    final http.Response response;
+    try {
+      final request = http.Request(method, Uri.parse('$baseUrl$path'))
+        ..headers.addAll({'Accept': 'application/json', 'Authorization': 'Bearer $token'});
+      response = await http.Response.fromStream(await _client.send(request).timeout(const Duration(seconds: 30)));
+    } catch (_) {
+      throw const ApiException('서버에 연결하지 못했어요. 잠시 뒤 다시 시도해 주세요.');
+    }
+    if (response.statusCode == 401) {
+      throw const ApiException('서버가 로그인 정보를 확인하지 못했어요. 다시 로그인해 주세요.', statusCode: 401);
+    }
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      throw ApiException('서버가 오류를 돌려줬어요 (${response.statusCode}). 잠시 뒤 다시 시도해 주세요.', statusCode: response.statusCode);
+    }
+    // 204(지우기)는 본문이 없습니다
+    return response.bodyBytes.isEmpty ? null : _decode(response);
   }
 
   Future<dynamic> _get(String path) async {

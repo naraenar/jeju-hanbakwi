@@ -239,7 +239,7 @@ class _HomeShellState extends State<HomeShell> {
           children: [
             MapScreen(oreums: oreums, map: _map, search: _search, myLocation: _me),
             ListScreen(oreums: oreums, search: _search, myLocation: _me),
-            const MyMenuScreen(),
+            MyMenuScreen(oreums: oreums),
           ],
         ),
         // 오름 챗봇: 오름 자료를 받은 뒤에 (답의 오름 버튼으로 상세를 열려면 오름 자료가 있어야 함, 웹과 같음)

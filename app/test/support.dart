@@ -7,6 +7,8 @@ import 'package:jeju_hanbakwi/auth/auth_gateway.dart';
 import 'package:jeju_hanbakwi/location/locator.dart';
 import 'package:jeju_hanbakwi/models/chat.dart';
 import 'package:jeju_hanbakwi/models/oreum.dart';
+import 'package:jeju_hanbakwi/models/review.dart';
+import 'package:jeju_hanbakwi/models/summit.dart';
 import 'package:jeju_hanbakwi/models/sun_times.dart';
 import 'package:jeju_hanbakwi/storage/chat_store.dart';
 
@@ -192,7 +194,59 @@ class FakeApi extends ApiClient {
     if (fail) throw _down;
     return [for (final l in coursesJson()['levels'] as List) CourseLevel.fromJson(l as Map<String, dynamic>)];
   }
+
+  /// 완등 기록 (서버에 있는 것처럼 들고 있음). summitFail 을 켜면 서버 오류(500)
+  List<Summit> summits = [];
+  bool summitFail = false;
+  final List<String> summitCalls = [];
+
+  @override
+  Future<List<Summit>> getSummits(String token) async {
+    summitCalls.add('GET $token');
+    if (fail || summitFail) throw const ApiException('서버가 오류를 돌려줬어요 (500). 잠시 뒤 다시 시도해 주세요.', statusCode: 500);
+    return summits;
+  }
+
+  @override
+  Future<Summit> putSummit(String token, int oreumId) async {
+    summitCalls.add('PUT $oreumId');
+    if (summitFail) throw const ApiException('서버가 오류를 돌려줬어요 (500). 잠시 뒤 다시 시도해 주세요.', statusCode: 500);
+    final saved = Summit(oreumId: oreumId, createdAt: '2026-12-04T03:00:00+00:00');
+    summits = withSummit(summits, saved);
+    return saved;
+  }
+
+  @override
+  Future<void> deleteSummit(String token, int oreumId) async {
+    summitCalls.add('DELETE $oreumId');
+    if (summitFail) throw const ApiException('서버가 오류를 돌려줬어요 (500). 잠시 뒤 다시 시도해 주세요.', statusCode: 500);
+    summits = withoutSummit(summits, oreumId);
+  }
+
+  /// 내 리뷰 (서버 모양 JSON). reviewFail 을 켜면 서버 오류(500)
+  List<Map<String, dynamic>> myReviews = [];
+  bool reviewFail = false;
+  int myReviewCalls = 0;
+
+  @override
+  Future<List<Review>> getMyReviews(String token) async {
+    myReviewCalls++;
+    if (fail || reviewFail) throw const ApiException('서버가 오류를 돌려줬어요 (500). 잠시 뒤 다시 시도해 주세요.', statusCode: 500);
+    return [for (final r in myReviews) Review.fromJson(r)];
+  }
 }
+
+/// 서버가 돌려주는 리뷰 하나 (docs/api.md 의 Review 모양)
+Map<String, dynamic> reviewJson({int id = 7, int oreumId = 120, String body = '억새가 바람에 반짝여요.', List<String> photos = const []}) => {
+      'id': id,
+      'oreum_id': oreumId,
+      'nickname': '오름왕',
+      'profile_icon': 'camellia',
+      'body': body,
+      'photos': photos,
+      'created_at': '2026-12-04T03:00:00+00:00',
+      'updated_at': '2026-12-04T03:00:00+00:00',
+    };
 
 /// 제주시청 (지도 안)과 서울시청 (지도 밖)
 const LatLng jejuCityHall = (lat: 33.4996, lng: 126.5312);

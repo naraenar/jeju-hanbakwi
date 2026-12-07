@@ -179,4 +179,31 @@ void main() {
     status = 0;
     await expectLater(api.deleteMe('tok'), throwsA(predicate((e) => '$e'.contains('서버에 연결하지 못했어요'))));
   });
+
+  test('완등: 토큰을 머리글로 GET · PUT · DELETE /me/summits, 204 는 본문 없음, 401 은 다시 로그인 안내', () async {
+    final seen = <String>[];
+    var status = 200;
+    final api = ApiClient(
+      baseUrl: 'http://fake',
+      client: MockClient((req) async {
+        seen.add('${req.method} ${req.url.path} ${req.headers['Authorization']}');
+        if (status == 401) return jsonResponse({'detail': '…'}, 401);
+        if (req.method == 'DELETE') return http.Response('', 204);
+        if (req.method == 'PUT') return jsonResponse({'oreum_id': 86, 'created_at': '2026-12-04T03:00:00+00:00'});
+        return jsonResponse([
+          {'oreum_id': 86, 'created_at': '2026-12-04T03:00:00+00:00'},
+        ]);
+      }),
+    );
+    expect((await api.getSummits('t')).single.oreumId, 86);
+    expect((await api.putSummit('t', 86)).createdAt, '2026-12-04T03:00:00+00:00');
+    await api.deleteSummit('t', 86);
+    expect(seen, ['GET /me/summits Bearer t', 'PUT /me/summits/86 Bearer t', 'DELETE /me/summits/86 Bearer t']);
+
+    status = 401;
+    await expectLater(
+      api.getSummits('old'),
+      throwsA(isA<ApiException>().having((e) => e.message, 'message', '서버가 로그인 정보를 확인하지 못했어요. 다시 로그인해 주세요.')),
+    );
+  });
 }

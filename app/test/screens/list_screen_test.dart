@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:jeju_hanbakwi/brand.dart';
 import 'package:jeju_hanbakwi/location/locator.dart';
+import 'package:jeju_hanbakwi/models/summit.dart';
 
 import '../support.dart';
 import 'screen_support.dart';
@@ -138,5 +139,40 @@ void main() {
     await tester.tap(find.text(Brand.tabs.map));
     await tester.pumpAndSettle();
     expect(find.bySemanticsLabel(RegExp('^애월읍 오름 1곳, 검색 결과 1곳')), findsOneWidget);
+  });
+
+  testWidgets('목록 안의 탭 둘: 로그인 전에는 완등 탭에 로그인 안내', (tester) async {
+    await pumpApp(tester);
+    await tester.tap(find.text(Brand.tabs.list));
+    await tester.pumpAndSettle();
+    expect(find.text(Brand.list.tabAll), findsOneWidget);
+    expect(find.text('오름 5곳'), findsOneWidget);
+    await tester.tap(find.text(Brand.list.tabSummits));
+    await tester.pumpAndSettle();
+    expect(find.text(Brand.list.summitsLogin), findsOneWidget);
+  });
+
+  testWidgets('완등한 오름: 로그인하면 내 것만, 누르면 지도에서 상세', (tester) async {
+    final api = FakeApi()..summits = [const Summit(oreumId: 120, createdAt: '2026-12-04T03:00:00+00:00')];
+    await pumpApp(tester, api: api, auth: FakeAuthGateway(user: testUser));
+    await tester.tap(find.text(Brand.tabs.list));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text(Brand.list.tabSummits));
+    await tester.pumpAndSettle();
+    expect(find.text('제주시 애월읍 · 2026년 12월 4일'), findsOneWidget);
+    await tester.tap(find.text('새별'));
+    await tester.pumpAndSettle();
+    // 지도 탭으로 옮겨 상세가 올라옴 (상세의 완등 버튼은 완등한 상태)
+    expect(find.text('완등했어요'), findsOneWidget);
+  });
+
+  testWidgets('완등이 없으면 비었다는 안내', (tester) async {
+    await pumpApp(tester, auth: FakeAuthGateway(user: testUser));
+    await tester.tap(find.text(Brand.tabs.list));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(Brand.list.tabSummits));
+    await tester.pumpAndSettle();
+    expect(find.text(Brand.list.summitsEmpty), findsOneWidget);
   });
 }

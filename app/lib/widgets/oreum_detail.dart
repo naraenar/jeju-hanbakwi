@@ -13,6 +13,7 @@ import '../theme.dart';
 import 'difficulty_badge.dart';
 import 'felt_paint.dart';
 import 'oreum_art.dart';
+import 'summit_button.dart';
 
 /// 아래에서 올라오는 상세 시트를 엽니다. 닫히면(끌어내리기 · 바깥 누르기) Future 가 끝납니다.
 Future<void> showOreumDetail(BuildContext context, {required List<Oreum> oreums, String? reason}) {
@@ -161,6 +162,11 @@ class OreumInfo extends StatelessWidget {
           _FacilityChip(label: '주차장', value: oreum.parking, icon: Icons.local_parking),
           _FacilityChip(label: '화장실', value: oreum.toilet, icon: Icons.wc),
         ]),
+        // 완등 도장 (웹과 같은 자리: 주차장 · 화장실 아래)
+        if (!compact) ...[
+          const SizedBox(height: 16),
+          SummitButton(oreumId: oreum.id),
+        ],
         // 묶음의 작은 카드는 길찾기를 맨 아래에 (상세 하나일 때는 소재지 옆, 웹과 같음)
         if (compact) ...[
           const SizedBox(height: 12),
@@ -172,6 +178,8 @@ class OreumInfo extends StatelessWidget {
               child: Text(Brand.myLocation.startNote,
                   textAlign: TextAlign.center, style: bodyText(AppText.caption, color: AppColors.soil600)),
             ),
+          const SizedBox(height: 8),
+          SummitButton(oreumId: oreum.id, compact: true),
         ],
       ],
     );

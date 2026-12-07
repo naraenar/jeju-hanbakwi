@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:jeju_hanbakwi/widgets/felt_paint.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../support.dart';
 import 'screen_support.dart';
 
 void main() {
@@ -83,5 +84,37 @@ void main() {
     expect(tester.getRect(find.byType(FloatingActionButton)).overlaps(rect), isFalse);
     expect(find.byType(StitchBorder), findsNothing);
     expect(find.text('추천받기'), findsNothing);
+  });
+
+  Future<void> openSaebyeol(WidgetTester tester) async {
+    await tester.tap(find.bySemanticsLabel(RegExp('^애월읍 오름')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel('새별 (쉬움)'));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('상세의 완등 버튼: 로그인 전에는 로그인 안내', (tester) async {
+    await pumpApp(tester);
+    await openSaebyeol(tester);
+    expect(find.text('로그인하고 완등 표시하기'), findsOneWidget);
+  });
+
+  testWidgets('상세의 완등 버튼: 로그인하면 누르고 · 묻고 취소', (tester) async {
+    final api = FakeApi();
+    await pumpApp(tester, api: api, auth: FakeAuthGateway(user: testUser));
+    await openSaebyeol(tester);
+    await tester.ensureVisible(find.text('완등 표시하기'));
+    await tester.tap(find.text('완등 표시하기'));
+    await tester.pumpAndSettle();
+    expect(find.text('완등했어요'), findsOneWidget);
+    expect(find.text('2026년 12월 4일 완등'), findsOneWidget);
+
+    await tester.tap(find.text('완등했어요'));
+    await tester.pumpAndSettle();
+    expect(find.text('완등을 취소할까요?'), findsOneWidget);
+    await tester.tap(find.text('완등 취소'));
+    await tester.pumpAndSettle();
+    expect(find.text('완등 표시하기'), findsOneWidget);
+    expect(api.summitCalls, ['GET test-token', 'PUT 120', 'DELETE 120']);
   });
 }

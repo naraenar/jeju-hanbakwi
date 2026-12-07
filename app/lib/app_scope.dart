@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import 'api/api_client.dart';
 import 'controllers/auth_controller.dart';
+import 'controllers/my_reviews_controller.dart';
+import 'controllers/summits_controller.dart';
 import 'location/locator.dart';
 import 'storage/chat_store.dart';
 
@@ -45,7 +47,7 @@ class ShellController extends ChangeNotifier {
 /// 화면 어디서든 api 와 탭 컨트롤러를 꺼내 쓰게 해 주는 통로.
 /// (provider 같은 패키지 없이 Flutter 기본 InheritedWidget 만 씁니다.)
 class AppScope extends InheritedWidget {
-  const AppScope({super.key, required this.api, required this.shell, required this.clock, required this.locator, this.chatStore = const ChatStore(), required this.auth, required super.child});
+  const AppScope({super.key, required this.api, required this.shell, required this.clock, required this.locator, this.chatStore = const ChatStore(), required this.auth, required this.summits, required this.myReviews, required super.child});
 
   final ApiClient api;
   final ShellController shell;
@@ -61,6 +63,12 @@ class AppScope extends InheritedWidget {
 
   /// 로그인 상태 (닉네임 · 아이콘 · 서버에 보낼 토큰)
   final AuthController auth;
+
+  /// 내 완등 기록 (상세의 완등 버튼)
+  final SummitsController summits;
+
+  /// 내가 쓴 리뷰 (목록 탭의 "내 리뷰")
+  final MyReviewsController myReviews;
 
   static AppScope of(BuildContext context) {
     final scope = context.dependOnInheritedWidgetOfExactType<AppScope>();

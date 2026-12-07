@@ -3,6 +3,7 @@
 // - 내 위치를 알면 가까운 순 + 줄마다 거리, 모르면 가나다순 + "내 위치 찾기" 버튼
 // - 순서 규칙은 oreum_rules.dart 의 byDistance (화면 없이 테스트)
 // - 검색 결과는 지도 탭의 아이콘 · 이름표에도 흙빛 고리로 표시됩니다.
+// - 위쪽 탭 둘: 오름 목록(위 내용) · 완등한 오름(widgets/my_lists.dart)
 
 import 'package:material_ui/material_ui.dart';
 
@@ -15,6 +16,7 @@ import '../models/oreum.dart';
 import '../oreum_rules.dart';
 import '../theme.dart';
 import '../widgets/difficulty_badge.dart';
+import '../widgets/my_lists.dart';
 import '../widgets/oreum_art.dart';
 import '../widgets/state_views.dart';
 
@@ -53,6 +55,31 @@ class _ListScreenState extends State<ListScreen> {
 
   @override
   Widget build(BuildContext context) {
+    return DefaultTabController(
+      length: 2,
+      child: Column(children: [
+        TabBar(
+          labelStyle: displayText(AppText.body),
+          unselectedLabelStyle: displayText(AppText.body),
+          labelColor: AppColors.green800,
+          unselectedLabelColor: AppColors.soil600,
+          indicatorColor: AppColors.green500,
+          indicatorWeight: 3,
+          dividerColor: AppColors.soil200,
+          tabs: [Tab(text: Brand.list.tabAll), Tab(text: Brand.list.tabSummits)],
+        ),
+        Expanded(
+          child: TabBarView(children: [
+            _allTab(),
+            MySummitsTab(oreums: widget.oreums),
+          ]),
+        ),
+      ]),
+    );
+  }
+
+  /// 첫 탭: 전체 오름 목록 + 검색
+  Widget _allTab() {
     final c = widget.oreums;
     final s = widget.search;
     final me = widget.myLocation;

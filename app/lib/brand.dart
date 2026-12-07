@@ -46,6 +46,13 @@ class Brand {
     near: '내 위치에서 가까운 순이에요',
     byName: '가나다순이에요. 내 위치를 찾으면 가까운 순으로 보여 줘요.',
     locate: '내 위치 찾기',
+    // 목록 탭 안의 탭: 전체 오름 · 완등한 오름 (내 리뷰는 마이 메뉴의 "리뷰 관리")
+    tabAll: '오름 목록',
+    tabSummits: '완등한 오름',
+    summitsLogin: '로그인하면 완등한 오름을 모아 볼 수 있어요.',
+    login: '구글로 로그인',
+    summitsEmpty: "아직 완등한 오름이 없어요. 오름 상세에서 '완등 표시하기'를 눌러 보세요.",
+    unknownOreum: '이름을 모르는 오름',
   );
   static const myMenu = (
     title: '마이 메뉴',
@@ -63,6 +70,10 @@ class Brand {
     saving: '저장하는 중…',
     saved: '저장했어요.',
     saveError: '저장하지 못했어요. 잠시 뒤 다시 눌러 주세요.',
+    // 로그인 뒤 메뉴 버튼 두 개 (웹 마이페이지의 계정 설정 · 리뷰 관리 탭과 같은 이름)
+    settings: '계정 설정',
+    reviews: '리뷰 관리',
+    reviewsEmpty: '아직 쓴 리뷰가 없어요. 완등한 오름에 리뷰를 남겨 보세요.',
     // 자료 출처 안내 (예전 목록 끝 바닥글에서 옮김)
     sourceTitle: '자료 안내',
     source: '오름 정보는 공공데이터포털의 제주특별자치도 오름현황 등을 바탕으로 했어요. '
@@ -95,6 +106,22 @@ class Brand {
     doneNoGoogle: '그동안 오롬과 함께해 주셔서 고마워요. 구글 연결은 끊지 못했어요 — Google 계정 → 보안 → 타사 앱 및 서비스에서 직접 끊을 수 있어요.',
     doneClose: '확인',
   );
+
+  /// 완등 도장 (웹 brand.ts 의 summit — 상세의 완등 버튼)
+  static const summit = (
+    mark: '완등 표시하기',
+    done: '완등했어요',
+    login: '로그인하고 완등 표시하기',
+    loading: '완등 기록을 불러오는 중…',
+    retry: '다시 불러오기',
+    cancelAsk: '완등을 취소할까요?',
+    cancelMaybeReview: '이 오름에 쓴 리뷰가 있으면 함께 지워져요.',
+    cancelYes: '완등 취소',
+    cancelNo: '그대로 두기',
+  );
+
+  /// "2026년 12월 4일 완등"
+  static String summitDoneOn(String date) => '$date 완등';
 
   /// 오름 챗봇 (웹 brand.ts 의 chat)
   static const chat = (

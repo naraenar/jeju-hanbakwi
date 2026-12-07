@@ -5,6 +5,8 @@ import 'app_scope.dart';
 import 'auth/auth_gateway.dart';
 import 'brand.dart';
 import 'controllers/auth_controller.dart';
+import 'controllers/my_reviews_controller.dart';
+import 'controllers/summits_controller.dart';
 import 'location/locator.dart';
 import 'screens/home_shell.dart';
 import 'storage/chat_store.dart';
@@ -34,10 +36,14 @@ class OreumApp extends StatefulWidget {
 class _OreumAppState extends State<OreumApp> {
   final ShellController _shell = ShellController();
   late final AuthController _auth = AuthController(widget.auth, api: widget.api, clock: widget.clock)..start();
+  late final SummitsController _summits = SummitsController(api: widget.api, auth: _auth);
+  late final MyReviewsController _myReviews = MyReviewsController(api: widget.api, auth: _auth);
 
   @override
   void dispose() {
     _shell.dispose();
+    _summits.dispose();
+    _myReviews.dispose();
     _auth.dispose();
     super.dispose();
   }
@@ -51,6 +57,8 @@ class _OreumAppState extends State<OreumApp> {
       locator: widget.locator,
       chatStore: widget.chatStore,
       auth: _auth,
+      summits: _summits,
+      myReviews: _myReviews,
       child: MaterialApp(
         title: Brand.name,
         debugShowCheckedModeBanner: false,
