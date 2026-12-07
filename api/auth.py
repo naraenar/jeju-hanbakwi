@@ -6,10 +6,12 @@
 """
 
 import httpx
-from fastapi import Header, HTTPException
+from fastapi import Depends, Header, HTTPException
 
 from config import settings
+from repo import get_repo
 from schemas import User
+from services.admin import is_admin
 
 # 연결은 한 번만 만들어 계속 씁니다. httpx.get(...) 을 부를 때마다 연결을 새로 만들면 매번 0.2초쯤 더 걸립니다.
 _http = httpx.Client(timeout=5)
@@ -42,4 +44,11 @@ def get_current_user(authorization: str | None = Header(default=None)) -> User:
     user = verify_token(authorization[7:].strip())
     if user is None:
         raise HTTPException(status_code=401, detail="로그인 정보가 올바르지 않거나 만료되었습니다.")
+    return user
+
+
+def require_admin(user: User = Depends(get_current_user), repo=Depends(get_repo)) -> User:
+    """관리자만 쓰는 주소(/admin/...)에 붙이는 문지기. 로그인 안 했으면 401, 관리자가 아니면 403."""
+    if not is_admin(user, repo):
+        raise HTTPException(status_code=403, detail="관리자만 쓸 수 있어요.")
     return user

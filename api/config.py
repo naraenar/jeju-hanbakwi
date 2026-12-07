@@ -25,6 +25,9 @@ class Settings:
     # Gemini (오름 챗봇). 비어 있으면 /chat 이 503 을 돌려줍니다
     gemini_api_key = _env("GEMINI_API_KEY")
 
+    # 주인 관리자 이메일. 이 사람은 admins 표와 상관없이 늘 관리자이고 지울 수 없습니다 (docs/api.md GET /me/admin)
+    owner_email = _env("OWNER_EMAIL", "hnar6ee@gmail.com").lower()
+
     # 이 서버를 불러도 되는 화면 주소들(쉼표로 구분). 배포한 웹·앱 주소를 여기에 추가합니다.
     allowed_origins = [o.strip() for o in _env("ALLOWED_ORIGINS", "http://localhost:3000").split(",") if o.strip()]
 

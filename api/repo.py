@@ -9,6 +9,7 @@
   list_oreums() → 오름 전체 목록 (연번 순, DB 칸 그대로)
   get_oreum(oreum_id) → 한 곳 또는 None
   delete_user(user_id) → 로그인 계정 지우기 (탈퇴, 실패하면 예외)
+  is_admin_email(email) → admins 표에 있는 이메일인지 (소문자로 받음)
   list_summits(user_id) → 내 완등 목록 (최근 순, {oreum_id, created_at})
   add_summit(user_id, oreum_id) → 완등 한 줄 (이미 있으면 처음 것 그대로)
   remove_summit(user_id, oreum_id) → 완등 지우기 (없어도 조용히 끝남, 그 오름의 내 리뷰도 DB 가 함께 지움)
@@ -154,6 +155,11 @@ class SupabaseRepo:
     def photo_url(self, path: str) -> str:
         # 공개 보관함의 주소 모양은 정해져 있어 직접 만듭니다(Supabase 에 묻지 않아도 됨)
         return f"{settings.supabase_url}/storage/v1/object/public/{self.PHOTO_BUCKET}/{path}"
+
+    # ---------- 관리자 ----------
+    def is_admin_email(self, email: str) -> bool:
+        result = self.db.table("admins").select("email").eq("email", email).limit(1).execute()
+        return bool(result.data)
 
     # ---------- 탈퇴 ----------
     def delete_user(self, user_id: str):

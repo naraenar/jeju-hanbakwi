@@ -4,7 +4,7 @@
 // 메뉴 밖을 누르거나 Esc 를 누르면 닫힙니다. 탈퇴하기는 실수로 누르지 않게 마이페이지 맨 아래로 옮겼습니다.
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ChevronDown, LogOut, UserRound } from "lucide-react";
+import { ChevronDown, LogOut, ShieldCheck, UserRound } from "lucide-react";
 import { BRAND } from "@/lib/brand";
 import type { ProfileIconId } from "@/lib/profile";
 import { ProfileIcon } from "./ProfileIcon";
@@ -13,12 +13,14 @@ type Props = {
   /** 머리글에 보일 이름: 닉네임(아직 안 정했으면 brand 의 기본 이름). 구글 이메일은 보이지 않습니다 */
   name: string;
   icon: ProfileIconId;
+  /** 관리자면 "관리자" 메뉴를 보여 줍니다 (서버 GET /me/admin 의 답) */
+  isAdmin?: boolean;
   onSignOut: () => void;
 };
 
 const itemClass = "flex w-full items-center gap-2 rounded-pill px-3 py-2 text-left font-display text-body text-soil-800 hover:bg-soil-100";
 
-export function ProfileMenu({ name, icon, onSignOut }: Props) {
+export function ProfileMenu({ name, icon, isAdmin = false, onSignOut }: Props) {
   const [open, setOpen] = useState(false);
   const boxRef = useRef<HTMLDivElement>(null);
 
@@ -61,6 +63,12 @@ export function ProfileMenu({ name, icon, onSignOut }: Props) {
             <UserRound size={18} aria-hidden="true" />
             {BRAND.myPage.menu}
           </Link>
+          {isAdmin && (
+            <Link href="/admin" role="menuitem" onClick={() => setOpen(false)} className={itemClass}>
+              <ShieldCheck size={18} aria-hidden="true" />
+              {BRAND.admin.menu}
+            </Link>
+          )}
           <button
             type="button"
             role="menuitem"

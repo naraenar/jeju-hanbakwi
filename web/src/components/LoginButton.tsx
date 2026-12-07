@@ -4,6 +4,7 @@
 // 로그인 전 → "로그인" 버튼(구글로 로그인), 로그인 후 → 프로필(누르면 마이페이지 · 로그아웃 메뉴, ProfileMenu), 설정이 없으면 → 작은 안내 문구.
 // 처음 로그인해 프로필을 아직 안 골랐으면 고르기 창(ProfilePicker)을 띄웁니다.
 // 탈퇴하러 구글에 다녀온 뒤에는 진행 상황(탈퇴하는 중 · 실패 · 마침)을 창으로 보여 줍니다.
+import { useAdmin } from "@/hooks/useAdmin";
 import { BRAND } from "@/lib/brand";
 import { DEFAULT_PROFILE_ICON } from "@/lib/profile";
 import { useAuth } from "./AuthProvider";
@@ -13,8 +14,9 @@ import { ProfilePicker } from "./ProfilePicker";
 import { secondaryButton } from "./ui";
 
 export function LoginButton() {
-  const { loading, configured, email, error, profileIcon, needsProfile, saveProfileIcon, nickname, signInWithGoogle, signOut, deleteAccount, deleteState, clearDeleteState } =
+  const { loading, configured, email, token, error, profileIcon, needsProfile, saveProfileIcon, nickname, signInWithGoogle, signOut, deleteAccount, deleteState, clearDeleteState } =
     useAuth();
+  const admin = useAdmin(token, email);
 
   // 구글에서 돌아온 뒤의 탈퇴 창. 마쳤으면 로그아웃된 상태라 아래 어느 화면과도 함께 보입니다.
   const deleteDialog =
@@ -50,7 +52,7 @@ export function LoginButton() {
         {/* 처음 로그인했으면(아직 안 골랐으면) 프로필 고르기 창 */}
         {needsProfile && !deleteState && <ProfilePicker onSave={saveProfileIcon} />}
         {deleteDialog}
-        <ProfileMenu name={nickname ?? BRAND.myPage.noNickname} icon={profileIcon ?? DEFAULT_PROFILE_ICON} onSignOut={signOut} />
+        <ProfileMenu name={nickname ?? BRAND.myPage.noNickname} icon={profileIcon ?? DEFAULT_PROFILE_ICON} isAdmin={admin.isAdmin} onSignOut={signOut} />
       </>
     );
   }

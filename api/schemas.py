@@ -167,6 +167,11 @@ class ChatReply(BaseModel):
     links: list[ChatLink]                   # 실제 검색 결과 (최대 5)
 
 
+class AdminStatus(BaseModel):
+    """GET /me/admin 의 답."""
+    is_admin: bool
+
+
 class User(BaseModel):
     """Supabase 가 토큰으로 확인해 준 사용자. 화면이 보낸 ID 가 아니라 이것만 믿습니다."""
     id: str

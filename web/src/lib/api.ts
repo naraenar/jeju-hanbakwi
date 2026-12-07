@@ -213,6 +213,12 @@ async function authRequest(path: string, token: string, method: "GET" | "PUT" | 
   return res;
 }
 
+/** 내가 관리자인지 (GET /me/admin). 메뉴를 보여 줄지만 정하고, 막는 것은 서버입니다 */
+export async function fetchAdminStatus(token: string): Promise<boolean> {
+  const res = await authRequest("/me/admin", token, "GET");
+  return ((await res.json()) as { is_admin: boolean }).is_admin === true;
+}
+
 type SummitResponse = { oreum_id: number; created_at: string };
 const toSummit = (r: SummitResponse): Summit => ({ oreumId: r.oreum_id, createdAt: r.created_at });
 

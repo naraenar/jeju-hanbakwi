@@ -84,6 +84,7 @@ class FakeRepo:
         self.summits = []   # {user_id, oreum_id, created_at}
         self.reviews = []   # DB 의 reviews 칸 그대로 (user_id 포함)
         self.storage = {}   # 사진 보관함 흉내: 경로 → (내용, 종류)
+        self.admins = set()   # admins 표의 이메일 (소문자)
 
     def list_spots(self, page=1, size=20):
         start = (page - 1) * size
@@ -174,6 +175,10 @@ class FakeRepo:
 
     def photo_url(self, path):
         return f"https://storage.test/review-photos/{path}"
+
+    # ---------- 관리자 ----------
+    def is_admin_email(self, email):
+        return email in self.admins
 
     # ---------- 탈퇴 ----------
     # 진짜 DB 에서는 계정을 지우면 찜 · 일정이 함께 지워집니다(on delete cascade). 가짜는 지운 ID 만 적어 둡니다.
