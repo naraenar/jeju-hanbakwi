@@ -2,7 +2,7 @@
 
 OREUM_FIELDS = {
     "id", "name", "city", "region", "area", "address", "lat", "lng", "location_source", "elevation", "relative_height", "area_m2",
-    "shape", "summary", "description", "image_url", "image_credit", "image_source_url", "parking", "toilet",
+    "shape", "description", "image_url", "image_credit", "image_source_url", "parking", "toilet",
     "restricted", "difficulty", "trail_km", "minutes",
 }
 

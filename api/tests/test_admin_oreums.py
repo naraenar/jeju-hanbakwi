@@ -23,7 +23,7 @@ def new_oreum(**changes) -> dict:
     body = {
         "name": "  새오름 ", "city": "제주시", "region": "제주시 조천읍", "area": "동",
         "lat": 33.45, "lng": 126.7, "elevation": 300.0, "relative_height": 90.0, "area_m2": 200000.0,
-        "image_url": "", "summary": "한 줄 소개",
+        "image_url": "",
     }
     body.update(changes)
     return body
@@ -61,7 +61,6 @@ def test_create_oreum_gets_next_id_and_grade(client, repo):
     ({"area_m2": -1.0}, "0 이상"),
     ({"lng": None}, "둘 다"),
     ({"lat": 126.7, "lng": 33.45}, "제주 밖"),
-    ({"summary": "가" * 101}, "100자"),
     ({"image_url": "http://example.com/a.jpg"}, "https://"),
 ])
 def test_create_rejects_bad_input_with_reason(client, repo, changes, reason):

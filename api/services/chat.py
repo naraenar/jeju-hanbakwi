@@ -61,8 +61,6 @@ def oreum_lines(oreums: list[dict]) -> str:
         ]
         if o["restricted"]:
             parts.append("휴식년(출입 금지)")
-        if o.get("summary"):
-            parts.append(o["summary"])
         lines.append(" | ".join(parts))
     return "\n".join(lines)
 

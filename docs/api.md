@@ -70,7 +70,6 @@
   "relative_height": 227.0,
   "area_m2": 800463.0,
   "shape": "원형",
-  "summary": "오름의 여왕, 깊고 둥근 분화구",
   "description": "긴 소개 글",
   "image_url": null,
   "image_credit": null,
@@ -96,7 +95,6 @@
 - `shape`: 말굽형 · 원추형 · 원형 · 복합형 (괄호 안에 방향 등이 붙기도 함)
 - `parking`, `toilet` 은 모르면 `null` 입니다(서귀포시 자료에 있는 곳만 값이 있음). 화면은 "정보 없음"으로 보여 줍니다.
 - `restricted` 가 `true` 이면 휴식년(출입 금지)입니다.
-- `summary` 는 빈 글자일 수 있습니다(유명한 몇 곳에만 한 줄 소개가 있음).
 - `image_url`, `image_credit`, `image_source_url` 은 Spot 과 같은 규칙입니다(`null` 이면 대체 그림).
 - **`difficulty` · `trail_km` · `minutes` 는 서버가 비고 · 면적 · 표고로 계산한 어림값**입니다. 화면에 "어림"이라고 함께 보여 줍니다.
   - `difficulty`: `easy`(쉬움) · `normal`(보통) · `hard`(어려움)
@@ -463,7 +461,7 @@ OreumInput — Oreum 에서 `id` · 계산값을 뺀 칸:
   "name": "다랑쉬", "city": "제주시", "region": "제주시 구좌읍", "area": "동",
   "address": "", "lat": 33.475208, "lng": 126.819862, "location_source": "public",
   "elevation": 382.4, "relative_height": 227.0, "area_m2": 800463.0,
-  "shape": "원형", "summary": "", "description": "",
+  "shape": "원형", "description": "",
   "image_url": null, "image_credit": null, "image_source_url": null,
   "parking": null, "toilet": null, "restricted": false
 }
@@ -474,7 +472,7 @@ OreumInput — Oreum 에서 `id` · 계산값을 뺀 칸:
 - 표고 · 비고 · 면적은 0 이상, 비고는 표고보다 클 수 없음
 - 위치는 `lat` · `lng` 둘 다 있거나 둘 다 없음. 있으면 제주 안(위도 33.0~33.7, 경도 126.0~127.0).
   위치가 있는데 `location_source` 가 없으면 `manual`, 위치가 없으면 `location_source` 는 `null` 로 저장
-- `summary` 100자, `description` 2000자까지. `image_url` · `image_source_url` 은 `https://` 로 시작
+- `description` 2000자까지. `image_url` · `image_source_url` 은 `https://` 로 시작
 - 타입이 틀린 요청(숫자 칸에 글자 등)은 FastAPI 기본 `422`(detail 이 목록)
 
 ### 완등 (오롬)

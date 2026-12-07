@@ -55,7 +55,6 @@ def make_oreum(oreum_id: int, name: str, area: str, relative_height: float, area
         "relative_height": relative_height,
         "area_m2": area_m2,
         "shape": "원형",
-        "summary": "",
         "description": f"{name} 소개 글입니다.",
         "image_url": None,
         "image_credit": None,

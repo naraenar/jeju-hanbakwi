@@ -52,7 +52,6 @@ class Oreum(BaseModel):
     relative_height: float                # 비고(m) — 실제로 오르는 높이
     area_m2: float                        # 면적(㎡)
     shape: str = ""                       # 말굽형 · 원추형 · 원형 · 복합형
-    summary: str = ""
     description: str = ""
     image_url: str | None = None
     image_credit: str | None = None
@@ -203,7 +202,6 @@ class OreumInput(BaseModel):
     relative_height: float
     area_m2: float
     shape: str = ""
-    summary: str = ""
     description: str = ""
     image_url: str | None = None
     image_credit: str | None = None

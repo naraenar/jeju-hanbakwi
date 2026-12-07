@@ -76,7 +76,7 @@ class SupabaseRepo:
     # DB 의 글자 정렬 규칙(collation)은 한글 가나다순이 아닐 수 있어서, 이름 정렬은 서버에서 합니다.
     _OREUM_COLUMNS = (
         "id, name, city, region, area, address, lat, lng, location_source, elevation, relative_height, area_m2, shape,"
-        " summary, description, image_url, image_credit, image_source_url, parking, toilet, restricted"
+        " description, image_url, image_credit, image_source_url, parking, toilet, restricted"
     )
 
     # 관리자가 숨긴 오름(hidden)은 누구나 보는 목록 · 상세 · 완등 · 리뷰에서 없는 오름처럼 다룹니다. (010_oreums_hidden.sql)

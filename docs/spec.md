@@ -152,7 +152,6 @@
 | relativeHeight | 비고(m) |
 | minutes | 왕복 탐방 시간(분) |
 | difficulty | easy · normal · hard |
-| summary | 한 줄 소개 |
 | description | 소개 글 |
 | imageUrl | 대표 사진 |
 | parking, toilet | 있음/없음 |

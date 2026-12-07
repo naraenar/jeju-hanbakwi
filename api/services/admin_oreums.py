@@ -29,7 +29,6 @@ def clean_input(data: dict) -> dict:
     fields["region"] = fields["region"].strip()
     fields["address"] = fields["address"].strip()
     fields["shape"] = fields["shape"].strip()
-    fields["summary"] = fields["summary"].strip()
     fields["description"] = fields["description"].strip()
     # 사진 칸은 빈 글자를 "없음"(null)으로 맞춥니다. 화면은 null 일 때 대체 그림을 씁니다.
     for key in ("image_url", "image_credit", "image_source_url"):
@@ -60,8 +59,6 @@ def clean_input(data: dict) -> dict:
         # 관리자가 직접 찍은 위치는 출처가 우리 손이므로 manual 로 남깁니다(OSM 출처 표시와 구분하려고).
         fields["location_source"] = fields.get("location_source") or "manual"
 
-    if len(fields["summary"]) > 100:
-        raise OreumInvalid("한 줄 소개는 100자까지 적을 수 있어요.")
     if len(fields["description"]) > 2000:
         raise OreumInvalid("긴 소개는 2000자까지 적을 수 있어요.")
     for key in ("image_url", "image_source_url"):

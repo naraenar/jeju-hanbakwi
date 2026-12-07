@@ -119,8 +119,6 @@ def draft_prompt(art: str, oreum: dict) -> str:
     ]
     if oreum.get("shape"):
         lines.append(f"형태: {oreum['shape']}")
-    if oreum.get("summary"):
-        lines.append(f"한 줄 소개: {oreum['summary']}")
     if oreum.get("description"):
         lines.append(f"소개: {oreum['description'][:600]}")
     if oreum.get("restricted"):
