@@ -221,7 +221,7 @@ class AdminOreumList(BaseModel):
     total: int
 
 
-MapSpotArt = Literal["grass", "horse", "camellia", "plane"]
+MapSpotArt = Literal["grass", "horse", "camellia", "canola", "plane"]
 
 
 class MapSpot(BaseModel):

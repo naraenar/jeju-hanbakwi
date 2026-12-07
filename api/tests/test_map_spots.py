@@ -131,3 +131,10 @@ def test_draft_errors(client, repo):
 def test_read_draft_rejects_incomplete(text):
     with pytest.raises(DraftFailed):
         read_draft(text)
+
+def test_canola_is_a_spot_art(client, repo):
+    """유채꽃도 고를 수 있는 그림 (013 의 DB 제약과 같게)."""
+    login_as(OWNER)
+    res = client.post("/admin/map-spots", json=spot(art="canola", title="유채꽃 보러 가요"))
+    assert res.status_code == 201 and res.json()["art"] == "canola"
+    assert client.post("/admin/map-spots", json=spot(art="tulip")).status_code == 422
