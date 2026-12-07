@@ -8,6 +8,8 @@ import { reviewIcon, type Review } from "./reviews";
 import type { Summit } from "./summits";
 
 /** 서버 주소. web/.env.local 의 NEXT_PUBLIC_API_URL (없으면 로컬 서버) */
+import type { AdminAccount } from "./admin";
+
 export const API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").replace(/\/+$/, "");
 
 /** 서버가 돌려주는 오름 한 곳 (docs/api.md 의 Oreum) */
@@ -346,4 +348,44 @@ export async function deleteReviewAsAdmin(token: string, reviewId: number): Prom
   if (res.status === 403) throw new Error("관리자만 지울 수 있어요.");
   if (res.status === 404) return;
   if (!res.ok) throw new Error(await errorMessage(res, "리뷰를 지우지 못했어요"));
+}
+
+type AdminAccountResponse = { email: string; added_by: string; created_at: string };
+const toAdminAccount = (r: AdminAccountResponse): AdminAccount => ({ email: r.email, addedBy: r.added_by, createdAt: r.created_at });
+
+/** 관리자가 부르는 주소: 401 · 403 · 서버 꺼짐을 알아듣는 문구로, 그 밖의 오류는 서버가 준 문구로 */
+async function adminRequest(path: string, token: string, init: RequestInit, fallback: string): Promise<Response> {
+  let res: Response;
+  try {
+    res = await fetch(`${API_URL}${path}`, { ...init, headers: { Authorization: `Bearer ${token}`, ...init.headers }, cache: "no-store" });
+  } catch {
+    throw new Error("서버에 연결하지 못했어요. 잠시 뒤 다시 시도해 주세요.");
+  }
+  if (res.status === 401) throw new Error("서버가 로그인 정보를 확인하지 못했어요. 다시 로그인해 주세요.");
+  if (res.status === 403) throw new Error("관리자만 쓸 수 있어요.");
+  if (!res.ok) throw new Error(await errorMessage(res, fallback));
+  return res;
+}
+
+/** 관리자 목록 (GET /admin/admins) */
+export async function fetchAdmins(token: string): Promise<{ owner: string; admins: AdminAccount[] }> {
+  const res = await adminRequest("/admin/admins", token, { method: "GET" }, "관리자 목록을 불러오지 못했어요");
+  const body = (await res.json()) as { owner: string; admins: AdminAccountResponse[] };
+  return { owner: body.owner, admins: body.admins.map(toAdminAccount) };
+}
+
+/** 관리자 넣기 (POST /admin/admins) */
+export async function addAdmin(token: string, email: string): Promise<AdminAccount> {
+  const res = await adminRequest(
+    "/admin/admins",
+    token,
+    { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email }) },
+    "관리자를 넣지 못했어요",
+  );
+  return toAdminAccount((await res.json()) as AdminAccountResponse);
+}
+
+/** 관리자 빼기 (DELETE /admin/admins/{email}) */
+export async function removeAdmin(token: string, email: string): Promise<void> {
+  await adminRequest(`/admin/admins/${encodeURIComponent(email)}`, token, { method: "DELETE" }, "관리자를 빼지 못했어요");
 }

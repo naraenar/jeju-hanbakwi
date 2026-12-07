@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ChatKeyRejected, deleteMe, deleteReviewAsAdmin, fetchAdminStatus, deleteReview, deleteSummit, fetchMyReview, fetchReviews, saveReview, fetchSummits, putSummit, fetchOreumCourses, fetchOreums, fetchSunTimes, postChat, toOreum, type OreumResponse } from "./api";
+import { addAdmin, fetchAdmins, removeAdmin, ChatKeyRejected, deleteMe, deleteReviewAsAdmin, fetchAdminStatus, deleteReview, deleteSummit, fetchMyReview, fetchReviews, saveReview, fetchSummits, putSummit, fetchOreumCourses, fetchOreums, fetchSunTimes, postChat, toOreum, type OreumResponse } from "./api";
 
 const DARANGSHI: OreumResponse = {
   id: 86, name: "다랑쉬", city: "제주시", region: "제주시 구좌읍", area: "동",
@@ -253,5 +253,36 @@ describe("deleteReviewAsAdmin", () => {
     await expect(deleteReviewAsAdmin("abc", 7)).resolves.toBeUndefined();
     vi.stubGlobal("fetch", vi.fn(async () => new Response("", { status: 403 })));
     await expect(deleteReviewAsAdmin("abc", 7)).rejects.toThrow("관리자만 지울 수 있어요");
+  });
+});
+
+describe("관리자 계정 (fetchAdmins · addAdmin · removeAdmin)", () => {
+  it("목록 · 넣기 · 빼기 주소를 토큰과 함께 부르고, 서버 이름을 화면 이름으로 바꾼다", async () => {
+    const row = { email: "helper@example.com", added_by: "owner@example.com", created_at: "2026-12-07T00:00:00+00:00" };
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify({ owner: "owner@example.com", admins: [row] })))
+      .mockResolvedValueOnce(new Response(JSON.stringify(row), { status: 201 }))
+      .mockResolvedValueOnce(new Response(null, { status: 204 }));
+    vi.stubGlobal("fetch", fetchMock);
+    const account = { email: "helper@example.com", addedBy: "owner@example.com", createdAt: "2026-12-07T00:00:00+00:00" };
+    await expect(fetchAdmins("abc")).resolves.toEqual({ owner: "owner@example.com", admins: [account] });
+    await expect(addAdmin("abc", "helper@example.com")).resolves.toEqual(account);
+    await expect(removeAdmin("abc", "a+b@example.com")).resolves.toBeUndefined();
+    const calls = fetchMock.mock.calls as unknown as [string, RequestInit][];
+    expect(calls.map(([url, init]) => [url.replace(/^https?:\/\/[^/]+/, ""), init.method])).toEqual([
+      ["/admin/admins", "GET"],
+      ["/admin/admins", "POST"],
+      ["/admin/admins/a%2Bb%40example.com", "DELETE"],
+    ]);
+    expect(calls[1][1].body).toBe(JSON.stringify({ email: "helper@example.com" }));
+    expect((calls[1][1].headers as Record<string, string>).Authorization).toBe("Bearer abc");
+  });
+
+  it("서버가 준 한국어 문구(409 등)를 그대로 보여 준다", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ detail: "이미 관리자예요." }), { status: 409 })));
+    await expect(addAdmin("abc", "owner@example.com")).rejects.toThrow("이미 관리자예요.");
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("", { status: 403 })));
+    await expect(fetchAdmins("abc")).rejects.toThrow("관리자만 쓸 수 있어요");
   });
 });

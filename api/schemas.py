@@ -172,6 +172,22 @@ class AdminStatus(BaseModel):
     is_admin: bool
 
 
+class AdminAccount(BaseModel):
+    """관리자 한 명 (admins 표 한 줄)."""
+    email: str
+    added_by: str
+    created_at: str
+
+
+class AdminList(BaseModel):
+    owner: str
+    admins: list[AdminAccount]
+
+
+class AdminAdd(BaseModel):
+    email: str
+
+
 class User(BaseModel):
     """Supabase 가 토큰으로 확인해 준 사용자. 화면이 보낸 ID 가 아니라 이것만 믿습니다."""
     id: str

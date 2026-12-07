@@ -85,6 +85,7 @@ class FakeRepo:
         self.reviews = []   # DB 의 reviews 칸 그대로 (user_id 포함)
         self.storage = {}   # 사진 보관함 흉내: 경로 → (내용, 종류)
         self.admins = set()   # admins 표의 이메일 (소문자)
+        self.admin_rows = {}  # 이메일 → admins 표 한 줄
 
     def list_spots(self, page=1, size=20):
         start = (page - 1) * size
@@ -186,6 +187,21 @@ class FakeRepo:
     # ---------- 관리자 ----------
     def is_admin_email(self, email):
         return email in self.admins
+
+    # admins 는 이메일 집합으로 두고(1단계 테스트가 .add 로 넣음), 넣은 사람 · 순서는 따로 적습니다
+    def list_admins(self):
+        rows = [self.admin_rows.get(e) or {"email": e, "added_by": "", "created_at": "2026-12-07T00:00:00+00:00"} for e in self.admins]
+        return sorted(rows, key=lambda r: r["created_at"])
+
+    def add_admin(self, email, added_by):
+        row = {"email": email, "added_by": added_by, "created_at": f"2026-12-07T00:00:{len(self.admin_rows):02d}+00:00"}
+        self.admins.add(email)
+        self.admin_rows[email] = row
+        return row
+
+    def remove_admin(self, email):
+        self.admins.discard(email)
+        self.admin_rows.pop(email, None)
 
     # ---------- 탈퇴 ----------
     # 진짜 DB 에서는 계정을 지우면 찜 · 일정이 함께 지워집니다(on delete cascade). 가짜는 지운 ID 만 적어 둡니다.

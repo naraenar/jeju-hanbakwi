@@ -120,3 +120,69 @@ def test_admin_from_table_can_delete(client, repo):
     login_as("helper@example.com")
     assert client.delete(f"/admin/reviews/{review_id}").status_code == 204
     assert repo.reviews == []
+
+
+# ---------- 관리자 계정 /admin/admins ----------
+def test_admin_accounts_need_admin(client, repo):
+    assert client.get("/admin/admins").status_code == 401
+    login_as("walker@example.com")
+    assert client.get("/admin/admins").status_code == 403
+    assert client.post("/admin/admins", json={"email": "walker@example.com"}).status_code == 403
+    assert repo.admins == set()
+
+
+def test_add_and_list_admins(client, repo):
+    login_as(OWNER)
+    assert client.get("/admin/admins").json() == {"owner": OWNER, "admins": []}
+    # 대소문자 · 앞뒤 빈칸은 정리해서 저장, 넣은 사람은 토큰 주인
+    response = client.post("/admin/admins", json={"email": "  Helper@Example.com "})
+    assert response.status_code == 201
+    assert response.json()["email"] == "helper@example.com"
+    assert response.json()["added_by"] == OWNER
+    listed = client.get("/admin/admins").json()
+    assert [a["email"] for a in listed["admins"]] == ["helper@example.com"]
+    # 넣은 사람은 바로 관리자
+    login_as("helper@example.com")
+    assert client.get("/me/admin").json() == {"is_admin": True}
+
+
+@pytest.mark.parametrize("email", ["", "not-an-email", "a@b", "a b@c.com"])
+def test_add_admin_rejects_bad_email(client, repo, email):
+    login_as(OWNER)
+    response = client.post("/admin/admins", json={"email": email})
+    assert response.status_code == 422
+    assert repo.admins == set()
+
+
+def test_add_admin_twice_or_owner_is_409(client, repo):
+    login_as(OWNER)
+    client.post("/admin/admins", json={"email": "helper@example.com"})
+    for email in ["HELPER@example.com", OWNER]:
+        response = client.post("/admin/admins", json={"email": email})
+        assert response.status_code == 409
+        assert response.json() == {"detail": "이미 관리자예요."}
+
+
+def test_remove_admin(client, repo):
+    login_as(OWNER)
+    client.post("/admin/admins", json={"email": "helper@example.com"})
+    client.post("/admin/admins", json={"email": "second@example.com"})
+    # 다른 관리자도 뺄 수 있음 (주인만이 아님)
+    login_as("second@example.com")
+    assert client.delete("/admin/admins/Helper@example.com").status_code == 204
+    assert repo.admins == {"second@example.com"}
+    # 없는 사람은 404
+    assert client.delete("/admin/admins/helper@example.com").status_code == 404
+
+
+def test_cannot_remove_owner_or_self(client, repo):
+    login_as(OWNER)
+    client.post("/admin/admins", json={"email": "helper@example.com"})
+    login_as("helper@example.com")
+    response = client.delete(f"/admin/admins/{OWNER}")
+    assert response.status_code == 409
+    assert response.json() == {"detail": "주인 관리자는 뺄 수 없어요."}
+    response = client.delete("/admin/admins/helper@example.com")
+    assert response.status_code == 409
+    assert "나 자신" in response.json()["detail"]
+    assert repo.admins == {"helper@example.com"}

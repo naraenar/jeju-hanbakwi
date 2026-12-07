@@ -130,8 +130,23 @@ export const BRAND = {
     retry: "다시 확인",
     intro: "오롬의 오름 정보와 추천, 관리자 계정을 다루는 곳이에요.",
     // 다음 단계에서 하나씩 열립니다
-    sections: ["리뷰 지우기 — 오름 상세의 리뷰에서", "관리자 계정 추가 · 삭제", "오름 정보 편집", "지도 추천 오름 편집"],
+    reviewsHint: "리뷰는 오름 상세의 리뷰 칸에서 '관리자 삭제'로 지울 수 있어요.",
+    sections: ["오름 정보 편집", "지도 추천 오름 편집"],
     soon: "준비 중",
+    accounts: {
+      title: "관리자 계정",
+      help: "이메일을 넣으면 그 사람이 구글로 로그인하는 순간부터 관리자예요. 주인과 나 자신은 뺄 수 없어요.",
+      loading: "관리자 목록을 불러오는 중…",
+      owner: "주인",
+      me: "나",
+      empty: "아직 다른 관리자가 없어요.",
+      addLabel: "관리자 넣기",
+      add: "넣기",
+      invalid: "이메일 주소를 확인해 주세요.",
+      remove: "빼기",
+      removeAsk: (email: string) => `${email} 님을 관리자에서 뺄까요?`,
+      addedBy: (email: string) => `${email} 님이 넣음`,
+    },
   },
   /** 완등 스탬프 (오름 상세의 SummitButton · 지도 깃발) */
   summit: {

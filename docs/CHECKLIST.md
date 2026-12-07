@@ -2,6 +2,15 @@
 
 마지막 갱신: 2026-12-07
 
+## 오롬 — 관리자 모드 3단계: 관리자 계정 넣기 · 빼기 (2026-12-07, `my-jeju` 브랜치, 서버 → 웹)
+
+기획: `/admin` 맨 위 "관리자 계정" 칸. 관리자는 누구나 이메일로 다른 관리자를 넣고 뺌. 주인(`OWNER_EMAIL`)은 목록 맨 위 왕관 · 뺄 수 없음, 나 자신도 뺄 수 없음(관리자가 0명이 되는 일을 막음). 아직 가입 안 한 이메일도 넣을 수 있음(그 사람이 로그인하는 순간부터 관리자).
+
+| 할 일 | 단위 테스트 | 로컬 확인 |
+|---|---|---|
+| 서버: `GET /admin/admins` · `POST /admin/admins`(201) · `DELETE /admin/admins/{email}`(204) (api.md 먼저). `services/admin.py`(이메일 소문자 · 모양 확인 422, 이미 관리자 · 주인 409, 주인 · 나 자신 빼기 409, 없으면 404) → `repo.list_admins` · `add_admin` · `remove_admin` | ✅ `test_admin.py` 더함: 관리자 아니면 403, 목록에 주인 빠짐, 넣기(대문자 → 소문자 · 넣은 사람 기록), 잘못된 이메일 422, 중복 · 주인 409, 주인 · 자신 빼기 409, 없으면 404 · pytest 100건 | ✅ 로컬 서버(실제 Supabase 설정)에서 크롬으로 시험 이메일을 넣고 뺌 → `GET /admin/admins` 200, `POST /admin/admins` 201, `DELETE /admin/admins/…` 204(사용자 확인) |
+| 웹: `AdminAccounts.tsx`(주인 줄 · 목록 · "나" 표시 · 빼기 한 번 더 묻기 · 넣기 칸, 불러오는 중 · 오류 다시 시도) → `hooks/useAdminAccounts.ts` → `lib/api.ts`(`fetchAdmins` · `addAdmin` · `removeAdmin`). 이메일 정리 · 모양 확인은 `lib/admin.ts` | ✅ `admin.test.ts` · `api.test.ts` 더함 · vitest 188건, lint · tsc · build 통과 | ✅ 위와 같음 / ⏳ 배포 안 함 |
+
 ## 오롬 — 관리자 모드 2단계: 모든 리뷰 삭제 (2026-12-07, `my-jeju` 브랜치, 서버 → 웹)
 
 기획: 관리자는 오름 상세의 남의 리뷰마다 "관리자 삭제" → 카드 안에서 한 번 더 묻고 지움. 리뷰 · 사진만 지우고 완등 기록은 둠.

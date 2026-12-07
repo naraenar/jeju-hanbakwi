@@ -10,6 +10,9 @@
   get_oreum(oreum_id) → 한 곳 또는 None
   delete_user(user_id) → 로그인 계정 지우기 (탈퇴, 실패하면 예외)
   is_admin_email(email) → admins 표에 있는 이메일인지 (소문자로 받음)
+  list_admins() → admins 표 전부 (먼저 넣은 순)
+  add_admin(email, added_by) → 넣은 한 줄
+  remove_admin(email) → 지우기 (없어도 조용히 끝남)
   list_summits(user_id) → 내 완등 목록 (최근 순, {oreum_id, created_at})
   add_summit(user_id, oreum_id) → 완등 한 줄 (이미 있으면 처음 것 그대로)
   remove_summit(user_id, oreum_id) → 완등 지우기 (없어도 조용히 끝남, 그 오름의 내 리뷰도 DB 가 함께 지움)
@@ -170,6 +173,15 @@ class SupabaseRepo:
     def is_admin_email(self, email: str) -> bool:
         result = self.db.table("admins").select("email").eq("email", email).limit(1).execute()
         return bool(result.data)
+
+    def list_admins(self):
+        return self.db.table("admins").select("email, added_by, created_at").order("created_at").execute().data
+
+    def add_admin(self, email: str, added_by: str):
+        return self.db.table("admins").insert({"email": email, "added_by": added_by}).execute().data[0]
+
+    def remove_admin(self, email: str):
+        self.db.table("admins").delete().eq("email", email).execute()
 
     # ---------- 탈퇴 ----------
     def delete_user(self, user_id: str):
