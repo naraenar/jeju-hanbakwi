@@ -201,7 +201,7 @@ function OreumInfo({ oreum, reason, compact = false, index, titleId, from, summi
       </ul>
 
       {/* 길찾기 → 완등 순서: 소개 · 주차장 · 화장실을 본 다음 길을 찾고, 다녀와서 완등을 누르게 */}
-      <a href={directionsUrl(oreum, from)} target="_blank" rel="noreferrer" className={`${primaryButton} mt-4 w-full !bg-green-700 !text-white hover:!bg-green-600`}>
+      <a href={directionsUrl(oreum, from)} target="_blank" rel="noreferrer" className={`${primaryButton} mt-4 w-full !bg-green-600 !text-white hover:!bg-green-500`}>
         <Navigation size={16} strokeWidth={2.25} className="shrink-0" aria-hidden="true" />
         <span className="optical-center truncate">{compact ? `${oreum.name} 길찾기` : "길찾기"}</span>
       </a>
