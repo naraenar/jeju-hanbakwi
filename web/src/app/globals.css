@@ -53,6 +53,8 @@
   --color-camellia: #d93a4f;
   --color-camellia-light: #f06e7c;
   --color-stamen: #ffd54a;
+  /* 유채꽃 송이의 뒤쪽 그늘 (앞쪽 밝은 노랑은 stamen) */
+  --color-canola: #f2b705;
   /* 지도 용눈이오름 곁 억새 (마른 줄기 · 은빛 이삭) 와 억새 안내 카드의 가을 하늘 */
   --color-grass-stem: #b8955f;
   --color-grass-plume: #f7efdc;
@@ -273,6 +275,13 @@ body {
   animation: camellia-sway 3.2s ease-in-out infinite;
 }
 
+/* 유채꽃 (CanolaFlower.tsx): 동백꽃과 같은 흔들림이되 조금 빠르게(가벼운 꽃대라) */
+.canola-sway {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: camellia-sway 2.6s ease-in-out infinite;
+}
+
 /* 용눈이오름 억새 (SilverGrass.tsx): 이삭마다 밑동을 축으로 바람에 눕듯 오른쪽으로 크게 기울었다 돌아오기.
    이삭마다 시작을 어긋나게(animation-delay) 해 한꺼번에 움직이지 않고 물결치듯 */
 @keyframes grass-sway {
@@ -367,6 +376,7 @@ select {
   .oreum-marker-highlight::before,
   .animate-slide-up,
   .camellia-sway,
+  .canola-sway,
   .grass-sway,
   .horse-walk,
   .horse-bob,

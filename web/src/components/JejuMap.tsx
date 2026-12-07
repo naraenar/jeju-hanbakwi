@@ -21,6 +21,7 @@ import {
   toggleMapFilter, type MapFilter, type Oreum,
 } from "@/lib/oreum";
 import { CamelliaFlower } from "./CamelliaFlower";
+import { CanolaFlower } from "./CanolaFlower";
 import { ART_LABEL, planeSpot, spotButtonLabel, spotsBeside } from "@/lib/map-spots";
 import { useMapSpots } from "@/hooks/useMapSpots";
 import { FeltHorse } from "./FeltHorse";
@@ -325,10 +326,10 @@ export function JejuMap({ oreums, selectedIds, highlightIds, summitIds, onSelect
           </svg>
         )}
 
-        {/* 오름 곁 장식(억새 · 말 · 동백꽃) — 누르면 그 오름 추천 카드 */}
+        {/* 오름 곁 장식(억새 · 말 · 동백꽃 · 유채꽃) — 누르면 그 오름 추천 카드 */}
         {beside.map(({ spot, at }) => {
           if (!isInView(view, at.point)) return null;
-          const Deco = spot.art === "grass" ? SilverGrass : spot.art === "horse" ? FeltHorse : CamelliaFlower;
+          const Deco = { grass: SilverGrass, horse: FeltHorse, camellia: CamelliaFlower, canola: CanolaFlower }[spot.art as Exclude<typeof spot.art, "plane">];
           return (
             <Deco
               key={spot.id}

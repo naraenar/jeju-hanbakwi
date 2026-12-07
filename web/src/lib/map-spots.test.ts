@@ -24,6 +24,7 @@ describe("planeSpot", () => {
 describe("spotButtonLabel", () => {
   it("그림 이름과 오름 이름", () => {
     expect(spotButtonLabel("grass", "용눈이오름")).toBe("억새 — 누르면 용눈이오름 추천");
+    expect(spotButtonLabel("canola", "성산일출봉")).toBe("유채꽃 — 누르면 성산일출봉 추천");
   });
 });
 
