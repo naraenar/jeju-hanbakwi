@@ -3,7 +3,7 @@
 // 이 파일이 하는 일: 오름 상세 아래의 "리뷰" 칸 — 내 리뷰 쓰기 · 고치기 · 지우기와 모두의 리뷰 목록.
 // 상태와 저장은 hooks/useReviews.ts. 로그인 전 · 완등 전 · 불러오는 중 · 없음 · 오류를 각각 보여 줍니다.
 import { useState } from "react";
-import { PencilLine, RotateCw } from "lucide-react";
+import { PencilLine, RotateCw, ShieldCheck } from "lucide-react";
 import type { ReviewsState } from "@/hooks/useReviews";
 import { BRAND } from "@/lib/brand";
 import { ReviewCard } from "./ReviewCard";
@@ -16,9 +16,58 @@ type Props = {
   reviews: ReviewsState;
   loggedIn: boolean;
   summited: boolean;
+  /** 관리자면 남의 리뷰마다 "관리자 삭제"를 붙입니다 (막는 것은 서버) */
+  isAdmin?: boolean;
 };
 
-export function ReviewSection({ reviews, loggedIn, summited }: Props) {
+/** 관리자 삭제 칸: 누르면 그 카드 안에서 한 번 더 묻고 지웁니다 */
+function AdminRemove({ reviewId, reviews }: { reviewId: number; reviews: ReviewsState }) {
+  const [ask, setAsk] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function remove() {
+    const failed = await reviews.removeAsAdmin(reviewId);
+    // 성공하면 카드째 목록에서 빠지므로 따로 닫지 않습니다
+    setError(failed);
+  }
+
+  return (
+    <div className="mt-3 border-t border-soil-200 pt-3">
+      {ask ? (
+        <div className="space-y-2">
+          <p className="text-caption text-soil-800">{text.adminRemoveAsk}</p>
+          <div className="flex gap-2">
+            <button type="button" onClick={() => setAsk(false)} disabled={reviews.busy} className={`${secondaryButton} h-10 flex-1 text-caption`}>
+              {text.removeNo}
+            </button>
+            <button
+              type="button"
+              onClick={() => void remove()}
+              disabled={reviews.busy}
+              className="h-10 flex-1 rounded-pill bg-error font-display text-caption text-white hover:opacity-90 disabled:opacity-60"
+            >
+              {text.removeYes}
+            </button>
+          </div>
+        </div>
+      ) : (
+        <div className="flex justify-end">
+          <button type="button" onClick={() => setAsk(true)} className="flex items-center gap-1 rounded-pill px-3 py-1 font-display text-caption text-error hover:bg-white">
+            <ShieldCheck size={14} aria-hidden="true" />
+            {text.adminRemove}
+          </button>
+        </div>
+      )}
+      {error && (
+        <p role="alert" className="mt-2 text-caption text-error">
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}
+
+export function ReviewSection({ reviews, loggedIn, summited, isAdmin = false }: Props) {
   const [editing, setEditing] = useState(false);
   const [askRemove, setAskRemove] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -126,7 +175,9 @@ export function ReviewSection({ reviews, loggedIn, summited }: Props) {
             {list
               .filter((review) => review.id !== mine?.id)
               .map((review) => (
-                <ReviewCard key={review.id} review={review} />
+                <ReviewCard key={review.id} review={review}>
+                  {isAdmin && <AdminRemove reviewId={review.id} reviews={reviews} />}
+                </ReviewCard>
               ))}
           </>
         )}

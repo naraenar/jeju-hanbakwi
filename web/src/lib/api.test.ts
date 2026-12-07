@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ChatKeyRejected, deleteMe, fetchAdminStatus, deleteReview, deleteSummit, fetchMyReview, fetchReviews, saveReview, fetchSummits, putSummit, fetchOreumCourses, fetchOreums, fetchSunTimes, postChat, toOreum, type OreumResponse } from "./api";
+import { ChatKeyRejected, deleteMe, deleteReviewAsAdmin, fetchAdminStatus, deleteReview, deleteSummit, fetchMyReview, fetchReviews, saveReview, fetchSummits, putSummit, fetchOreumCourses, fetchOreums, fetchSunTimes, postChat, toOreum, type OreumResponse } from "./api";
 
 const DARANGSHI: OreumResponse = {
   id: 86, name: "다랑쉬", city: "제주시", region: "제주시 구좌읍", area: "동",
@@ -234,5 +234,24 @@ describe("fetchAdminStatus", () => {
     await expect(fetchAdminStatus("abc")).resolves.toBe(false);
     vi.stubGlobal("fetch", vi.fn(async () => { throw new TypeError("Failed to fetch"); }));
     await expect(fetchAdminStatus("abc")).rejects.toThrow("서버에 연결하지 못했어요");
+  });
+});
+
+describe("deleteReviewAsAdmin", () => {
+  it("토큰을 담아 DELETE /admin/reviews/{번호} 를 부른다", async () => {
+    const fetchMock = vi.fn(async () => new Response(null, { status: 204 }));
+    vi.stubGlobal("fetch", fetchMock);
+    await expect(deleteReviewAsAdmin("abc", 7)).resolves.toBeUndefined();
+    const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toMatch(/\/admin\/reviews\/7$/);
+    expect(init.method).toBe("DELETE");
+    expect(init.headers).toEqual({ Authorization: "Bearer abc" });
+  });
+
+  it("이미 지워졌으면(404) 지운 것으로, 관리자가 아니면(403) 알아듣는 문구로", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("", { status: 404 })));
+    await expect(deleteReviewAsAdmin("abc", 7)).resolves.toBeUndefined();
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("", { status: 403 })));
+    await expect(deleteReviewAsAdmin("abc", 7)).rejects.toThrow("관리자만 지울 수 있어요");
   });
 });

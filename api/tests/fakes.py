@@ -158,6 +158,13 @@ class FakeRepo:
     def delete_review(self, user_id, oreum_id):
         self.reviews = [r for r in self.reviews if not (r["user_id"] == user_id and r["oreum_id"] == oreum_id)]
 
+    def get_review_by_id(self, review_id):
+        row = next((r for r in self.reviews if r["id"] == review_id), None)
+        return self._public(row) if row else None
+
+    def delete_review_by_id(self, review_id):
+        self.reviews = [r for r in self.reviews if r["id"] != review_id]
+
     def list_user_photo_paths(self, user_id):
         return [p for r in self.reviews if r["user_id"] == user_id for p in r.get("photos", [])]
 

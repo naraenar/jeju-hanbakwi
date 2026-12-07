@@ -167,6 +167,15 @@ def delete_review(user_id: str, oreum_id: int, repo) -> None:
     _remove_quietly(repo, (existing or {}).get("photos") or [])
 
 
+def delete_review_as_admin(review_id: int, repo) -> None:
+    """관리자: 번호로 누구의 리뷰든 지웁니다(사진도). 없으면 ReviewNotFound. 관리자 확인은 주소의 require_admin 이 합니다."""
+    existing = repo.get_review_by_id(review_id)
+    if existing is None:
+        raise ReviewNotFound()
+    repo.delete_review_by_id(review_id)
+    _remove_quietly(repo, existing.get("photos") or [])
+
+
 def _remove_quietly(repo, paths: list[str]) -> None:
     """사진 지우기. 실패해도 리뷰 저장 · 삭제는 끝난 것으로 둡니다(화면에서는 이미 안 보이는 사진이라)."""
     if not paths:

@@ -4,8 +4,12 @@
 그래서 admins 표가 아직 없거나 비어도 주인은 관리자 화면에 들어가 다른 관리자를 넣을 수 있습니다.
 """
 
+import logging
+
 from config import settings
 from schemas import User
+
+log = logging.getLogger(__name__)
 
 
 def normalize_email(email: str | None) -> str:
@@ -19,4 +23,10 @@ def is_admin(user: User, repo) -> bool:
         return False
     if email == settings.owner_email:
         return True
-    return repo.is_admin_email(email)
+    try:
+        return repo.is_admin_email(email)
+    except Exception:
+        # admins 표를 읽지 못하면(표를 아직 안 만듦 · DB 오류) 관리자가 아닌 것으로 봅니다.
+        # 500 대신 "아님"으로 닫아 두는 쪽이 안전하고, 주인은 위에서 이미 통과했습니다.
+        log.exception("admins 표를 읽지 못해 관리자가 아닌 것으로 봅니다")
+        return False

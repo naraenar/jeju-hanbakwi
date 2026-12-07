@@ -2,6 +2,16 @@
 
 마지막 갱신: 2026-12-07
 
+## 오롬 — 관리자 모드 2단계: 모든 리뷰 삭제 (2026-12-07, `my-jeju` 브랜치, 서버 → 웹)
+
+기획: 관리자는 오름 상세의 남의 리뷰마다 "관리자 삭제" → 카드 안에서 한 번 더 묻고 지움. 리뷰 · 사진만 지우고 완등 기록은 둠.
+
+| 할 일 | 단위 테스트 | 로컬 확인 |
+|---|---|---|
+| 서버: `DELETE /admin/reviews/{review_id}` (api.md 먼저). 새 `routers/admin.py`(모든 주소에 `require_admin`) → `services/reviews.delete_review_as_admin` → `repo.get_review_by_id` · `delete_review_by_id`. 없는 번호 404 | ✅ `test_admin.py` +3건: 401 · 쓴 사람 본인도 관리자가 아니면 403, 남의 리뷰 · 사진만 지우고 다른 리뷰 · 완등은 그대로, 다시 지우면 404, admins 표의 관리자도 가능 · pytest 91건 | ✅ 로컬 서버(실제 Supabase 설정)에서 크롬으로 다른 계정의 리뷰를 지움 → `DELETE /admin/reviews/8` 204, 목록에서 사라짐(사용자 확인) |
+| 서버 고침(1단계): `admins` 표가 없을 때 주인이 아닌 사람의 `GET /me/admin` 이 500 → 표를 읽지 못하면 "관리자 아님"(false)으로 닫음, 주인은 그대로 | ✅ `test_admins_table_error_means_not_admin` | ✅ 위 확인 중 서버 기록에서 500 을 찾음 / ⏳ 고친 뒤 실제 서버로 다시 보지는 않음(단위 테스트로 확인) |
+| 웹: `lib/api.ts` `deleteReviewAsAdmin`(404 는 이미 지운 것으로) → `useReviews.removeAsAdmin`(목록에서 바로 뺌) → `ReviewSection` 의 `AdminRemove`(관리자만, 남의 리뷰 카드). `OreumDetail` 이 `useAdmin` 으로 관리자인지 넘김 | ✅ `api.test.ts` +2건 · vitest 184건, lint · tsc · build 통과 | ✅ 위와 같음 / ⏳ 배포 안 함 |
+
 ## 오롬 — 관리자 모드 1단계: 관리자 인식 (2026-12-07, `my-jeju` 브랜치, 서버 → 웹)
 
 기획(전체 5단계): 1) 관리자 인식 2) 모든 리뷰 삭제 3) 관리자 계정 추가 · 삭제 4) 오름 정보 CRUD(`oreums`) 5) 지도 추천 오름 편집(기존 4개도 DB 로, 아이콘은 정해 둔 그림에서 고르고 AI 는 멘트만). 관리자 화면은 웹에만.

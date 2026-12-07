@@ -7,6 +7,7 @@ import { directionsUrl, usesStart, type LatLng } from "@/lib/directions";
 import { facilityText, locationNote, type Oreum } from "@/lib/oreum";
 import { useGrantedLocation } from "@/hooks/useMyLocation";
 import type { SummitControl } from "@/hooks/useSummits";
+import { useAdmin } from "@/hooks/useAdmin";
 import { useReviews } from "@/hooks/useReviews";
 import { DifficultyBadge } from "./DifficultyBadge";
 import { useAuth } from "./AuthProvider";
@@ -86,13 +87,14 @@ function SingleOreum(props: Omit<InfoProps, "compact" | "index">) {
   const auth = useAuth();
   const summited = Boolean(props.summit?.summits.byId.has(props.oreum.id));
   const reviews = useReviews(props.oreum.id, auth.token, auth.email, summited);
+  const admin = useAdmin(auth.token, auth.email);
   // 리뷰를 다 불러오기 전에는 "모름"(undefined) — 있는 리뷰를 확인 없이 지우지 않게
   const hasReview = reviews.status === "ready" ? reviews.mine !== null : undefined;
   const summit = props.summit && { ...props.summit, hasReview };
   return (
     <>
       <OreumInfo {...props} summit={summit} />
-      <ReviewSection reviews={reviews} loggedIn={Boolean(props.summit?.summits.loggedIn)} summited={summited} />
+      <ReviewSection reviews={reviews} loggedIn={Boolean(props.summit?.summits.loggedIn)} summited={summited} isAdmin={admin.isAdmin} />
     </>
   );
 }

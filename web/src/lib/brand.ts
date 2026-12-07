@@ -158,6 +158,9 @@ export const BRAND = {
     removeAsk: "내 리뷰를 지울까요? 사진도 함께 지워져요.",
     removeYes: "지우기",
     removeNo: "취소",
+    /** 관리자만 보이는 지우기 (남의 리뷰) */
+    adminRemove: "관리자 삭제",
+    adminRemoveAsk: "이 리뷰를 지울까요? 사진도 함께 지워지고 되돌릴 수 없어요.",
     needLogin: "로그인하고 완등하면 리뷰를 쓸 수 있어요.",
     needSummit: "완등하면 리뷰를 쓸 수 있어요.",
     empty: "아직 리뷰가 없어요. 다녀온 이야기를 처음으로 남겨 보세요.",

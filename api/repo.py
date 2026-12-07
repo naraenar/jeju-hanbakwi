@@ -19,6 +19,8 @@
   list_user_reviews(user_id, limit) → 내가 쓴 리뷰 전부 (최신순)
   save_review(user_id, oreum_id, fields) → 쓰기 · 고치기 뒤의 리뷰 (created_at 은 처음 것 그대로)
   delete_review(user_id, oreum_id) → 내 리뷰 지우기 (없어도 조용히 끝남)
+  get_review_by_id(review_id) → 리뷰 한 줄 또는 None (관리자용)
+  delete_review_by_id(review_id) → 리뷰 지우기 (관리자용, 없어도 조용히 끝남)
   list_user_photo_paths(user_id) → 내 리뷰들의 사진 경로 전부 (탈퇴할 때 지우려고)
   upload_photo(path, data, content_type) → 사진을 보관함에 넣기 (실패하면 예외)
   remove_photos(paths) → 사진을 보관함에서 지우기 (실패하면 예외)
@@ -136,6 +138,14 @@ class SupabaseRepo:
 
     def delete_review(self, user_id: str, oreum_id: int):
         self.db.table("reviews").delete().eq("user_id", user_id).eq("oreum_id", oreum_id).execute()
+
+    # 관리자만 씁니다(routers/admin.py → require_admin). 그래서 user_id 조건이 없습니다.
+    def get_review_by_id(self, review_id: int):
+        result = self.db.table("reviews").select(self._REVIEW_COLUMNS).eq("id", review_id).limit(1).execute()
+        return result.data[0] if result.data else None
+
+    def delete_review_by_id(self, review_id: int):
+        self.db.table("reviews").delete().eq("id", review_id).execute()
 
     def list_user_photo_paths(self, user_id: str) -> list[str]:
         result = self.db.table("reviews").select("photos").eq("user_id", user_id).execute()

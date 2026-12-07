@@ -333,3 +333,17 @@ export async function saveReview(token: string, oreumId: number, draft: ReviewDr
 export async function deleteReview(token: string, oreumId: number): Promise<void> {
   await authRequest(`/me/reviews/${oreumId}`, token, "DELETE");
 }
+
+/** 관리자: 아무 리뷰나 지우기 (DELETE /admin/reviews/{리뷰 번호}). 이미 지워졌으면(404) 지운 것으로 봅니다 */
+export async function deleteReviewAsAdmin(token: string, reviewId: number): Promise<void> {
+  let res: Response;
+  try {
+    res = await fetch(`${API_URL}/admin/reviews/${reviewId}`, { method: "DELETE", headers: { Authorization: `Bearer ${token}` } });
+  } catch {
+    throw new Error("서버에 연결하지 못했어요. 잠시 뒤 다시 시도해 주세요.");
+  }
+  if (res.status === 401) throw new Error("서버가 로그인 정보를 확인하지 못했어요. 다시 로그인해 주세요.");
+  if (res.status === 403) throw new Error("관리자만 지울 수 있어요.");
+  if (res.status === 404) return;
+  if (!res.ok) throw new Error(await errorMessage(res, "리뷰를 지우지 못했어요"));
+}
