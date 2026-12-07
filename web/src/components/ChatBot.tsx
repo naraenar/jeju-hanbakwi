@@ -41,9 +41,10 @@ export function ChatBot({ onOpen, detailOpen = false }: Props) {
         <button
           type="button"
           onClick={chat.toggle}
-          className={`${detailOpen ? "max-md:hidden" : ""} felt-pop fixed bottom-4 right-4 z-50 flex items-center gap-2 rounded-pill bg-white py-2 pl-2 pr-5 font-display text-body text-soil-900 transition-transform hover:bg-soil-100 active:scale-95 md:bottom-6 md:right-6`}
+          // 넓은 화면에서는 지도 · 카드가 커서 휴대폰 크기 버튼이 묻혀, md 부터 돌하르방 · 글자 · 여백을 한 단계씩 키웁니다
+          className={`${detailOpen ? "max-md:hidden" : ""} felt-pop fixed bottom-4 right-4 z-50 flex items-center gap-2 rounded-pill bg-white py-2 pl-2 pr-5 font-display text-body text-soil-900 transition-transform hover:bg-soil-100 active:scale-95 md:bottom-8 md:right-8 md:gap-3 md:py-2.5 md:pl-3 md:pr-7 md:text-title`}
         >
-          <Dolharubang width={30} waving />
+          <Dolharubang width={30} waving className="md:h-[55px] md:w-[42px]" />
           {BRAND.chat.open}
         </button>
       )}
