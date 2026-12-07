@@ -48,7 +48,7 @@ export function SearchSection({ search, onOpen, status, onRetry }: Props) {
             <X size={18} strokeWidth={2.5} />
           </button>
         )}
-        <button type="submit" className="felt stitch stitch-sm h-11 shrink-0 rounded-pill bg-green-500 px-5 font-display text-body text-soil-900 hover:bg-green-400">
+        <button type="submit" className="felt stitch stitch-sm h-11 shrink-0 rounded-pill bg-green-500 px-5 font-display text-body text-white hover:bg-green-400">
           검색
         </button>
       </form>

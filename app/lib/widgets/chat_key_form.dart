@@ -63,7 +63,7 @@ class _ChatKeyFormState extends State<ChatKeyForm> {
           const SizedBox(width: 8),
           FilledButton.icon(
             onPressed: _key.text.trim().isEmpty ? null : _save,
-            style: FilledButton.styleFrom(backgroundColor: AppColors.green500, foregroundColor: AppColors.soil900),
+            style: FilledButton.styleFrom(backgroundColor: AppColors.green500, foregroundColor: AppColors.white),
             icon: const Icon(Icons.key, size: 16),
             label: Text(Brand.chat.keySave),
           ),

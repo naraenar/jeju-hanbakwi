@@ -63,7 +63,7 @@ export function MapSpotCard({ text, art, skyClass, onShow, onClose }: Props) {
         <button
           type="button"
           onClick={onShow}
-          className="felt mt-3 rounded-pill bg-green-500 px-3 py-1.5 font-display text-caption text-soil-900 transition-colors hover:bg-green-400"
+          className="felt mt-3 rounded-pill bg-green-500 px-3 py-1.5 font-display text-caption text-white transition-colors hover:bg-green-400"
         >
           {text.show}
         </button>

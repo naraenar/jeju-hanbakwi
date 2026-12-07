@@ -234,7 +234,7 @@ class _Turn extends StatelessWidget {
         Wrap(spacing: 8, runSpacing: 8, children: [
           for (final o in turn.oreums)
             ActionChip(
-              label: Text('${o.name} 지도에서 보기', style: displayText(AppText.caption)),
+              label: Text('${o.name} 지도에서 보기', style: displayText(AppText.caption, color: AppColors.white)),
               backgroundColor: AppColors.green500,
               side: BorderSide.none,
               shape: const StadiumBorder(),

@@ -184,7 +184,7 @@ function Turn({ turn, onOpen }: { turn: ChatTurn; onOpen: (id: number) => void }
       {!!turn.oreums?.length && (
         <div className="flex flex-wrap gap-2">
           {turn.oreums.map((o) => (
-            <button key={o.id} type="button" onClick={() => onOpen(o.id)} className="felt rounded-pill bg-green-500 px-3 py-1.5 font-display text-caption text-soil-900 hover:bg-green-400">
+            <button key={o.id} type="button" onClick={() => onOpen(o.id)} className="felt rounded-pill bg-green-500 px-3 py-1.5 font-display text-caption text-white hover:bg-green-400">
               {o.name} 지도에서 보기
             </button>
           ))}

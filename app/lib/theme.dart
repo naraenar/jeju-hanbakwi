@@ -170,7 +170,10 @@ ThemeData buildTheme() {
                   ? AppColors.green400
                   : AppColors.green500,
         ),
-        foregroundColor: const WidgetStatePropertyAll(AppColors.soil900),
+        // 초록 바탕 버튼의 글자는 흰색 (사용자 요청). 못 누를 때는 바탕이 옅어져 흰 글자가 안 보이므로 흙빛
+        foregroundColor: WidgetStateProperty.resolveWith(
+          (s) => s.contains(WidgetState.disabled) ? AppColors.soil600 : AppColors.white,
+        ),
         textStyle: WidgetStatePropertyAll(displayText(AppText.cardTitle)),
         padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 24, vertical: 14)),
       ),

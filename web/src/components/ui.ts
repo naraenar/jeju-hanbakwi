@@ -1,9 +1,9 @@
 // 여러 곳에서 반복해서 쓰는 Tailwind 클래스 묶음. 버튼·칩 모양을 바꾸려면 여기만 고치세요.
 import type { Difficulty } from "@/lib/oreum";
 
-/** 주 버튼: 밝은 초록 펠트 + 흙색 글자, 흰 실 바느질 */
+/** 주 버튼: 밝은 초록 펠트 + 흰 글자, 흰 실 바느질 (초록 바탕 버튼의 글자는 모두 흰색) */
 export const primaryButton =
-  "felt stitch stitch-sm inline-flex h-13 items-center justify-center gap-2 rounded-pill bg-green-500 px-6 font-display text-card-title text-soil-900 transition-transform hover:bg-green-400 active:scale-95";
+  "felt stitch stitch-sm inline-flex h-13 items-center justify-center gap-2 rounded-pill bg-green-500 px-6 font-display text-card-title text-white transition-transform hover:bg-green-400 active:scale-95";
 
 /** 보조 버튼: 흰 펠트 + 흙빛 테두리 */
 export const secondaryButton =
@@ -12,7 +12,7 @@ export const secondaryButton =
 /** 칩: 기본은 연두 펠트, 선택되면 초록 */
 export function chip(selected: boolean) {
   return `inline-flex shrink-0 items-center rounded-pill px-4 py-2 font-display text-caption transition-colors ${
-    selected ? "felt bg-green-500 text-soil-900" : "bg-green-100 text-soil-800 hover:bg-green-200"
+    selected ? "felt bg-green-500 text-white" : "bg-green-100 text-soil-800 hover:bg-green-200"
   }`;
 }
 

@@ -109,7 +109,7 @@ export function RecommendDialog({ rec, onOpen }: Props) {
                   onClick={() => rec.answer(question.key, choice.value as never)}
                   aria-pressed={rec.answers[question.key] === choice.value}
                   className={`felt min-h-14 rounded-pill px-6 text-left font-display text-card-title transition-transform active:scale-[0.98] ${
-                    rec.answers[question.key] === choice.value ? "stitch bg-green-500 text-soil-900" : "bg-white text-soil-800 hover:bg-green-100"
+                    rec.answers[question.key] === choice.value ? "stitch bg-green-500 text-white" : "bg-white text-soil-800 hover:bg-green-100"
                   }`}
                 >
                   {choice.label}

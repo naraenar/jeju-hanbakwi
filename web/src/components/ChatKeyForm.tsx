@@ -45,7 +45,7 @@ export function ChatKeyForm({ onSave }: { onSave: (key: string) => boolean }) {
         <button
           type="submit"
           disabled={!key.trim()}
-          className="felt flex h-11 shrink-0 items-center gap-1.5 rounded-pill bg-green-500 px-4 font-display text-caption text-soil-900 hover:bg-green-400 disabled:opacity-40"
+          className="felt flex h-11 shrink-0 items-center gap-1.5 rounded-pill bg-green-500 px-4 font-display text-caption text-white hover:bg-green-400 disabled:opacity-40"
         >
           <KeyRound size={16} strokeWidth={2.25} aria-hidden="true" />
           {BRAND.chat.keySave}
