@@ -57,8 +57,12 @@ export function ChatBot({ onOpen, detailOpen = false }: Props) {
           className="felt-pop stitch-soil animate-slide-up fixed inset-x-2 bottom-2 z-50 flex h-[min(640px,calc(100dvh-16px))] flex-col rounded-card bg-cream md:inset-x-auto md:bottom-8 md:right-8 md:h-[min(760px,calc(100dvh-64px))] md:w-[480px]"
         >
           <header className="flex items-center gap-2 border-b-2 border-dashed border-soil-200 px-4 py-3">
-            <Dolharubang width={28} talking />
-            <h2 className="flex-1 font-display text-card-title text-soil-900">{BRAND.chat.title}</h2>
+            {/* 돌하르방 그림은 위가 비고 아래에 바닥 그림자가 있어 몸이 상자 가운데보다 2px 아래 → 2px 올리고,
+                주아 글자는 0.065em 위로 떠 보여 optical-center 로 내려 둘의 가운데를 맞춥니다 */}
+            <Dolharubang width={28} talking className="-translate-y-0.5" />
+            <h2 className="flex-1 font-display text-card-title text-soil-900">
+              <span className="optical-center">{BRAND.chat.title}</span>
+            </h2>
             {chat.turns.length > 0 && (
               <button type="button" onClick={chat.reset} disabled={sending} className="rounded-pill px-3 py-1 text-caption text-soil-600 hover:bg-soil-100 disabled:opacity-50">
                 새 대화
