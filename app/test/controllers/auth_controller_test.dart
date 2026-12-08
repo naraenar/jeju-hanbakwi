@@ -86,6 +86,45 @@ void main() {
       auth.dispose();
     });
 
+    test('구글 화면에서 취소하고 돌아와 로그아웃 → 다시 로그인하면 지우지 않음', () async {
+      final gateway = FakeAuthGateway(user: testUser);
+      final api = FakeDeleteApi();
+      final auth = AuthController(gateway, api: api)..start();
+      await auth.deleteAccount(); // 구글 화면에서 취소했다고 침(돌아오는 알림 없음)
+      await auth.signOut();
+      await pumpEventQueue();
+      gateway.login(const AuthUser(email: 'tester@example.com', token: 'test-token', googleToken: 'google-token'));
+      await pumpEventQueue();
+      expect(api.deletes, isEmpty);
+      expect(auth.loggedIn, isTrue);
+      auth.dispose();
+    });
+
+    test('탈퇴 기록이 남아 있어도 그냥 로그인 버튼으로 다시 로그인하면 지우지 않음', () async {
+      final gateway = FakeAuthGateway(user: testUser);
+      final api = FakeDeleteApi();
+      final auth = AuthController(gateway, api: api)..start();
+      await auth.deleteAccount();
+      await auth.signIn();
+      gateway.returnFromGoogle();
+      await pumpEventQueue();
+      expect(api.deletes, isEmpty);
+      auth.dispose();
+    });
+
+    test('구글 화면에서 다른 계정을 고르고 돌아오면 그 계정은 지우지 않음', () async {
+      final gateway = FakeAuthGateway(user: testUser);
+      final api = FakeDeleteApi();
+      final auth = AuthController(gateway, api: api)..start();
+      await auth.deleteAccount();
+      gateway.login(const AuthUser(email: 'other@example.com', token: 'other-token', googleToken: 'google-token'));
+      await pumpEventQueue();
+      expect(api.deletes, isEmpty);
+      expect(auth.deleteState, isNull);
+      expect(auth.email, 'other@example.com');
+      auth.dispose();
+    });
+
     test('서버가 실패하면 로그인은 그대로, 문구', () async {
       final gateway = FakeAuthGateway(user: testUser);
       final auth = AuthController(gateway, api: FakeDeleteApi(deleteFails: true))..start();

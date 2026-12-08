@@ -46,6 +46,9 @@ class AuthController extends ChangeNotifier with SafeNotifier {
   /// "탈퇴하려던 중"으로 구글에 다녀오는 때 (웹은 탭 저장소에, 앱은 메모리에 둡니다)
   DateTime? _deleteIntentAt;
 
+  /// 탈퇴를 시작한 계정의 이메일. 구글 화면에서 다른 계정을 고르고 돌아오면 그 계정을 지우지 않으려고 둡니다
+  String? _deleteEmail;
+
   /// 탈퇴 진행 상황 (탈퇴 중이 아니면 null)
   DeleteState? deleteState;
 
@@ -71,14 +74,19 @@ class AuthController extends ChangeNotifier with SafeNotifier {
     _sub ??= _gateway.changes.listen((next) {
       user = next;
       if (next != null) error = null;
+      // 로그아웃하면 탈퇴도 그만둔 것 — 구글 화면에서 취소하고 돌아와 로그아웃 → 다시 로그인했을 때 지워지지 않게
+      if (next == null) _clearDeleteIntent();
       notifyListeners();
-      // 탈퇴 2단계: 구글 로그인을 한 번 더 하고 돌아왔으면(새 구글 토큰이 있음) 서버에 탈퇴를 요청합니다
-      if (next?.googleToken != null && _takeDeleteIntent()) unawaited(_finishDelete(next!));
+      // 탈퇴 2단계: 구글 로그인을 한 번 더 하고 돌아왔으면(새 구글 토큰이 있음) 서버에 탈퇴를 요청합니다.
+      // 탈퇴를 시작한 계정과 같은 계정일 때만 (다른 계정을 골랐으면 그 계정은 지우지 않음)
+      if (next?.googleToken != null && _takeDeleteIntent(next!.email)) unawaited(_finishDelete(next));
     });
     unawaited(_gateway.checkSession());
   }
 
   Future<void> signIn() async {
+    // 그냥 로그인하는 것은 탈퇴가 아닙니다 (남은 탈퇴 기록이 있어도 버림)
+    _clearDeleteIntent();
     error = null;
     notifyListeners();
     final opened = await _gateway.signInWithGoogle();
@@ -106,20 +114,27 @@ class AuthController extends ChangeNotifier with SafeNotifier {
   Future<String?> deleteAccount() async {
     if (!loggedIn || _api == null) return '로그인한 뒤에 탈퇴할 수 있어요.';
     _deleteIntentAt = _clock();
+    _deleteEmail = email;
     deleteState = null;
     final opened = await _gateway.signInWithGoogle();
     if (!opened) {
-      _deleteIntentAt = null; // 떠나지 못했으니 기록도 지움
+      _clearDeleteIntent(); // 떠나지 못했으니 기록도 지움
       return '구글 확인을 시작하지 못했어요. 잠시 뒤 다시 눌러 주세요.';
     }
     return null;
   }
 
-  /// 기록이 있고 새것이면 true. 한 번 읽으면 지웁니다
-  bool _takeDeleteIntent() {
-    final at = _deleteIntentAt;
+  void _clearDeleteIntent() {
     _deleteIntentAt = null;
-    if (at == null) return false;
+    _deleteEmail = null;
+  }
+
+  /// 기록이 있고, 새것이고, 탈퇴를 시작한 계정(email)이면 true. 한 번 읽으면 지웁니다
+  bool _takeDeleteIntent(String email) {
+    final at = _deleteIntentAt;
+    final startedBy = _deleteEmail;
+    _clearDeleteIntent();
+    if (at == null || startedBy != email) return false;
     final age = _clock().difference(at);
     return !age.isNegative && age <= deleteIntentMaxAge;
   }
