@@ -95,6 +95,24 @@ void main() {
     expect(find.text(Brand.review.write), findsOneWidget);
   });
 
+  testWidgets('쓰기 칸에 초점이 가면 자판에 가리지 않게 시트가 자판 위로 올라감', (tester) async {
+    final api = FakeApi()..summits = [summited];
+    await pumpApp(tester, api: api, auth: FakeAuthGateway(user: testUser));
+    await openSaebyeol(tester);
+    await tapIn(tester, find.text(Brand.review.write));
+
+    // 실제 폰처럼 칸에 초점이 먼저 가고, 그다음 자판이 올라옵니다
+    await tester.showKeyboard(find.byType(TextField).last);
+    const keyboard = 300.0;
+    tester.view.viewInsets = FakeViewPadding(bottom: keyboard * tester.view.devicePixelRatio);
+    addTearDown(tester.view.resetViewInsets);
+    await tester.pumpAndSettle();
+
+    final screenHeight = tester.view.physicalSize.height / tester.view.devicePixelRatio;
+    final field = tester.getRect(find.byType(TextField).last);
+    expect(field.bottom, lessThanOrEqualTo(screenHeight - keyboard));
+  });
+
   testWidgets('쓰기 칸: 사진은 3장까지, 빼기, 저장할 때 남길 사진 · 새 사진을 함께', (tester) async {
     ReviewDraft? sent;
     final asked = <int>[];

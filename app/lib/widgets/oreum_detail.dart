@@ -22,12 +22,17 @@ Future<void> showOreumDetail(BuildContext context, {required List<Oreum> oreums,
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
-    builder: (context) => DraggableScrollableSheet(
-      expand: false,
-      initialChildSize: 0.72,
-      minChildSize: 0.3,
-      maxChildSize: 0.95,
-      builder: (context, scroll) => OreumDetail(oreums: oreums, reason: reason, scrollController: scroll),
+    // 리뷰를 쓸 때 자판이 올라오면 시트를 자판 위로 올립니다. 목록 아래 여백만 늘리면 보이는 칸은 그대로 자판 밑까지라,
+    // 입력칸에 초점이 가도 "보인다"고 여겨 자판 뒤에 남습니다.
+    builder: (context) => Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      child: DraggableScrollableSheet(
+        expand: false,
+        initialChildSize: 0.72,
+        minChildSize: 0.3,
+        maxChildSize: 0.95,
+        builder: (context, scroll) => OreumDetail(oreums: oreums, reason: reason, scrollController: scroll),
+      ),
     ),
   );
 }
@@ -70,8 +75,8 @@ class _OreumDetailState extends State<OreumDetail> {
     final many = oreums.length > 1;
     return ListView(
       controller: widget.scrollController,
-      // 리뷰를 쓸 때 올라온 자판에 칸이 가리지 않게 아래 여백을 자판 높이만큼 늘립니다
-      padding: EdgeInsets.fromLTRB(20, 0, 20, 28 + MediaQuery.viewInsetsOf(context).bottom),
+      // 자판은 시트가 그 위로 올라가며 피합니다 (showOreumDetail)
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 28),
       children: many
           ? [
               Text('이 근처 오름 ${oreums.length}곳', style: displayText(AppText.title)),

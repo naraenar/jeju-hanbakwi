@@ -96,6 +96,8 @@ class _ReviewFormState extends State<ReviewForm> {
           minLines: 4,
           maxLines: 8,
           maxLength: reviewMax,
+          // 초점이 가면 커서 줄만이 아니라 칸 아래쪽 · 글자 수까지 자판 위로 보이게 넉넉히 끌어올립니다
+          scrollPadding: const EdgeInsets.fromLTRB(20, 20, 20, 160),
           style: bodyText(AppText.body, color: AppColors.soil900),
           decoration: InputDecoration(
             hintText: text.placeholder,
