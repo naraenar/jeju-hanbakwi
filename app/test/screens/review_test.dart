@@ -139,4 +139,30 @@ void main() {
     expect(api.reviewCalls, ['PUT 120', 'DELETE 120']);
     expect(find.text(Brand.myMenu.reviewsEmpty), findsOneWidget);
   });
+
+  testWidgets('리뷰 관리: 두 번째를 고치는 중에 첫 번째를 지워도, 쓰던 글은 두 번째 오름에 저장', (tester) async {
+    final api = FakeApi()
+      ..myReviews = [
+        reviewJson(id: 1, oreumId: 120, body: '첫 번째 리뷰예요 새별.'),
+        reviewJson(id: 2, oreumId: 300, body: '두 번째 리뷰예요 성산.'),
+        reviewJson(id: 3, oreumId: 86, body: '세 번째 리뷰예요 다랑쉬.'),
+      ];
+    await pumpApp(tester, api: api, auth: FakeAuthGateway(user: testUser));
+    await tester.tap(find.text(Brand.tabs.my));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(Brand.myMenu.reviews));
+    await tester.pumpAndSettle();
+
+    await tapIn(tester, find.text(Brand.review.edit).at(1));
+    await tester.enterText(find.byType(TextField), '성산을 고쳐 쓰는 중이에요.');
+    await tapIn(tester, find.text(Brand.review.remove).first);
+    await tester.tap(find.descendant(of: find.byType(AlertDialog), matching: find.text(Brand.review.removeYes)));
+    await tester.pumpAndSettle();
+
+    // 세 번째 카드는 그대로 보이고, 쓰던 글은 두 번째(성산) 칸에 남아 있음
+    expect(find.text('세 번째 리뷰예요 다랑쉬.'), findsOneWidget);
+    expect(find.text('성산을 고쳐 쓰는 중이에요.'), findsOneWidget);
+    await tapIn(tester, find.text(Brand.review.save));
+    expect(api.reviewCalls, ['DELETE 120', 'PUT 300']);
+  });
 }

@@ -43,7 +43,8 @@ class _Page extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ListView(
         padding: const EdgeInsets.all(16),
-        children: [for (final c in children) CenteredBody(child: c)],
+        // 감싸는 칸에도 같은 key: Flutter 는 같은 줄(형제)끼리만 key 를 비교하므로, 감싼 쪽에 없으면 카드의 key 가 쓸모없어집니다
+        children: [for (final c in children) CenteredBody(key: c.key, child: c)],
       );
 }
 
@@ -154,6 +155,9 @@ class _MyReviewsViewState extends State<MyReviewsView> {
         return _Page(children: [
           for (final r in reviews.list)
             Padding(
+              // 카드마다 고치는 중 · 쓰던 글을 들고 있어서, 리뷰 번호로 묶어 둡니다.
+              // 없으면 위 카드를 지웠을 때 "몇 번째 자리"의 상태가 아래 카드로 옮겨 가 엉뚱한 오름에 저장될 수 있습니다
+              key: ValueKey(r.id),
               padding: const EdgeInsets.only(bottom: 12),
               child: _ReviewCard(
                 review: r,
