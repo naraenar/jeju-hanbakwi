@@ -15,7 +15,7 @@ import { ProfilePicker } from "./ProfilePicker";
 import { secondaryButton } from "./ui";
 
 export function LoginButton() {
-  const { loading, configured, email, token, error, profileIcon, needsProfile, saveProfileIcon, nickname, signInWithGoogle, signOut, deleteAccount, deleteState, clearDeleteState } =
+  const { loading, configured, email, token, error, profileIcon, needsProfile, saveProfileIcon, nickname, signInWithGoogle, signOut, deleteState, clearDeleteState, retryDelete } =
     useAuth();
   const admin = useAdmin(token, email);
 
@@ -28,10 +28,8 @@ export function LoginButton() {
         working={deleteState.phase === "working" ? BRAND.deleteAccount.working : null}
         error={deleteState.phase === "error" ? deleteState.message : null}
         confirmText={BRAND.deleteAccount.retry}
-        onConfirm={() => {
-          clearDeleteState();
-          void deleteAccount();
-        }}
+        // 구글을 띄우지 못하면 이 창에 그 문구가 남습니다 (AuthProvider retryDelete)
+        onConfirm={() => void retryDelete()}
         onClose={clearDeleteState}
       />
     ) : null;

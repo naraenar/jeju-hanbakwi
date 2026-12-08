@@ -42,6 +42,8 @@ type AuthState = {
   /** 구글에서 돌아온 뒤의 탈퇴 진행 상황. 탈퇴 중이 아니면 null */
   deleteState: DeleteState | null;
   clearDeleteState: () => void;
+  /** 실패 창의 "다시 시도": 구글부터 다시. 구글을 띄우지 못하면 그 문구를 실패 창에 그대로 보여 줍니다 */
+  retryDelete: () => Promise<void>;
 };
 
 export type DeleteState =
@@ -168,6 +170,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [token, session]);
 
   const clearDeleteState = useCallback(() => setDeleteState(null), []);
+  // 창을 먼저 닫지 않습니다: 구글로 떠나면 페이지가 바뀌고, 떠나지 못하면 같은 창에 새 문구가 남습니다
+  const retryDelete = useCallback(async () => {
+    const message = await deleteAccount();
+    if (message) setDeleteState({ phase: "error", message });
+  }, [deleteAccount]);
 
   const profileIcon = readProfileIcon(session?.user.user_metadata);
 
@@ -188,8 +195,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       deleteAccount,
       deleteState,
       clearDeleteState,
+      retryDelete,
     }),
-    [loading, session, token, error, profileIcon, saveProfileIcon, saveNickname, signInWithGoogle, signOut, deleteAccount, deleteState, clearDeleteState],
+    [loading, session, token, error, profileIcon, saveProfileIcon, saveNickname, signInWithGoogle, signOut, deleteAccount, deleteState, clearDeleteState, retryDelete],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
