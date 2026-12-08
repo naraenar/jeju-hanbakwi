@@ -18,6 +18,13 @@ export function MyProfileIconForm({ current, onSave }: Props) {
   const [selected, setSelected] = useState<ProfileIconId>(current);
   const [status, setStatus] = useState<"idle" | "saving" | "saved" | "failed">("idle");
 
+  // 저장한 아이콘(또는 다른 곳에서 바꾼 값)이 들어오면 고른 칸을 맞춥니다. key 로 새로 만들면 "저장했어요"까지 사라져서
+  const [shown, setShown] = useState(current);
+  if (current !== shown) {
+    setShown(current);
+    setSelected(current);
+  }
+
   async function save() {
     setStatus("saving");
     setStatus((await onSave(selected)) ? "saved" : "failed");

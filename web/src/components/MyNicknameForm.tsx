@@ -21,6 +21,14 @@ export function MyNicknameForm({ current, onSave }: Props) {
   const [warning, setWarning] = useState<string | null>(null);
   const [status, setStatus] = useState<"idle" | "saving" | "saved" | "failed">("idle");
 
+  // 저장한 닉네임(또는 다른 곳에서 바꾼 값)이 들어오면 칸을 맞춥니다. 칸을 key 로 새로 만들면 "저장했어요"까지 사라져,
+  // 그리기 중에 값만 바꿉니다(React 의 "props 가 바뀌면 상태 맞추기" 방식)
+  const [shown, setShown] = useState(current);
+  if (current !== shown) {
+    setShown(current);
+    setValue(current ?? "");
+  }
+
   const unchanged = normalizeNickname(value) === (current ?? "");
 
   async function submit(event: FormEvent) {

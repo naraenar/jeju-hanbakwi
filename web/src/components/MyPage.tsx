@@ -71,11 +71,11 @@ export function MyPage() {
               </div>
             </Card>
             <Card>
-              {/* key: 다른 곳에서 바뀌면 칸을 새 값으로 다시 시작 */}
-              <MyNicknameForm key={auth.nickname ?? ""} current={auth.nickname} onSave={auth.saveNickname} />
+              {/* key 로 새로 만들지 않습니다: 저장하면 닉네임이 바뀌어 "저장했어요"가 사라져서. 값 맞추기는 칸이 직접 */}
+              <MyNicknameForm current={auth.nickname} onSave={auth.saveNickname} />
             </Card>
             <Card>
-              <MyProfileIconForm key={icon} current={icon} onSave={auth.saveProfileIcon} />
+              <MyProfileIconForm current={icon} onSave={auth.saveProfileIcon} />
             </Card>
             <Card>
               <MyDeleteAccount onDeleteAccount={auth.deleteAccount} />
