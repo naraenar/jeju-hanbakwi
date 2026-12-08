@@ -124,6 +124,14 @@ class AuthController extends ChangeNotifier with SafeNotifier {
     return null;
   }
 
+  /// 실패 창의 "다시 시도": 구글부터 다시. 구글을 띄우지 못하면 그 문구로 실패 창을 다시 띄웁니다(홈이 deleteState 를 보고 엶)
+  Future<void> retryDelete() async {
+    final message = await deleteAccount();
+    if (message == null) return;
+    deleteState = DeleteFailed(message);
+    notifyListeners();
+  }
+
   void _clearDeleteIntent() {
     _deleteIntentAt = null;
     _deleteEmail = null;

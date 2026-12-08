@@ -112,7 +112,8 @@ Future<void> showDeleteProgress(BuildContext context, AuthController auth) => sh
                     FilledButton(
                       onPressed: () {
                         close();
-                        auth.deleteAccount();
+                        // 구글을 띄우지 못하면 컨트롤러가 그 문구로 실패 창을 다시 엽니다
+                        auth.retryDelete();
                       },
                       style: FilledButton.styleFrom(backgroundColor: AppColors.error, foregroundColor: AppColors.white),
                       child: Text(_text.retry),

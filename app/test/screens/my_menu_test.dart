@@ -177,6 +177,26 @@ void main() {
     expect(find.text(Brand.myMenu.logout), findsOneWidget);
   });
 
+  testWidgets('탈퇴 실패 → 다시 시도할 때 구글을 열지 못하면, 창이 그 문구로 다시 뜸', (tester) async {
+    final auth = FakeAuthGateway(user: testUser);
+    await pumpApp(tester, auth: auth, api: FakeDeleteApi(deleteFails: true));
+    await openSettings(tester);
+    final menu = find.text(Brand.deleteAccount.menu);
+    await tester.ensureVisible(menu);
+    await tester.tap(menu);
+    await tester.pumpAndSettle();
+    await tester.tap(find.descendant(of: find.byType(AlertDialog), matching: find.text(Brand.deleteAccount.confirm)));
+    await tester.pumpAndSettle();
+    auth.returnFromGoogle();
+    await tester.pumpAndSettle();
+
+    auth.opens = false;
+    await tester.tap(find.text(Brand.deleteAccount.retry));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('구글 확인을 시작하지 못했어요'), findsOneWidget);
+    expect(find.text(Brand.deleteAccount.retry), findsOneWidget);
+  });
+
   testWidgets('리뷰 관리: 내 리뷰 카드, 없으면 안내, 카드를 누르면 닫고 지도에서 상세', (tester) async {
     final api = FakeApi()..myReviews = [reviewJson(oreumId: 120, body: '억새가 바람에 반짝여요.')];
     await pumpApp(tester, api: api, auth: FakeAuthGateway(user: testUser));
