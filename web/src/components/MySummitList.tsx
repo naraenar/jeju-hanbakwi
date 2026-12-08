@@ -15,7 +15,7 @@ type Props = {
   summits: WithOreum<Summit>[];
   /** 내 리뷰가 있는 오름 번호 (취소할 때 "리뷰도 지워져요"를 알리려고) */
   reviewed: Set<number>;
-  busy: number | null;
+  busy: ReadonlySet<number>;
   onCancel: (oreumId: number) => Promise<string | null>;
 };
 
@@ -24,7 +24,7 @@ export function MySummitList({ summits, reviewed, busy, onCancel }: Props) {
   return (
     <ul className="divide-y divide-soil-100">
       {summits.map((s) => (
-        <SummitRow key={s.oreumId} summit={s} hasReview={reviewed.has(s.oreumId)} busy={busy === s.oreumId} onCancel={onCancel} />
+        <SummitRow key={s.oreumId} summit={s} hasReview={reviewed.has(s.oreumId)} busy={busy.has(s.oreumId)} onCancel={onCancel} />
       ))}
     </ul>
   );

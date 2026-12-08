@@ -16,8 +16,8 @@ export type MyListsState = {
   status: "loading" | "ready" | "error";
   data: MyLists | null;
   error: string | null;
-  /** 서버에 보내는 중인 오름 번호(그 줄 버튼을 막음) */
-  busy: number | null;
+  /** 서버에 보내는 중인 오름 번호들(그 줄 버튼을 막음). 여러 줄을 잇달아 눌러도 줄마다 따로 막고 풉니다 */
+  busy: ReadonlySet<number>;
   retry: () => void;
   /** 아래 셋은 실패하면 화면에 보여 줄 문구, 성공하면 null */
   cancelSummit: (oreumId: number) => Promise<string | null>;
@@ -35,7 +35,7 @@ export function useMyLists(token: string, owner: string): MyListsState {
   const [loaded, setLoaded] = useState<{ owner: string; data: MyLists } | null>(null);
   const [failed, setFailed] = useState<{ owner: string; attempt: number; message: string } | null>(null);
   const [attempt, setAttempt] = useState(0);
-  const [busy, setBusy] = useState<number | null>(null);
+  const [busy, setBusy] = useState<ReadonlySet<number>>(new Set());
 
   useEffect(() => {
     let alive = true;
@@ -61,7 +61,7 @@ export function useMyLists(token: string, owner: string): MyListsState {
   /** 서버 일 하나를 하고, 성공하면 목록을 고칩니다 */
   const run = useCallback(
     async (oreumId: number, work: () => Promise<(d: MyLists) => MyLists>) => {
-      setBusy(oreumId);
+      setBusy((b) => new Set(b).add(oreumId));
       try {
         const change = await work();
         setLoaded((l) => (l && l.owner === owner ? { owner, data: change(l.data) } : l));
@@ -69,7 +69,11 @@ export function useMyLists(token: string, owner: string): MyListsState {
       } catch (e) {
         return message(e);
       } finally {
-        setBusy(null);
+        setBusy((b) => {
+          const next = new Set(b);
+          next.delete(oreumId);
+          return next;
+        });
       }
     },
     [owner],

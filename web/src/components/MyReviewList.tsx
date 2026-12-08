@@ -15,7 +15,7 @@ const text = BRAND.review;
 
 type Props = {
   reviews: WithOreum<Review>[];
-  busy: number | null;
+  busy: ReadonlySet<number>;
   onSave: (oreumId: number, draft: ReviewDraft) => Promise<string | null>;
   onRemove: (oreumId: number) => Promise<string | null>;
 };
@@ -26,7 +26,7 @@ export function MyReviewList({ reviews, busy, onSave, onRemove }: Props) {
     <ul className="space-y-3">
       {reviews.map((r) => (
         <li key={r.id}>
-          <ReviewItem review={r} busy={busy === r.oreumId} onSave={onSave} onRemove={onRemove} />
+          <ReviewItem review={r} busy={busy.has(r.oreumId)} onSave={onSave} onRemove={onRemove} />
         </li>
       ))}
     </ul>
