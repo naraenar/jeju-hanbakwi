@@ -187,9 +187,9 @@ class FakeRepo:
     def _public(row):
         return {k: v for k, v in row.items() if k != "user_id"}   # 진짜 repo 처럼 user_id 칸은 빼고
 
-    def list_reviews(self, oreum_id, limit):
-        rows = sorted((r for r in self.reviews if r["oreum_id"] == oreum_id), key=lambda r: r["created_at"], reverse=True)
-        return [self._public(r) for r in rows[:limit]]
+    def list_reviews(self, oreum_id, limit, offset=0):
+        rows = sorted((r for r in self.reviews if r["oreum_id"] == oreum_id), key=lambda r: (r["created_at"], r["id"]), reverse=True)
+        return [self._public(r) for r in rows[offset:offset + limit]], len(rows)
 
     def list_user_reviews(self, user_id, limit):
         rows = sorted((r for r in self.reviews if r["user_id"] == user_id), key=lambda r: r["created_at"], reverse=True)

@@ -26,7 +26,7 @@
   add_summit(user_id, oreum_id) → 완등 한 줄 (이미 있으면 처음 것 그대로)
   remove_summit(user_id, oreum_id) → 완등 지우기 (없어도 조용히 끝남, 그 오름의 내 리뷰도 DB 가 함께 지움)
   has_summit(user_id, oreum_id) → 완등했는지
-  list_reviews(oreum_id, limit) → 그 오름의 리뷰 (최신순, user_id 칸은 빼고)
+  list_reviews(oreum_id, limit, offset) → (그 오름의 리뷰 묶음, 전체 개수) (최신순, user_id 칸은 빼고)
   get_review(user_id, oreum_id) → 내 리뷰 또는 None
   list_user_reviews(user_id, limit) → 내가 쓴 리뷰 전부 (최신순)
   save_review(user_id, oreum_id, fields) → 쓰기 · 고치기 뒤의 리뷰 (created_at 은 처음 것 그대로)
@@ -160,12 +160,15 @@ class SupabaseRepo:
     # 공개 목록은 user_id 를 빼고 읽습니다(누가 썼는지는 닉네임 · 아이콘으로만).
     _REVIEW_COLUMNS = "id, oreum_id, author_nickname, author_icon, body, photos, created_at, updated_at"
 
-    def list_reviews(self, oreum_id: int, limit: int):
+    def list_reviews(self, oreum_id: int, limit: int, offset: int = 0):
+        # count="exact": 이번 묶음과 함께 전체 개수도 받습니다(화면의 "리뷰 N").
+        # 같은 시각에 쓴 리뷰가 묶음 경계에서 겹치거나 빠지지 않게 id 로 한 번 더 정렬합니다.
         result = (
-            self.db.table("reviews").select(self._REVIEW_COLUMNS)
-            .eq("oreum_id", oreum_id).order("created_at", desc=True).limit(limit).execute()
+            self.db.table("reviews").select(self._REVIEW_COLUMNS, count="exact")
+            .eq("oreum_id", oreum_id).order("created_at", desc=True).order("id", desc=True)
+            .range(offset, offset + limit - 1).execute()
         )
-        return result.data
+        return result.data, result.count or 0
 
     def get_review(self, user_id: str, oreum_id: int):
         result = (

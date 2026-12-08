@@ -81,10 +81,12 @@ def to_public(row: dict, repo) -> dict:
     }
 
 
-def list_reviews(oreum_id: int, repo) -> list[dict]:
+def list_reviews(oreum_id: int, repo, limit: int = REVIEW_LIST_LIMIT, offset: int = 0) -> tuple[list[dict], int]:
+    """그 오름의 리뷰 한 묶음(최신순)과 전체 개수. 화면은 30개씩 받아 맨 아래에 닿으면 다음 묶음을 받습니다."""
     if repo.get_oreum(oreum_id) is None:
         raise OreumNotFound()
-    return [to_public(row, repo) for row in repo.list_reviews(oreum_id, REVIEW_LIST_LIMIT)]
+    rows, total = repo.list_reviews(oreum_id, limit, offset)
+    return [to_public(row, repo) for row in rows], total
 
 
 def list_my_reviews(user_id: str, repo) -> list[dict]:

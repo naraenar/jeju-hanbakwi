@@ -26,6 +26,8 @@ app.add_middleware(
     allow_origin_regex=r"http://(localhost|127\.0\.0\.1)(:\d+)?",
     allow_methods=["*"],
     allow_headers=["*"],
+    # 리뷰 전체 개수 머리글. 내보내지 않으면 웹(브라우저)이 읽지 못합니다
+    expose_headers=["X-Total-Count"],
 )
 
 # 주소 묶음을 끼웁니다. 새 주소 묶음을 만들면 여기에 한 줄 더합니다.

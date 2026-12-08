@@ -86,6 +86,37 @@ def test_public_list_is_newest_first_and_needs_no_login(client, repo):
     assert client.get("/oreums/99999/reviews").status_code == 404
 
 
+def test_public_list_in_pages_with_total_count_header(client, repo):
+    for n in range(5):
+        login_as(f"user-{n}", {"nickname": f"사람{n}"})
+        summit_and_review(client)
+    main.app.dependency_overrides.pop(get_current_user)
+
+    # 나눠 받기: 최신순으로 2개씩, 전체 개수는 머리글(받은 개수가 아님)
+    first = client.get("/oreums/86/reviews?limit=2&offset=0")
+    second = client.get("/oreums/86/reviews?limit=2&offset=2")
+    last = client.get("/oreums/86/reviews?limit=2&offset=4")
+    assert [r["nickname"] for r in first.json()] == ["사람4", "사람3"]
+    assert [r["nickname"] for r in second.json()] == ["사람2", "사람1"]
+    assert [r["nickname"] for r in last.json()] == ["사람0"]
+    assert {first.headers["X-Total-Count"], last.headers["X-Total-Count"]} == {"5"}
+    # 끝을 지나면 빈 배열, 개수는 그대로
+    beyond = client.get("/oreums/86/reviews?limit=2&offset=10")
+    assert beyond.json() == [] and beyond.headers["X-Total-Count"] == "5"
+    # 아무것도 안 주면 예전처럼(최대 100개), 리뷰 없는 오름은 0
+    assert len(client.get("/oreums/86/reviews").json()) == 5
+    assert client.get("/oreums/30/reviews").headers["X-Total-Count"] == "0"
+    # 범위 밖 값은 422
+    for bad in ["limit=0", "limit=101", "offset=-1"]:
+        assert client.get(f"/oreums/86/reviews?{bad}").status_code == 422
+
+
+def test_total_count_header_is_readable_by_web(client, repo):
+    """웹(다른 주소)에서 머리글을 읽으려면 CORS 로 내보내야 합니다"""
+    response = client.get("/oreums/86/reviews", headers={"Origin": "http://localhost:3000"})
+    assert "x-total-count" in response.headers.get("access-control-expose-headers", "").lower()
+
+
 def test_my_review_404_and_delete_only_mine(client, repo):
     login_as("user-a")
     assert client.get("/me/reviews/86").status_code == 404

@@ -4,13 +4,14 @@ get_current_user 가 토큰으로 확인해 준 user.id 만 씁니다. 화면이
 여기서는 받아서 services/reviews.py 에 넘기고 돌려주기만 합니다.
 """
 
-from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Response, UploadFile
 
 from auth import get_current_user
 from repo import get_repo
 from schemas import Review, User
 from services.reviews import (
     PHOTO_MAX_BYTES,
+    REVIEW_LIST_LIMIT,
     NotSummited,
     PhotoUploadFailed,
     ReviewInvalid,
@@ -31,12 +32,20 @@ def no_oreum() -> HTTPException:
 
 
 @router.get("/oreums/{oreum_id}/reviews", response_model=list[Review])
-def get_oreum_reviews(oreum_id: int, repo=Depends(get_repo)):
-    """그 오름의 리뷰 (최신순, 로그인 없이)"""
+def get_oreum_reviews(
+    oreum_id: int,
+    response: Response,
+    limit: int = Query(REVIEW_LIST_LIMIT, ge=1, le=REVIEW_LIST_LIMIT),
+    offset: int = Query(0, ge=0),
+    repo=Depends(get_repo),
+):
+    """그 오름의 리뷰 한 묶음 (최신순, 로그인 없이). 전체 개수는 X-Total-Count 머리글 — 응답 모양(배열)은 옛 화면과 같게 둡니다"""
     try:
-        return list_reviews(oreum_id, repo)
+        items, total = list_reviews(oreum_id, repo, limit, offset)
     except OreumNotFound:
         raise no_oreum()
+    response.headers["X-Total-Count"] = str(total)
+    return items
 
 
 @router.get("/me/reviews", response_model=list[Review])
