@@ -29,6 +29,7 @@
 | 웹: 지도 그림(`JejuMap.tsx`) · 오름 그림(`OreumArt.tsx`) 에 직접 적은 색(#…) — `globals.css` 토큰의 `fill-*` · `stroke-*` 클래스로(그림자는 `text-soil-900` + `currentColor`). 없던 두 색은 앱과 같은 값으로 `--color-boat` · `--color-sun` 을 더하고 `docs/design.md` 표에 적음 | ✅ 두 파일에 `#…` 없음 · lint · tsc · 테스트 223건 · 빌드 | ✅ 개발 서버의 임시 페이지(확인 뒤 지움)에 지도 · 난이도별 오름 그림을 띄워, 바뀐 모든 칸의 실제 색이 예전 값과 같음(예: 그림자 47,36,24 = #2F2418, 배 #FF9F6B), 화면 모양 그대로 |
 | 앱: 완등 버튼 — 폭 320px · 글자 1.3배에서 버튼 글자가 2.8px 넘치던 것. 글자만 버튼 안에 맞게 살짝 줄임(좌우 여백 12, `FittedBox` scaleDown — 보통 크기에서는 그대로, `summit_button.dart`) | ✅ `oreum_info_test.dart` 1건 추가(고치기 전 실패 확인) · analyze 0 · 테스트 246건 | ⏳ 에뮬레이터는 로컬 서버 `/oreums` 500 이라 보지 못함. 같은 조건에서 첫 화면 해돋이 · 해넘이 시트의 시각 칩(`sun_spots_card.dart`)도 22px 넘침을 봄 — 따로 남김 |
 | 앱: 첫 화면 해돋이 · 해넘이 시트의 시각 칩 — 폭 320px · 글자 1.3배에서 "오늘 해넘이 오후 5:24" 가 카드 밖으로 22px 넘치던 것. 글을 `Flexible` 로 감싸 남은 폭 안에서 줄을 바꿈(`sun_spots_card.dart`) | ✅ `sun_spots_test.dart` 1건 추가(고치기 전 실패 확인) · analyze 0 · 테스트 247건 | ⏳ 에뮬레이터는 로컬 서버 `/oreums` 500 이라 보지 못함 |
+| 배포: 1.0.0 을 Vercel 운영(Production)으로 — `my-jeju` 푸시는 미리보기만 만들어, 서버 · 웹의 최신 미리보기를 `vercel promote` 로 운영에 올림 | — (코드 변경 없음) | ✅ 운영 서버 `/openapi.json` 이 "오롬 API" 1.0.0 · 리뷰 `limit` · `offset`, `/oreums` 368곳, 리뷰 `X-Total-Count` · CORS 노출, `/map-spots` 8곳(분화구 포함), `/health` ok. 운영 웹: 지도 위 오름 250곳, 도두봉 상세가 `?limit=30&offset=0` 으로 받고 "리뷰 1", 콘솔 오류 없음 / ⏳ 운영 DB 에 012(한 줄 소개 칸 지우기)를 실행했는지는 확인하지 못함(새 서버는 그 칸을 쓰지 않아 지워도 됨) |
 
 ## 오롬 — 오름 카드(상세) 순서 정리 (2026-12-07, `my-jeju` 브랜치, 웹만)
 
