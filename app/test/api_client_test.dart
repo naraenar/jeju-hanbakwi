@@ -218,7 +218,8 @@ void main() {
         final bytes = await body.toBytes();
         http.Response res;
         if (req.url.path == '/oreums/86/reviews') {
-          res = jsonResponse([reviewJson(oreumId: 86)]);
+          res = http.Response.bytes(utf8.encode(jsonEncode([reviewJson(oreumId: 86)])), 200,
+              headers: {'content-type': 'application/json; charset=utf-8', 'x-total-count': '75'});
         } else if (req.method == 'GET') {
           res = jsonResponse({'detail': '아직 리뷰를 쓰지 않았어요.'}, 404);
         } else if (req.method == 'DELETE') {
@@ -231,10 +232,13 @@ void main() {
           expect(text, contains('name="photos"; filename="photo-1.jpg"'));
           res = putStatus == 200 ? jsonResponse(reviewJson(oreumId: 86)) : jsonResponse({'detail': '리뷰는 10~500자로 써 주세요.'}, putStatus);
         }
-        return http.StreamedResponse(Stream.value(res.bodyBytes), res.statusCode);
+        return http.StreamedResponse(Stream.value(res.bodyBytes), res.statusCode, headers: res.headers);
       }),
     );
-    expect((await api.getReviews(86)).single.oreumId, 86);
+    final page = await api.getReviewPage(86, offset: 30);
+    expect(page.list.single.oreumId, 86);
+    expect(page.total, 75);
+    expect(seen.first.url.query, 'limit=30&offset=30');
     expect(await api.getMyReview('t', 86), isNull);
     const draft = ReviewDraft(body: '억새가 바람에 반짝여요.', keep: ['https://x/a.jpg', 'https://x/b.jpg'], photos: [[0xff, 0xd8, 0xff]]);
     expect((await api.saveReview('t', 86, draft)).body, '억새가 바람에 반짝여요.');

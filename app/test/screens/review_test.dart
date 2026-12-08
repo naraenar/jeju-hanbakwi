@@ -39,6 +39,24 @@ void main() {
     expect(find.text('바람'), findsOneWidget);
   });
 
+  testWidgets('리뷰 개수는 전체 개수, 처음 30개 → 맨 아래까지 내리면 다음 묶음', (tester) async {
+    final api = FakeApi()
+      ..otherReviews = [
+        for (var i = 1; i <= 35; i++) reviewJson(id: i, nickname: '사람$i', body: '$i번째 다녀온 이야기예요.'),
+      ];
+    await pumpApp(tester, api: api);
+    await openSaebyeol(tester);
+    expect(find.text('리뷰 35', findRichText: true), findsOneWidget);
+    expect(api.reviewPageOffsets, [0]);
+    expect(find.text('31번째 다녀온 이야기예요.', skipOffstage: false), findsNothing);
+
+    // 시트 목록을 맨 아래까지 내리면 31~35번째를 받아 붙임
+    await tester.scrollUntilVisible(find.text('35번째 다녀온 이야기예요.'), 400, scrollable: find.byType(Scrollable).last);
+    await tester.pumpAndSettle();
+    expect(api.reviewPageOffsets, [0, 30]);
+    expect(find.text('35번째 다녀온 이야기예요.'), findsOneWidget);
+  });
+
   testWidgets('완등 전에는 안내, 리뷰가 없으면 없다는 안내', (tester) async {
     await pumpApp(tester, auth: FakeAuthGateway(user: testUser));
     await openSaebyeol(tester);

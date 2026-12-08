@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../app_scope.dart';
 import '../brand.dart';
 import '../controllers/reviews_controller.dart';
+import '../models/review.dart';
 import '../theme.dart';
 import 'review_card.dart';
 import 'review_form.dart';
@@ -25,9 +26,17 @@ class _ReviewSectionState extends State<ReviewSection> {
   bool _editing = false;
   String? _actionError;
 
+  /// 이 칸을 품은 스크롤(상세 시트의 목록). 바닥 가까이 오면 다음 리뷰 30개를 받습니다
+  ScrollPosition? _position;
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    final position = Scrollable.maybeOf(context)?.position;
+    if (position != _position) {
+      _position?.removeListener(_checkBottom);
+      _position = position?..addListener(_checkBottom);
+    }
     if (_reviews != null) return;
     final scope = AppScope.of(context);
     _reviews = ReviewsController(api: scope.api, auth: scope.auth, summits: scope.summits, oreumId: widget.oreumId);
@@ -35,8 +44,17 @@ class _ReviewSectionState extends State<ReviewSection> {
 
   @override
   void dispose() {
+    _position?.removeListener(_checkBottom);
     _reviews?.dispose();
     super.dispose();
+  }
+
+  /// 바닥 가까이면 다음 묶음 (받는 중 · 더 없음은 컨트롤러가 막음). 실패했으면 버튼으로만 다시 받습니다
+  void _checkBottom() {
+    final position = _position;
+    final reviews = _reviews;
+    if (position == null || reviews == null || !position.hasContentDimensions || reviews.moreError != null) return;
+    if (nearListBottom(position.extentAfter)) reviews.loadMore();
   }
 
   Future<void> _remove() async {
@@ -68,6 +86,8 @@ class _ReviewSectionState extends State<ReviewSection> {
       listenable: reviews,
       builder: (context, _) {
         final ready = reviews.status == ReviewsStatus.ready;
+        // 받은 30개가 화면을 다 채우지 못하면 스크롤이 일어나지 않으므로, 그린 뒤 한 번 더 바닥을 확인합니다
+        if (reviews.hasMore && !reviews.loadingMore) WidgetsBinding.instance.addPostFrameCallback((_) => _checkBottom());
         final mine = reviews.mine;
         // 완등을 취소해 쓸 수 없게 되면 쓰던 칸은 접습니다
         final editing = _editing && reviews.canWrite;
@@ -79,7 +99,7 @@ class _ReviewSectionState extends State<ReviewSection> {
             Text.rich(
               TextSpan(children: [
                 TextSpan(text: text.title),
-                if (ready) TextSpan(text: ' ${reviews.list.length}', style: displayText(AppText.cardTitle, color: AppColors.soil600)),
+                if (ready) TextSpan(text: ' ${reviews.total}', style: displayText(AppText.cardTitle, color: AppColors.soil600)),
               ]),
               style: displayText(AppText.cardTitle),
             ),
@@ -154,6 +174,19 @@ class _ReviewSectionState extends State<ReviewSection> {
             ),
           for (final r in reviews.list)
             if (r.id != mine?.id) ...[const SizedBox(height: 12), ReviewCard(review: r)],
+          // 다음 묶음: 받는 중 문구, 실패하면 다시 불러오기
+          if (reviews.loadingMore) ...[
+            const SizedBox(height: 12),
+            Text(text.loadingMore, textAlign: TextAlign.center, style: bodyText(AppText.caption, color: AppColors.soil600)),
+          ],
+          if (reviews.moreError != null) ...[
+            const SizedBox(height: 12),
+            _box(Column(children: [
+              Text(reviews.moreError!, textAlign: TextAlign.center, style: bodyText(AppText.caption, color: AppColors.error)),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(onPressed: reviews.loadMore, icon: const Icon(Icons.refresh, size: 16), label: Text(text.retry)),
+            ])),
+          ],
         ];
     }
   }

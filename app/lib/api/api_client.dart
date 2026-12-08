@@ -124,10 +124,21 @@ class ApiClient {
     return [for (final r in json) Review.fromJson(r as Map<String, dynamic>)];
   }
 
-  /// 그 오름의 리뷰 (GET /oreums/{id}/reviews, 로그인 없이, 최신순)
-  Future<List<Review>> getReviews(int oreumId) async {
-    final json = await _get('/oreums/$oreumId/reviews') as List;
-    return [for (final r in json) Review.fromJson(r as Map<String, dynamic>)];
+  /// 그 오름의 리뷰 한 묶음 (GET /oreums/{id}/reviews?limit=&offset=, 로그인 없이, 최신순)과 전체 개수.
+  /// 전체 개수는 응답 머리글 X-Total-Count — 머리글이 없는 옛 서버면 받은 데까지만 있는 것으로 봅니다 (웹 fetchReviewPage 와 같음)
+  Future<ReviewPage> getReviewPage(int oreumId, {int offset = 0, int limit = reviewPageSize}) async {
+    final uri = Uri.parse('$baseUrl/oreums/$oreumId/reviews?limit=$limit&offset=$offset');
+    final http.Response response;
+    try {
+      response = await _client.get(uri, headers: {'Accept': 'application/json'}).timeout(const Duration(seconds: 30));
+    } catch (_) {
+      throw const ApiException('서버에 연결하지 못했어요. 서버가 켜져 있는지 확인해 주세요.');
+    }
+    final json = _decode(response) as List;
+    final list = [for (final r in json) Review.fromJson(r as Map<String, dynamic>)];
+    // http 패키지는 머리글 이름을 소문자로 줍니다
+    final total = int.tryParse(response.headers['x-total-count'] ?? '') ?? offset + list.length;
+    return ReviewPage(list, total);
   }
 
   /// 그 오름에 내가 쓴 리뷰 (GET /me/reviews/{id}). 아직 안 썼으면(404) null

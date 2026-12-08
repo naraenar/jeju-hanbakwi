@@ -29,8 +29,18 @@ class ReviewsController extends ChangeNotifier with SafeNotifier {
 
   ReviewsStatus status = ReviewsStatus.loading;
 
-  /// 공개 목록 (최신순, 내 리뷰도 들어 있음)
+  /// 공개 목록 중 지금까지 받은 것 (최신순, 30개씩, 내 리뷰도 들어 있음)
   List<Review> list = const [];
+
+  /// 그 오름의 리뷰 전체 개수 (받은 개수가 아님 — 화면의 "리뷰 N")
+  int total = 0;
+
+  /// 다음 묶음을 받는 중 · 받지 못했을 때 문구
+  bool loadingMore = false;
+  String? moreError;
+
+  /// 아직 받을 리뷰가 남았는지
+  bool get hasMore => status == ReviewsStatus.ready && hasMoreReviews(list.length, total);
 
   /// 내가 쓴 리뷰 (로그인 전 · 안 썼으면 null)
   Review? mine;
@@ -61,14 +71,17 @@ class ReviewsController extends ChangeNotifier with SafeNotifier {
     final token = auth.token;
     status = ReviewsStatus.loading;
     error = null;
+    moreError = null;
     notifyListeners();
     try {
       final results = await Future.wait([
-        api.getReviews(oreumId),
+        api.getReviewPage(oreumId),
         if (token != null) api.getMyReview(token, oreumId),
       ]);
       if (isDisposed || key != _key) return; // 그사이 상황이 바뀌었으면 버림 (새로 부른 쪽이 채움)
-      list = results[0] as List<Review>;
+      final page = results[0] as ReviewPage;
+      list = page.list;
+      total = page.total;
       mine = results.length > 1 ? results[1] as Review? : null;
       status = ReviewsStatus.ready;
     } on ApiException catch (e) {
@@ -77,6 +90,29 @@ class ReviewsController extends ChangeNotifier with SafeNotifier {
       status = ReviewsStatus.error;
     }
     notifyListeners();
+  }
+
+  /// 다음 30개 받기 (맨 아래까지 내렸을 때). 받는 중이거나 더 없으면 아무 일도 안 함.
+  /// 받은 개수를 offset 으로 씁니다 (내가 새로 쓴 리뷰도 서버 맨 앞에 있으므로 개수가 맞음)
+  Future<void> loadMore() async {
+    if (!hasMore || loadingMore) return;
+    final key = _key;
+    loadingMore = true;
+    moreError = null;
+    notifyListeners();
+    try {
+      final page = await api.getReviewPage(oreumId, offset: list.length);
+      if (isDisposed || key != _key) return;
+      final merged = addReviewPage(list, page.list, page.total);
+      list = merged.list;
+      total = merged.total;
+    } on ApiException catch (e) {
+      if (isDisposed || key != _key) return;
+      moreError = e.message;
+    } finally {
+      loadingMore = false;
+      notifyListeners();
+    }
   }
 
   /// 쓰기 · 고치기. 실패하면 보여 줄 문구, 성공하면 null
@@ -88,9 +124,16 @@ class ReviewsController extends ChangeNotifier with SafeNotifier {
     try {
       final saved = await api.saveReview(token, oreumId, draft);
       if (isDisposed) return null;
-      // 다시 불러오지 않고 목록에 바로 반영 (고쳤으면 그 자리, 새로 썼으면 맨 앞)
+      // 다시 불러오지 않고 목록에 바로 반영 (고쳤으면 그 자리, 새로 썼으면 맨 앞 + 전체 개수 하나 늘림)
+      final wasMine = mine != null;
       mine = saved;
-      list = list.any((r) => r.id == saved.id) ? [for (final r in list) r.id == saved.id ? saved : r] : [saved, ...list];
+      if (list.any((r) => r.id == saved.id)) {
+        list = [for (final r in list) r.id == saved.id ? saved : r];
+      } else if (!wasMine) {
+        list = [saved, ...list];
+        total += 1;
+      }
+      // 고친 내 리뷰가 아직 안 받은 묶음에 있으면 내 칸만 바꿈 (목록에 넣으면 다음 묶음의 offset 이 어긋남)
       return null;
     } on ApiException catch (e) {
       return e.message;
@@ -112,6 +155,7 @@ class ReviewsController extends ChangeNotifier with SafeNotifier {
       if (isDisposed) return null;
       mine = null;
       list = [for (final r in list) if (r.id != current.id) r];
+      if (total > 0) total -= 1;
       return null;
     } on ApiException catch (e) {
       return e.message;

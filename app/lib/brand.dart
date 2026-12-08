@@ -129,6 +129,7 @@ class Brand {
     empty: '아직 리뷰가 없어요. 다녀온 이야기를 처음으로 남겨 보세요.',
     loading: '리뷰를 불러오는 중…',
     retry: '다시 불러오기',
+    loadingMore: '리뷰를 더 불러오는 중…',
     mine: '내 리뷰',
     edited: '고침',
     placeholder: '오름은 어땠나요? 길 · 풍경 · 준비물 이야기를 들려주세요.',

@@ -242,10 +242,15 @@ class FakeApi extends ApiClient {
   ReviewDraft? lastDraft;
   final List<String> reviewCalls = [];
 
+  /// 리뷰 묶음을 받은 offset 들 (맨 아래 불러오기 확인용)
+  final List<int> reviewPageOffsets = [];
+
   @override
-  Future<List<Review>> getReviews(int oreumId) async {
+  Future<ReviewPage> getReviewPage(int oreumId, {int offset = 0, int limit = reviewPageSize}) async {
     if (fail || reviewFail) throw _down;
-    return [for (final r in [...myReviews, ...otherReviews]) if (r['oreum_id'] == oreumId) Review.fromJson(r)];
+    reviewPageOffsets.add(offset);
+    final all = [for (final r in [...myReviews, ...otherReviews]) if (r['oreum_id'] == oreumId) Review.fromJson(r)];
+    return ReviewPage(all.skip(offset).take(limit).toList(), all.length);
   }
 
   @override
