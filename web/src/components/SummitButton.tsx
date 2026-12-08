@@ -60,6 +60,8 @@ export function SummitButton({ oreumId, summits, onLogin, compact = false, hasRe
   const record = summits.byId.get(oreumId);
   const done = Boolean(record);
   const busy = summits.pending.has(oreumId);
+  // 저장 실패 문구는 이 오름 것만 (다른 오름에서 실패한 문구가 따라오지 않게)
+  const saveError = summits.saveErrorFor(oreumId);
 
   // 리뷰가 없다고 확실할 때(false)만 바로 취소, 있거나 모르면 먼저 묻기
   if (done && asking) {
@@ -104,9 +106,9 @@ export function SummitButton({ oreumId, summits, onLogin, compact = false, hasRe
       {done && record && summitDateText(record.createdAt) && (
         <p className="text-center text-caption text-soil-600">{text.doneOn(summitDateText(record.createdAt, true))}</p>
       )}
-      {summits.error && (
+      {saveError && (
         <p role="alert" className="text-center text-caption text-error">
-          {summits.error}
+          {saveError}
         </p>
       )}
     </div>

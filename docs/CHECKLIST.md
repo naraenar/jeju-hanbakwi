@@ -15,6 +15,7 @@
 | 웹: 완등 취소 — 화면이 먼저 바뀌며 리뷰를 다시 부르는 요청이 서버의 완등 취소(리뷰도 지움)와 동시에 나가, 먼저 끝나면 지운 내 리뷰가 남아 보이던 것. 리뷰는 서버가 확인한 완등 여부(`lib/summits.ts` `confirmedSummit`: 보내는 중이면 누르기 전 값)가 바뀔 때만 다시 부름(`OreumDetail.tsx`) | ✅ `summits.test.ts` `confirmedSummit` 4건 · lint · tsc · 테스트 213건 · 빌드 | ⏳ 로컬 DB 에 `oreums.hidden` 열이 없어(새 마이그레이션 미적용) 로컬 서버 `/oreums` 가 500 → 상세를 열어 보지 못함. 완등 취소는 로그인도 필요 |
 | 웹: 지도 추천 카드의 "지도에서 ○○ 보기" — 그 오름 상세가 이미 열려 있으면 오히려 닫히던 것(지도 고르기는 같은 것을 다시 누르면 닫힘). 그 오름 하나가 열려 있으면 부르지 않음(`lib/map-spots.ts` `needsOpen`, `JejuMap.tsx`) | ✅ `map-spots.test.ts` `needsOpen` 2건 · lint · tsc · 테스트 215건 · 빌드 | ⏳ 로컬 서버 `/oreums` 가 500(로컬 DB 에 `oreums.hidden` 없음)이라 지도를 보지 못함 |
 | 웹: 마이페이지 목록 — "처리 중" 표시가 오름 번호 하나뿐이라, 두 줄을 잇달아 누르면 앞 줄 버튼이 풀리고 먼저 끝난 쪽이 아직 보내는 줄까지 풀던 것. 줄 번호 집합으로 바꿔 줄마다 따로 막고 풂(`useMyLists.ts`, `MySummitList.tsx`, `MyReviewList.tsx`) | ✅ lint · tsc · 테스트 215건 · 빌드 (훅 · 화면 테스트 틀이 없어 새 테스트는 없음) | ⏳ 마이페이지는 로그인해야 보여 보지 못함 |
+| 웹: 완등 저장 실패 문구 — 하나뿐이라 A 오름에서 실패한 문구가 B 오름 상세의 완등 버튼 밑에도 남던 것. 실패한 오름 번호와 함께 두고 그 오름 버튼에만 보임(`lib/summits.ts` `saveErrorOf`, `useSummits.ts` `saveErrorFor`, `SummitButton.tsx`) | ✅ `summits.test.ts` `saveErrorOf` 1건 · lint · tsc · 테스트 216건 · 빌드 | ⏳ 로그인 · 서버 오류가 필요하고 로컬 서버 `/oreums` 가 500 이라 보지 못함 |
 
 ## 오롬 — 오름 카드(상세) 순서 정리 (2026-12-07, `my-jeju` 브랜치, 웹만)
 

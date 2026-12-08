@@ -4,7 +4,7 @@
 // 누르면 화면을 먼저 바꾸고(기다리지 않게) 서버가 실패하면 되돌립니다.
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { deleteSummit, fetchSummits, putSummit } from "@/lib/api";
-import { withSummit, withoutSummit, type Summit } from "@/lib/summits";
+import { saveErrorOf, withSummit, withoutSummit, type SaveError, type Summit } from "@/lib/summits";
 
 export type SummitControl = {
   /** 로그인했는지 (안 했으면 버튼이 "로그인하고 표시하기"가 됩니다) */
@@ -14,8 +14,10 @@ export type SummitControl = {
   byId: Map<number, Summit>;
   /** 서버에 보내는 중인 오름 번호(버튼을 잠깐 막음) */
   pending: Set<number>;
-  /** 불러오기 · 저장이 실패했을 때 문구 */
+  /** 불러오기가 실패했을 때 문구 */
   error: string | null;
+  /** 이 오름의 완등 저장이 실패했을 때 문구. 다른 오름 상세에는 보이지 않게 오름마다 따로 */
+  saveErrorFor: (oreumId: number) => string | null;
   toggle: (oreumId: number) => void;
   retry: () => void;
 };
@@ -29,7 +31,7 @@ export function useSummits(token: string | null, owner: string | null): SummitCo
   // 받은 기록은 "누구 것인지"와 함께 둡니다. 로그아웃하거나 사람이 바뀌면 옛 기록을 쓰지 않습니다.
   const [data, setData] = useState<{ owner: string; list: Summit[] } | null>(null);
   const [loadError, setLoadError] = useState<{ owner: string; message: string } | null>(null);
-  const [saveError, setSaveError] = useState<string | null>(null);
+  const [saveError, setSaveError] = useState<SaveError | null>(null);
   const [pending, setPending] = useState<Set<number>>(new Set());
   const [attempt, setAttempt] = useState(0);
 
@@ -71,7 +73,7 @@ export function useSummits(token: string | null, owner: string | null): SummitCo
       } catch (e) {
         // 실패하면 누르기 전으로 되돌립니다
         update((l) => (on ? withoutSummit(l, oreumId) : withSummit(l, before!)));
-        setSaveError(message(e));
+        setSaveError({ oreumId, message: message(e) });
       } finally {
         setPending((p) => {
           const next = new Set(p);
@@ -88,5 +90,7 @@ export function useSummits(token: string | null, owner: string | null): SummitCo
     setAttempt((n) => n + 1);
   }, []);
 
-  return { loggedIn: Boolean(owner), status, byId, pending, error: failed ?? saveError, toggle, retry };
+  const saveErrorFor = useCallback((oreumId: number) => saveErrorOf(saveError, oreumId), [saveError]);
+
+  return { loggedIn: Boolean(owner), status, byId, pending, error: failed, saveErrorFor, toggle, retry };
 }

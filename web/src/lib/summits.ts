@@ -24,6 +24,14 @@ export function confirmedSummit(shown: ReadonlySet<number> | ReadonlyMap<number,
   return pending.has(oreumId) ? !on : on;
 }
 
+/** 완등 저장이 실패한 오름과 문구 */
+export type SaveError = { oreumId: number; message: string };
+
+/** 그 오름의 저장 실패 문구만 (다른 오름의 실패는 null) */
+export function saveErrorOf(error: SaveError | null, oreumId: number): string | null {
+  return error && error.oreumId === oreumId ? error.message : null;
+}
+
 /** "12월 4일" — 한국 시각 기준(서버는 UTC 로 줍니다). 읽지 못하면 빈 글자 */
 export function summitDateText(iso: string, withYear = false): string {
   const date = new Date(iso);
