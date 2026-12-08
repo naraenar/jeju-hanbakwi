@@ -32,6 +32,14 @@ double _sheetOverflow(WidgetTester tester) => tester
     .maxScrollExtent;
 
 void main() {
+  testWidgets('좁은 폰(폭 320) · 글자 1.3배: 시각 칩이 넘치지 않고 줄을 바꿈', (tester) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await pumpApp(tester, api: sunApi(), clock: seoulAt(15, 12), width: 320, keepSunSheet: true);
+    expect(find.text('오늘 해넘이 오후 5:24'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('앱을 열면 바텀 모달: 낮에는 해넘이까지 남은 시간, 흐리면 명소 대신 다른 오름과 오름 이야기', (tester) async {
     // 해넘이 17:24, 해넘이 무렵 흐림 (support.dart 의 sunDayJson 기본값)
     await pumpApp(tester, api: sunApi(), clock: seoulAt(15, 12), keepSunSheet: true);

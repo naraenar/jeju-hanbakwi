@@ -191,7 +191,10 @@ class _Bubble extends StatelessWidget {
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               Icon(Icons.wb_twilight, size: 14, color: chipFg),
               const SizedBox(width: 4),
-              Text('${plan.day} ${copy.event} ${formatClock(card.time)}', style: bodyText(AppText.caption, color: chipFg)),
+              // 좁은 폰 · 큰 글자에서 카드 밖으로 넘치지 않게 남은 폭 안에서 줄을 바꿉니다
+              Flexible(
+                child: Text('${plan.day} ${copy.event} ${formatClock(card.time)}', style: bodyText(AppText.caption, color: chipFg)),
+              ),
             ]),
           ),
           const SizedBox(height: 6),
