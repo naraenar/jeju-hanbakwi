@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { summitDateText, withSummit, withoutSummit, type Summit } from "./summits";
+import { confirmedSummit, summitDateText, withSummit, withoutSummit, type Summit } from "./summits";
 
 const A: Summit = { oreumId: 86, createdAt: "2026-12-01T03:00:00+00:00" };
 const B: Summit = { oreumId: 214, createdAt: "2026-12-03T03:00:00+00:00" };
@@ -34,5 +34,24 @@ describe("summitDateText", () => {
   it("withYear 면 연도까지 붙입니다", () => {
     expect(summitDateText("2026-12-04T03:00:00+00:00", true)).toBe("2026년 12월 4일");
     expect(summitDateText("2026-12-31T16:00:00+00:00", true)).toBe("2027년 1월 1일");
+  });
+});
+
+describe("confirmedSummit (리뷰를 다시 부를 때 쓰는 서버 기준 완등)", () => {
+  it("보내는 중이 아니면 보이는 그대로", () => {
+    expect(confirmedSummit(new Set([86]), new Set(), 86)).toBe(true);
+    expect(confirmedSummit(new Set(), new Set(), 86)).toBe(false);
+  });
+
+  it("취소를 보내는 중이면(화면은 벌써 꺼짐) 아직 완등으로 본다", () => {
+    expect(confirmedSummit(new Set(), new Set([86]), 86)).toBe(true);
+  });
+
+  it("완등을 보내는 중이면(화면은 벌써 켜짐) 아직 완등 전으로 본다", () => {
+    expect(confirmedSummit(new Map([[86, A]]), new Set([86]), 86)).toBe(false);
+  });
+
+  it("다른 오름을 보내는 중인 것은 상관없다", () => {
+    expect(confirmedSummit(new Set([86]), new Set([214]), 86)).toBe(true);
   });
 });

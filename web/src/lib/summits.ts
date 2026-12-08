@@ -15,6 +15,15 @@ export function withoutSummit(list: Summit[], oreumId: number): Summit[] {
   return list.filter((s) => s.oreumId !== oreumId);
 }
 
+/**
+ * 서버가 확인한 완등 여부. 화면은 누르자마자 바뀌지만(낙관적), 서버에 보내는 중(pending)이면 아직 누르기 전 값이 진짜입니다.
+ * 리뷰를 다시 불러오는 때를 이 값으로 정합니다 — 완등 취소가 서버에서 리뷰를 지우기 전에 다시 불러오면 지운 리뷰가 남아 보여서.
+ */
+export function confirmedSummit(shown: ReadonlySet<number> | ReadonlyMap<number, unknown>, pending: ReadonlySet<number>, oreumId: number): boolean {
+  const on = shown.has(oreumId);
+  return pending.has(oreumId) ? !on : on;
+}
+
 /** "12월 4일" — 한국 시각 기준(서버는 UTC 로 줍니다). 읽지 못하면 빈 글자 */
 export function summitDateText(iso: string, withYear = false): string {
   const date = new Date(iso);

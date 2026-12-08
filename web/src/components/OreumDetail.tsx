@@ -5,6 +5,7 @@
 import { Car, Clock, Footprints, Lock, Mountain, Navigation, Sparkles, Toilet, X } from "lucide-react";
 import { directionsUrl, type LatLng } from "@/lib/directions";
 import { facilityText, type Oreum } from "@/lib/oreum";
+import { confirmedSummit } from "@/lib/summits";
 import { useGrantedLocation } from "@/hooks/useMyLocation";
 import type { SummitControl } from "@/hooks/useSummits";
 import { useAdmin } from "@/hooks/useAdmin";
@@ -88,8 +89,11 @@ export function OreumDetail({ oreums, reason, onClose, summits, onLogin }: Props
  */
 function SingleOreum(props: Omit<InfoProps, "compact" | "index">) {
   const auth = useAuth();
-  const summited = Boolean(props.summit?.summits.byId.has(props.oreum.id));
-  const reviews = useReviews(props.oreum.id, auth.token, auth.email, summited);
+  const summits = props.summit?.summits;
+  const summited = Boolean(summits?.byId.has(props.oreum.id));
+  // 리뷰는 서버가 완등 · 취소를 마친 뒤에 다시 불러옵니다(취소하면 서버가 내 리뷰를 지우므로, 그 전에 부르면 옛 리뷰가 남음)
+  const confirmed = summits ? confirmedSummit(summits.byId, summits.pending, props.oreum.id) : false;
+  const reviews = useReviews(props.oreum.id, auth.token, auth.email, confirmed);
   const admin = useAdmin(auth.token, auth.email);
   // 리뷰를 다 불러오기 전에는 "모름"(undefined) — 있는 리뷰를 확인 없이 지우지 않게
   const hasReview = reviews.status === "ready" ? reviews.mine !== null : undefined;
