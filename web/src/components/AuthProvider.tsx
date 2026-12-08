@@ -6,7 +6,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import type { Session } from "@supabase/supabase-js";
 import { deleteMe } from "@/lib/api";
 import { isSessionGone, loginRedirectUrl } from "@/lib/auth";
-import { markDeleteIntent, takeDeleteIntent } from "@/lib/delete-intent";
+import { clearDeleteIntent, markDeleteIntent, takeDeleteIntent } from "@/lib/delete-intent";
 import { nicknameError, normalizeNickname, readNickname } from "@/lib/nickname";
 import { readProfileIcon, type ProfileIconId } from "@/lib/profile";
 import { getSupabase, supabaseConfigured } from "@/lib/supabase";
@@ -80,7 +80,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .getSession()
       .then(async ({ data }) => {
         setSession(data.session);
-        if (takeDeleteIntent(window.sessionStorage, Date.now()) && data.session) {
+        // 탈퇴를 시작한 계정이 구글에 새로 다녀왔을 때만 (취소하고 뒤로 왔거나 다른 계정을 골랐으면 지우지 않음)
+        const who = { email: data.session?.user.email, signedInAt: data.session?.user.last_sign_in_at };
+        if (takeDeleteIntent(window.sessionStorage, Date.now(), who) && data.session) {
           void finishDelete(data.session);
           return;
         }
@@ -103,6 +105,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const supabase = getSupabase();
     if (!supabase) return;
     setError(null);
+    // 그냥 로그인하는 것은 탈퇴가 아닙니다 (남은 탈퇴 기록이 있어도 버림)
+    clearDeleteIntent(window.sessionStorage);
     const { error: signInError } = await supabase.auth.signInWithOAuth({
       provider: "google",
       options: { redirectTo: loginRedirectUrl(window.location.origin, next) },
@@ -113,6 +117,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signOut = useCallback(async () => {
     const supabase = getSupabase();
     if (!supabase) return;
+    clearDeleteIntent(window.sessionStorage); // 로그아웃하면 탈퇴도 그만둔 것
     const { error: signOutError } = await supabase.auth.signOut();
     // Supabase 에 닿지 못하면 로그인 정보가 이 기기에 그대로 남습니다.
     // 그때는 이 기기에 저장된 것만이라도 지워, 로그아웃을 눌렀는데 계속 로그인돼 있는 일이 없게 합니다.
@@ -150,17 +155,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const deleteAccount = useCallback(async () => {
     const supabase = getSupabase();
     if (!supabase || !token) return "로그인한 뒤에 탈퇴할 수 있어요.";
-    markDeleteIntent(window.sessionStorage, Date.now());
+    markDeleteIntent(window.sessionStorage, Date.now(), { email: session?.user.email, signedInAt: session?.user.last_sign_in_at });
     const { error: signInError } = await supabase.auth.signInWithOAuth({
       provider: "google",
       options: { redirectTo: loginRedirectUrl(window.location.origin, window.location.pathname + window.location.search) },
     });
     if (signInError) {
-      takeDeleteIntent(window.sessionStorage, Date.now()); // 떠나지 못했으니 기록도 지움
+      clearDeleteIntent(window.sessionStorage); // 떠나지 못했으니 기록도 지움
       return "구글 확인을 시작하지 못했어요. 잠시 뒤 다시 눌러 주세요.";
     }
     return null;
-  }, [token]);
+  }, [token, session]);
 
   const clearDeleteState = useCallback(() => setDeleteState(null), []);
 
