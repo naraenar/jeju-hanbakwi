@@ -473,34 +473,39 @@ class _OreumMarker extends StatelessWidget {
       ),
     );
 
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.end,
-      children: [
-        if (selected || highlighted)
-          IgnorePointer(
-            child: Container(
-              margin: const EdgeInsets.only(bottom: 3),
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-              decoration: BoxDecoration(
-                color: AppColors.white,
-                borderRadius: BorderRadius.circular(AppRadius.pill),
-                boxShadow: feltShadow,
+    // 칸 높이(74)는 보통 글자 기준. 큰 글자면 말풍선이 커져 넘치므로, 아이콘은 칸 아래에 그대로 두고 말풍선만 칸 위로 삐져나가게 합니다
+    return OverflowBox(
+      alignment: Alignment.bottomCenter,
+      maxHeight: double.infinity,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (selected || highlighted)
+            IgnorePointer(
+              child: Container(
+                margin: const EdgeInsets.only(bottom: 3),
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                decoration: BoxDecoration(
+                  color: AppColors.white,
+                  borderRadius: BorderRadius.circular(AppRadius.pill),
+                  boxShadow: feltShadow,
+                ),
+                child: Text(bubble, maxLines: 1, overflow: TextOverflow.ellipsis, style: displayText(AppText.caption)),
               ),
-              child: Text(bubble, maxLines: 1, overflow: TextOverflow.ellipsis, style: displayText(AppText.caption)),
+            ),
+          // 누르는 자리는 44 × 44 (손가락 크기), 아이콘은 그 아래쪽에
+          Semantics(
+            button: true,
+            selected: selected,
+            label: label,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: onTap,
+              child: SizedBox(width: 44, height: 44, child: Align(alignment: const Alignment(0, 0.6), child: icon)),
             ),
           ),
-        // 누르는 자리는 44 × 44 (손가락 크기), 아이콘은 그 아래쪽에
-        Semantics(
-          button: true,
-          selected: selected,
-          label: label,
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: onTap,
-            child: SizedBox(width: 44, height: 44, child: Align(alignment: const Alignment(0, 0.6), child: icon)),
-          ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
