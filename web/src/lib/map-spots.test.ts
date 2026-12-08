@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { planeSpot, spotButtonLabel, spotsBeside, spotTextError, type MapSpot } from "./map-spots";
+import { needsOpen, planeSpot, spotButtonLabel, spotsBeside, spotTextError, type MapSpot } from "./map-spots";
 
 const make = (id: number, art: MapSpot["art"], oreumId: number): MapSpot => ({ id, art, oreumId, tag: "t", title: "t", body: "b", tip: "p" });
 
@@ -35,5 +35,17 @@ describe("spotTextError", () => {
   it("비었거나 길면 이유", () => {
     expect(spotTextError({ ...ok, tag: "  " })).toContain("이름표");
     expect(spotTextError({ ...ok, body: "가".repeat(161) })).toContain("1~160자");
+  });
+});
+
+describe("needsOpen (추천 카드의 지도에서 보기)", () => {
+  it("그 오름 하나가 이미 열려 있으면 다시 부르지 않는다(부르면 닫힘)", () => {
+    expect(needsOpen([214], 214)).toBe(false);
+  });
+
+  it("아무것도 안 열렸거나, 다른 오름 · 묶음이 열려 있으면 연다", () => {
+    expect(needsOpen([], 214)).toBe(true);
+    expect(needsOpen([86], 214)).toBe(true);
+    expect(needsOpen([214, 86], 214)).toBe(true);
   });
 });

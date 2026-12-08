@@ -23,7 +23,7 @@ import {
 import { CamelliaFlower } from "./CamelliaFlower";
 import { CanolaFlower } from "./CanolaFlower";
 import { FeltCrater } from "./FeltCrater";
-import { ART_LABEL, planeSpot, spotButtonLabel, spotsBeside } from "@/lib/map-spots";
+import { ART_LABEL, needsOpen, planeSpot, spotButtonLabel, spotsBeside } from "@/lib/map-spots";
 import { useMapSpots } from "@/hooks/useMapSpots";
 import { FeltHorse } from "./FeltHorse";
 import { BRAND } from "@/lib/brand";
@@ -354,7 +354,8 @@ export function JejuMap({ oreums, selectedIds, highlightIds, summitIds, onSelect
             skyClass={SPOT_SKY[openSpot.art]}
             onShow={() => {
               closeSpot();
-              onSelect([openOreum.id]);
+              // 이미 그 오름 상세가 열려 있으면 그대로 둡니다(onSelect 는 같은 것을 다시 누르면 닫음)
+              if (needsOpen(selectedIds, openOreum.id)) onSelect([openOreum.id]);
             }}
             onClose={closeSpot}
           />

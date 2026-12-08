@@ -60,3 +60,11 @@ export function spotTextError(text: Record<SpotTextKey, string>): string | null 
   }
   return null;
 }
+
+/**
+ * 추천 카드의 "지도에서 ○○ 보기"를 눌렀을 때 상세를 새로 열어야 하는지.
+ * 지도의 오름 고르기는 "같은 것을 다시 누르면 닫힘"이라, 그 오름 하나가 이미 열려 있으면 부르지 않아야 상세가 닫히지 않습니다.
+ */
+export function needsOpen(selectedIds: readonly number[], oreumId: number): boolean {
+  return !(selectedIds.length === 1 && selectedIds[0] === oreumId);
+}
