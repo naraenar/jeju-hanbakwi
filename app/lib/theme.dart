@@ -30,6 +30,11 @@ class AppColors {
   static const soil800 = Color(0xFF463624);
   static const soil900 = Color(0xFF2F2418);
 
+  // 그림자도 흙빛(soil900)에 투명도만 다르게 (docs/design.md "그림자도 흙빛")
+  static const shadowMarker = Color(0x2E2F2418); // 지도 오름 아이콘
+  static const shadowCard = Color(0x442F2418); // 목록 · 메뉴 카드(Material elevation)
+  static const shadowButton = Color(0x552F2418); // 지도 위 둥근 버튼
+
   // 난이도 — 쉬울수록 연두, 어려울수록 짙은 초록
   static const easy = green300;
   static const normal = green500;

@@ -460,7 +460,7 @@ class _OreumMarker extends StatelessWidget {
           borderRadius: const BorderRadius.vertical(top: Radius.circular(999), bottom: Radius.circular(10)),
           border: Border.all(color: selected ? AppColors.soil800 : AppColors.white, width: 3),
           boxShadow: [
-            const BoxShadow(color: Color(0x2E2F2418), offset: Offset(0, 4), blurRadius: 10),
+            const BoxShadow(color: AppColors.shadowMarker, offset: Offset(0, 4), blurRadius: 10),
             // 검색 결과: 바깥에 흙빛 고리 (웹은 퍼지는 고리 애니메이션)
             if (highlighted && !selected) const BoxShadow(color: AppColors.soil600, spreadRadius: 4),
           ],
@@ -555,7 +555,7 @@ class _ZoomButtons extends StatelessWidget {
             color: AppColors.white,
             shape: const CircleBorder(),
             elevation: 2,
-            shadowColor: const Color(0x552F2418),
+            shadowColor: AppColors.shadowButton,
             child: IconButton(
               tooltip: label,
               onPressed: onTap,

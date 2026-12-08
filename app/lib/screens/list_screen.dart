@@ -230,7 +230,7 @@ class _ResultRow extends StatelessWidget {
         color: AppColors.white,
         borderRadius: BorderRadius.circular(AppRadius.card),
         elevation: 1,
-        shadowColor: const Color(0x442F2418),
+        shadowColor: AppColors.shadowCard,
         child: InkWell(
           borderRadius: BorderRadius.circular(AppRadius.card),
           onTap: onTap,
