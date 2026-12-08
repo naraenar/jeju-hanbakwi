@@ -119,7 +119,8 @@ class OreumInfo extends StatelessWidget {
             child: Row(children: [
               const Icon(Icons.lock, size: 14, color: AppColors.soil900),
               const SizedBox(width: 8),
-              Text('지금은 휴식년이라 들어갈 수 없어요', style: displayText(AppText.caption)),
+              // 좁은 폰 · 큰 글자에서 오른쪽으로 넘치지 않게 남은 폭 안에서 줄을 바꿉니다
+              Expanded(child: Text('지금은 휴식년이라 들어갈 수 없어요', style: displayText(AppText.caption))),
             ]),
           ),
           const SizedBox(height: 12),
