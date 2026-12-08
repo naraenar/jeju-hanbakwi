@@ -8,6 +8,7 @@ import { ChevronDown, LogOut, ShieldCheck, UserRound } from "lucide-react";
 import { BRAND } from "@/lib/brand";
 import type { ProfileIconId } from "@/lib/profile";
 import { ProfileIcon } from "./ProfileIcon";
+import { claimEscape } from "@/lib/escape";
 
 type Props = {
   /** 머리글에 보일 이름: 닉네임(아직 안 정했으면 brand 의 기본 이름). 구글 이메일은 보이지 않습니다 */
@@ -31,7 +32,7 @@ export function ProfileMenu({ name, icon, isAdmin = false, onSignOut }: Props) {
       if (!boxRef.current?.contains(event.target as Node)) setOpen(false);
     }
     function onKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") setOpen(false);
+      if (claimEscape(event)) setOpen(false);
     }
     document.addEventListener("pointerdown", onPointerDown);
     document.addEventListener("keydown", onKeyDown);

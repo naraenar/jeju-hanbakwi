@@ -24,6 +24,7 @@ import { SiteHeader } from "./SiteHeader";
 import { SunGuide } from "./SunGuide";
 import { SunSpots } from "./SunSpots";
 import { primaryButton } from "./ui";
+import { claimEscape } from "@/lib/escape";
 
 type Props = {
   /** 화면 확인용: 주소 끝 ?preview=loading / error 로 그 모습을 억지로 보여 줍니다 */
@@ -79,10 +80,10 @@ export function OreumHome({ forceStatus, sunPreview, spotsPreview, nowClock = "1
   );
   const highlightIds = useMemo(() => new Set(search.results.map((o) => o.id)), [search.results]);
 
-  // Esc 로 열린 것 닫기 (추천 창이 먼저)
+  // Esc 로 열린 것 닫기 (추천 창이 먼저). 위에 뜬 창(지도 카드 · 메뉴 · 챗봇 · 탈퇴 확인)이 먼저 닫았으면 지나갑니다
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
-      if (e.key !== "Escape") return;
+      if (!claimEscape(e)) return;
       if (rec.open) rec.close();
       else setSelected(null);
     }

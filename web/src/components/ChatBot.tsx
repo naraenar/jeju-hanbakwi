@@ -10,6 +10,7 @@ import { useChat } from "@/hooks/useChat";
 import { ChatKeyForm } from "./ChatKeyForm";
 import { Dolharubang } from "./Dolharubang";
 import { secondaryButton } from "./ui";
+import { claimEscape } from "@/lib/escape";
 
 type Props = {
   /** 답의 오름 카드를 누르면 (지도로 가서 상세 열기) */
@@ -23,6 +24,17 @@ export function ChatBot({ onOpen, detailOpen = false }: Props) {
   const [draft, setDraft] = useState("");
   const endRef = useRef<HTMLDivElement>(null);
   const sending = chat.status.kind === "sending";
+
+  // 열려 있으면 Esc 로 챗봇 창만 닫기 (뒤의 오름 상세는 그대로, lib/escape.ts)
+  const { open, close } = chat;
+  useEffect(() => {
+    if (!open) return;
+    function onKeyDown(event: KeyboardEvent) {
+      if (claimEscape(event)) close();
+    }
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [open, close]);
 
   // 새 말이 붙으면 맨 아래로
   useEffect(() => {

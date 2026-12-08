@@ -8,6 +8,7 @@
 import { useEffect } from "react";
 import { BRAND } from "@/lib/brand";
 import { primaryButton, secondaryButton } from "./ui";
+import { claimEscape } from "@/lib/escape";
 
 type Props = {
   /** 처리 중이면 그때 보여 줄 문구(버튼은 눌리지 않음), 아니면 null */
@@ -22,15 +23,15 @@ type Props = {
 
 const text = BRAND.deleteAccount;
 
-/** 처리 중이 아닐 때만 Esc 로 닫기 */
+/** 처리 중이 아닐 때만 Esc 로 닫기. 맨 위에 뜨는 창이라 다른 창보다 먼저 듣습니다(capture) */
 function useEscape(enabled: boolean, onClose: () => void) {
   useEffect(() => {
     if (!enabled) return;
     function onKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") onClose();
+      if (claimEscape(event)) onClose();
     }
-    document.addEventListener("keydown", onKeyDown);
-    return () => document.removeEventListener("keydown", onKeyDown);
+    document.addEventListener("keydown", onKeyDown, true);
+    return () => document.removeEventListener("keydown", onKeyDown, true);
   }, [enabled, onClose]);
 }
 

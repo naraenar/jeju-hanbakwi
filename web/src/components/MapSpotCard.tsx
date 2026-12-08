@@ -4,6 +4,7 @@
 // 동그란 창 안의 그림 · 문구만 바꿔 씁니다. Esc · 닫기 버튼으로 닫고, "지도에서 ○○ 보기"는 그 오름 상세를 엽니다.
 import { useEffect, useRef, type ReactNode } from "react";
 import { Footprints, X } from "lucide-react";
+import { claimEscape } from "@/lib/escape";
 
 export type SpotCardText = {
   tag: string;
@@ -40,7 +41,8 @@ export function MapSpotCard({ text, art, skyClass, onShow, onClose }: Props) {
       // 카드 위에서 시작한 누름 · 끌기는 지도를 옮기지 않게
       onPointerDown={(e) => e.stopPropagation()}
       onKeyDown={(e) => {
-        if (e.key === "Escape") onClose();
+        // 지도 카드만 닫고, 뒤의 오름 상세는 그대로 (lib/escape.ts)
+        if (claimEscape(e)) onClose();
       }}
       // 휴대폰: 지도 상자가 낮아(375px 폭에서 213px) 카드를 가운데 띄우면 위아래가 잘립니다 → 상자 안을 채우고 카드 안에서 스크롤.
       // 넓은 화면(md): 지도 가운데에 띄움
