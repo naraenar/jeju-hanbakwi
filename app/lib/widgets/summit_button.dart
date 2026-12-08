@@ -124,12 +124,21 @@ class _FeltPill extends StatelessWidget {
               Positioned.fill(
                 child: StitchBorder(radius: AppRadius.pill, inset: 4, color: done ? AppColors.white : AppColors.soil300),
               ),
+              // 좁은 폰 · 큰 글자에서는 글자가 버튼보다 길어져 넘치므로, 글자만 버튼 안에 맞게 살짝 줄입니다(잘리지 않게)
               Center(
-                child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  Icon(icon, size: 18, color: fg),
-                  const SizedBox(width: 8),
-                  Text(label, style: displayText(AppText.body, color: fg)),
-                ]),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    Icon(icon, size: 18, color: fg),
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(label, maxLines: 1, style: displayText(AppText.body, color: fg)),
+                      ),
+                    ),
+                  ]),
+                ),
               ),
             ]),
           ),
