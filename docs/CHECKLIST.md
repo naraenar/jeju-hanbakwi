@@ -17,6 +17,7 @@
 | 웹: 마이페이지 목록 — "처리 중" 표시가 오름 번호 하나뿐이라, 두 줄을 잇달아 누르면 앞 줄 버튼이 풀리고 먼저 끝난 쪽이 아직 보내는 줄까지 풀던 것. 줄 번호 집합으로 바꿔 줄마다 따로 막고 풂(`useMyLists.ts`, `MySummitList.tsx`, `MyReviewList.tsx`) | ✅ lint · tsc · 테스트 215건 · 빌드 (훅 · 화면 테스트 틀이 없어 새 테스트는 없음) | ⏳ 마이페이지는 로그인해야 보여 보지 못함 |
 | 웹: 완등 저장 실패 문구 — 하나뿐이라 A 오름에서 실패한 문구가 B 오름 상세의 완등 버튼 밑에도 남던 것. 실패한 오름 번호와 함께 두고 그 오름 버튼에만 보임(`lib/summits.ts` `saveErrorOf`, `useSummits.ts` `saveErrorFor`, `SummitButton.tsx`) | ✅ `summits.test.ts` `saveErrorOf` 1건 · lint · tsc · 테스트 216건 · 빌드 | ⏳ 로그인 · 서버 오류가 필요하고 로컬 서버 `/oreums` 가 500 이라 보지 못함 |
 | 서버: 리뷰 나눠 받기 — 리뷰 개수가 100(받는 최대)에서 멈추던 것. `GET /oreums/{id}/reviews?limit=&offset=`(1~100, 기본 100 · 0 — 옛 화면은 그대로), 전체 개수는 `X-Total-Count` 머리글(CORS `expose_headers`), 같은 시각이면 id 로 한 번 더 정렬. api.md 먼저 고침 | ✅ `test_reviews.py` 2건(2개씩 나눠 받기 · 끝 너머 빈 배열 · 기본값 · 422, 웹이 머리글을 읽을 수 있음) · pytest 137건 | ✅ 진짜 로컬 DB 로 `repo.list_reviews` 호출(`count` · `range` 받아들임, 로컬에는 리뷰가 없어 0건) |
+| 웹: 리뷰 30개씩 — 상세의 "리뷰 N" 은 전체 개수(`X-Total-Count`), 처음 30개 → 목록 맨 아래가 보이면(200px 앞부터) 다음 30개(`hooks/useOnVisible.ts` IntersectionObserver, 받을 때마다 다시 지켜봄). 받는 중 문구 · 실패하면 다시 불러오기. 겹친 리뷰는 id 로 버리고, 새로 붙은 것이 없으면 끝으로 봄(`lib/reviews.ts` `addReviewPage` · `hasMoreReviews`). 리뷰를 쓰면 +1, 지우면 −1. `lib/api.ts` `fetchReviews` → `fetchReviewPage`(머리글 없는 옛 서버면 받은 데까지) | ✅ `reviews.test.ts` 4건 · `api.test.ts` 2건(주소 · 머리글, 옛 서버) · lint · tsc · 테스트 221건 · 빌드 | ⏳ 로컬 서버 `/oreums` 가 500(로컬 DB 에 `oreums.hidden` 없음)이라 상세를 열지 못함. 리뷰가 30개 넘는 오름도 없음 |
 
 ## 오롬 — 오름 카드(상세) 순서 정리 (2026-12-07, `my-jeju` 브랜치, 웹만)
 

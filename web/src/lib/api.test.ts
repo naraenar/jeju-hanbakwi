@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { fetchMapSpots, fetchAdminMapSpots, saveAdminMapSpot, deleteAdminMapSpot, draftMapSpot, addAdmin, fetchAdmins, removeAdmin, fetchAdminOreums, saveAdminOreum, hideAdminOreum, restoreAdminOreum, ChatKeyRejected, deleteMe, deleteReviewAsAdmin, fetchAdminStatus, deleteReview, deleteSummit, fetchMyReview, fetchReviews, saveReview, fetchSummits, putSummit, fetchOreumCourses, fetchOreums, fetchSunTimes, postChat, toOreum, type OreumResponse } from "./api";
+import { fetchMapSpots, fetchAdminMapSpots, saveAdminMapSpot, deleteAdminMapSpot, draftMapSpot, addAdmin, fetchAdmins, removeAdmin, fetchAdminOreums, saveAdminOreum, hideAdminOreum, restoreAdminOreum, ChatKeyRejected, deleteMe, deleteReviewAsAdmin, fetchAdminStatus, deleteReview, deleteSummit, fetchMyReview, fetchReviewPage, saveReview, fetchSummits, putSummit, fetchOreumCourses, fetchOreums, fetchSunTimes, postChat, toOreum, type OreumResponse } from "./api";
 import { formToInput, oreumToForm } from "./admin-oreum";
 
 const DARANGSHI: OreumResponse = {
@@ -178,12 +178,20 @@ describe("리뷰 (fetchReviews · fetchMyReview · saveReview · deleteReview)",
     created_at: "2026-12-04T03:00:00+00:00", updated_at: "2026-12-04T03:00:00+00:00",
   };
 
-  it("공개 목록을 화면 이름으로 바꾸고, 모르는 아이콘은 돌하르방", async () => {
+  it("공개 목록 한 묶음: 화면 이름으로 바꾸고(모르는 아이콘은 돌하르방), 전체 개수는 머리글", async () => {
+    const fetchMock = vi.fn<(url: string) => Promise<Response>>(async () => new Response(JSON.stringify([RAW]), { headers: { "X-Total-Count": "75" } }));
+    vi.stubGlobal("fetch", fetchMock);
+    const { list, total } = await fetchReviewPage(86, 30);
+    expect(fetchMock.mock.calls[0][0]).toMatch(/\/oreums\/86\/reviews\?limit=30&offset=30$/);
+    expect(total).toBe(75);
+    expect(list[0].oreumId).toBe(86);
+    expect(list[0].profileIcon).toBe("dolharubang");
+    expect(list[0].photos).toHaveLength(1);
+  });
+
+  it("머리글이 없는 옛 서버면 받은 데까지만 있는 것으로", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify([RAW]))));
-    const [review] = await fetchReviews(86);
-    expect(review.oreumId).toBe(86);
-    expect(review.profileIcon).toBe("dolharubang");
-    expect(review.photos).toHaveLength(1);
+    await expect(fetchReviewPage(86, 30)).resolves.toMatchObject({ total: 31 });
   });
 
   it("내 리뷰가 없으면(404) null", async () => {

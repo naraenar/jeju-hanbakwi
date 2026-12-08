@@ -9,6 +9,8 @@ export const PHOTO_MAX_COUNT = 3;
 export const PHOTO_MAX_BYTES = 1024 * 1024;
 /** 줄일 때 긴 변의 길이(px) */
 export const PHOTO_MAX_SIDE = 1280;
+/** 공개 리뷰를 한 번에 받는 개수. 맨 아래까지 내리면 다음 묶음을 받습니다 (서버 limit · offset) */
+export const REVIEW_PAGE_SIZE = 30;
 
 /** 공개 리뷰 한 개 (서버 응답을 화면 이름으로 바꾼 것) */
 export type Review = {
@@ -50,4 +52,20 @@ export function isEdited(review: Pick<Review, "createdAt" | "updatedAt">): boole
 /** 서버가 준 아이콘 이름이 우리 것이 아니면 기본(돌하르방) */
 export function reviewIcon(value: string): ProfileIconId {
   return isProfileIconId(value) ? value : DEFAULT_PROFILE_ICON;
+}
+
+/** 아직 받을 리뷰가 남았는지 (받은 개수 < 전체 개수) */
+export function hasMoreReviews(loaded: number, total: number): boolean {
+  return loaded < total;
+}
+
+/**
+ * 받은 묶음을 목록 뒤에 붙입니다. 받는 사이 새 리뷰가 올라오면 이미 받은 리뷰가 다시 올 수 있어 id 로 겹친 것은 버립니다.
+ * 새로 붙은 것이 하나도 없으면 끝까지 받은 것으로 보고 전체 개수를 지금 개수로 맞춥니다 — 같은 묶음을 끝없이 다시 받지 않게.
+ */
+export function addReviewPage(list: Review[], page: Review[], total: number): { list: Review[]; total: number } {
+  const seen = new Set(list.map((r) => r.id));
+  const fresh = page.filter((r) => !seen.has(r.id));
+  const merged = [...list, ...fresh];
+  return { list: merged, total: fresh.length === 0 ? merged.length : Math.max(total, merged.length) };
 }

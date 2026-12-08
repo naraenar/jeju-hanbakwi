@@ -4,7 +4,7 @@
 import type { ChatMessage, ChatReply } from "./chat";
 import type { Area, CourseLevel, Difficulty, Oreum } from "./oreum";
 import type { SunDayTimes, SunWeatherAt } from "./sun";
-import { reviewIcon, type Review } from "./reviews";
+import { REVIEW_PAGE_SIZE, reviewIcon, type Review } from "./reviews";
 import type { Summit } from "./summits";
 
 /** 서버 주소. web/.env.local 의 NEXT_PUBLIC_API_URL (없으면 로컬 서버) */
@@ -284,10 +284,22 @@ async function errorMessage(res: Response, fallback: string): Promise<string> {
   return `${fallback} (${res.status})`;
 }
 
-/** 그 오름의 리뷰 (GET /oreums/{id}/reviews, 로그인 없이, 최신순) */
-export async function fetchReviews(oreumId: number): Promise<Review[]> {
-  const body = await getJson<ReviewResponse[]>(`/oreums/${oreumId}/reviews`);
-  return body.map(toReview);
+/**
+ * 그 오름의 리뷰 한 묶음 (GET /oreums/{id}/reviews?limit=&offset=, 로그인 없이, 최신순)과 전체 개수.
+ * 전체 개수는 응답 머리글 X-Total-Count — 머리글이 없는 옛 서버면 받은 데까지만 있는 것으로 봅니다.
+ */
+export async function fetchReviewPage(oreumId: number, offset = 0, limit = REVIEW_PAGE_SIZE): Promise<{ list: Review[]; total: number }> {
+  let res: Response;
+  try {
+    res = await fetch(`${API_URL}/oreums/${oreumId}/reviews?limit=${limit}&offset=${offset}`, { cache: "no-store" });
+  } catch {
+    throw new Error("서버에 연결하지 못했어요. 서버가 켜져 있는지 확인해 주세요.");
+  }
+  if (!res.ok) throw new Error(`서버가 오류를 돌려줬어요 (${res.status}).`);
+  const list = ((await res.json()) as ReviewResponse[]).map(toReview);
+  const header = Number(res.headers.get("X-Total-Count"));
+  const total = res.headers.has("X-Total-Count") && Number.isFinite(header) ? header : offset + list.length;
+  return { list, total };
 }
 
 /** 내가 쓴 리뷰 전부 (GET /me/reviews, 최신순 — 마이페이지 목록) */

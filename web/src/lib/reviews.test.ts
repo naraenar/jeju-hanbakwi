@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fitSize, isEdited, photosLeft, reviewBodyError, reviewIcon } from "./reviews";
+import { addReviewPage, fitSize, hasMoreReviews, isEdited, photosLeft, reviewBodyError, reviewIcon, type Review } from "./reviews";
 
 describe("reviewBodyError", () => {
   it("앞뒤 빈칸을 빼고 10~500자면 통과", () => {
@@ -43,5 +43,28 @@ describe("isEdited · reviewIcon", () => {
   it("모르는 아이콘은 돌하르방", () => {
     expect(reviewIcon("haenyeo")).toBe("haenyeo");
     expect(reviewIcon("unicorn")).toBe("dolharubang");
+  });
+});
+
+describe("리뷰 나눠 받기 (hasMoreReviews · addReviewPage)", () => {
+  const r = (id: number): Review => ({ id, oreumId: 86, nickname: "오름왕", profileIcon: "dolharubang", body: "다녀왔어요 좋았어요.", photos: [], createdAt: "", updatedAt: "" });
+
+  it("받은 개수가 전체보다 적으면 더 있다", () => {
+    expect(hasMoreReviews(30, 75)).toBe(true);
+    expect(hasMoreReviews(75, 75)).toBe(false);
+    expect(hasMoreReviews(0, 0)).toBe(false);
+  });
+
+  it("다음 묶음을 뒤에 붙이고, 전체 개수는 서버 값", () => {
+    expect(addReviewPage([r(5), r(4)], [r(3), r(2)], 5)).toEqual({ list: [r(5), r(4), r(3), r(2)], total: 5 });
+  });
+
+  it("받는 사이 새 리뷰가 올라와 겹쳐 온 것은 버린다", () => {
+    expect(addReviewPage([r(5), r(4)], [r(4), r(3)], 6).list.map((x) => x.id)).toEqual([5, 4, 3]);
+  });
+
+  it("새로 붙은 것이 없으면 끝으로 본다 (같은 묶음을 끝없이 다시 받지 않게)", () => {
+    expect(addReviewPage([r(5), r(4)], [r(4)], 9)).toEqual({ list: [r(5), r(4)], total: 2 });
+    expect(addReviewPage([r(5)], [], 3).total).toBe(1);
   });
 });

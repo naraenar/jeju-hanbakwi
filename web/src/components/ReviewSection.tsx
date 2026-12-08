@@ -2,8 +2,9 @@
 
 // 이 파일이 하는 일: 오름 상세 아래의 "리뷰" 칸 — 내 리뷰 쓰기 · 고치기 · 지우기와 모두의 리뷰 목록.
 // 상태와 저장은 hooks/useReviews.ts. 로그인 전 · 완등 전 · 불러오는 중 · 없음 · 오류를 각각 보여 줍니다.
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { PencilLine, RotateCw, ShieldCheck } from "lucide-react";
+import { useOnVisible } from "@/hooks/useOnVisible";
 import type { ReviewsState } from "@/hooks/useReviews";
 import { BRAND } from "@/lib/brand";
 import { ReviewCard } from "./ReviewCard";
@@ -72,6 +73,9 @@ export function ReviewSection({ reviews, loggedIn, summited, isAdmin = false }: 
   const [askRemove, setAskRemove] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
   const { mine, list, status } = reviews;
+  // 목록 맨 아래 표시가 보이면(맨 아래까지 내리면) 다음 30개를 받습니다
+  const bottomRef = useRef<HTMLDivElement>(null);
+  useOnVisible(bottomRef, status === "ready" && reviews.hasMore && !reviews.loadingMore && !reviews.moreError, reviews.loadMore, list.length);
   // 완등을 취소해 쓸 수 없게 되면 쓰던 칸은 접습니다
   const canWrite = loggedIn && summited;
 
@@ -84,7 +88,7 @@ export function ReviewSection({ reviews, loggedIn, summited, isAdmin = false }: 
   return (
     <section aria-labelledby="review-title" className="mt-6 border-t-2 border-dashed border-soil-200 pt-5">
       <h3 id="review-title" className="font-display text-card-title text-soil-900">
-        {text.title} {status === "ready" && <span className="text-soil-600">{list.length}</span>}
+        {text.title} {status === "ready" && <span className="text-soil-600">{reviews.total}</span>}
       </h3>
 
       {/* 내 자리: 쓸 수 있는지에 따라 안내 · 쓰기 버튼 · 쓰기 칸 */}
@@ -179,6 +183,22 @@ export function ReviewSection({ reviews, loggedIn, summited, isAdmin = false }: 
                   {isAdmin && <AdminRemove reviewId={review.id} reviews={reviews} />}
                 </ReviewCard>
               ))}
+            {/* 다음 묶음: 받는 중 · 실패하면 다시 받기 버튼 (보이면 받는 표시는 맨 아래 빈 칸) */}
+            {reviews.loadingMore && (
+              <p aria-busy="true" className="animate-pulse text-center text-caption text-soil-600">
+                {text.loadingMore}
+              </p>
+            )}
+            {reviews.moreError && (
+              <div className="space-y-2 rounded-card bg-soil-100 p-4 text-center">
+                <p role="alert" className="text-caption text-error">{reviews.moreError}</p>
+                <button type="button" onClick={reviews.loadMore} className={`${secondaryButton} h-10 text-caption`}>
+                  <RotateCw size={14} aria-hidden="true" />
+                  {text.retry}
+                </button>
+              </div>
+            )}
+            {reviews.hasMore && <div ref={bottomRef} aria-hidden="true" className="h-1" />}
           </>
         )}
       </div>
