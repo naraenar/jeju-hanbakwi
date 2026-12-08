@@ -16,7 +16,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from config import settings
 from routers import admin, chat, me, oreums, reviews, spots, summits, sun, system
 
-app = FastAPI(title="제주 한 바퀴 API", version="1.0.0")
+app = FastAPI(title="오롬 API", version="1.0.0")
 
 # 다른 주소의 화면(웹·앱)이 이 서버를 부를 수 있게 허락합니다.
 app.add_middleware(
