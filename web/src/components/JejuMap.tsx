@@ -217,7 +217,7 @@ export function JejuMap({ oreums, selectedIds, highlightIds, summitIds, onSelect
             </filter>
             {/* 조각 아래 살짝 드리우는 그림자 — 천이 한 겹 올라간 느낌 */}
             <filter id="felt-shadow" x="-10%" y="-10%" width="120%" height="130%">
-              <feDropShadow dx="0" dy="5" stdDeviation="4" floodColor="#2F2418" floodOpacity="0.18" />
+              <feDropShadow dx="0" dy="5" stdDeviation="4" className="text-soil-900" floodColor="currentColor" floodOpacity="0.18" />
             </filter>
             {/* 작은 섬(우도)용: 필터가 그리는 범위가 그림 크기의 비율이라, 작은 그림에서는 여유가 모자라
                 모래 테두리 · 그림자가 네모나게 잘립니다. 범위를 넉넉히 잡은 같은 필터입니다. */}
@@ -226,12 +226,12 @@ export function JejuMap({ oreums, selectedIds, highlightIds, summitIds, onSelect
               <feDisplacementMap in="SourceGraphic" in2="noise" scale="4" />
             </filter>
             <filter id="felt-shadow-small" x="-50%" y="-50%" width="200%" height="220%">
-              <feDropShadow dx="0" dy="3" stdDeviation="3" floodColor="#2F2418" floodOpacity="0.18" />
+              <feDropShadow dx="0" dy="3" stdDeviation="3" className="text-soil-900" floodColor="currentColor" floodOpacity="0.18" />
             </filter>
           </defs>
 
           {/* 바다 물결 (바느질 선) */}
-          <g fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeDasharray="6 7" opacity="0.9">
+          <g fill="none" className="stroke-white" strokeWidth="3" strokeLinecap="round" strokeDasharray="6 7" opacity="0.9">
             <path d="M70 120 q20 -14 40 0 t40 0" />
             <path d="M820 560 q20 -14 40 0 t40 0" />
             <path d="M880 330 q16 -12 32 0 t32 0" />
@@ -240,7 +240,7 @@ export function JejuMap({ oreums, selectedIds, highlightIds, summitIds, onSelect
           </g>
 
           {/* 구름 두 조각 */}
-          <g filter="url(#felt-shadow)" fill="#fff">
+          <g filter="url(#felt-shadow)" className="fill-white">
             <g filter="url(#felt-edge)">
               <ellipse cx="150" cy="60" rx="52" ry="20" />
               <ellipse cx="178" cy="46" rx="30" ry="22" />
@@ -254,38 +254,38 @@ export function JejuMap({ oreums, selectedIds, highlightIds, summitIds, onSelect
 
           {/* 작은 배 — 남서쪽 해안(모래 테두리 포함)에서 30단위쯤 떨어진 바다. 아래쪽은 범례 자리라 비워 둡니다 */}
           <g transform="translate(25 478)" filter="url(#felt-shadow)">
-            <path d="M0 18 L60 18 L50 32 L10 32 Z" fill="#FF9F6B" filter="url(#felt-edge)" />
-            <path d="M28 18 L28 -14 L50 14 Z" fill="#fff" filter="url(#felt-edge)" />
-            <path d="M6 24 L54 24" stroke="#fff" strokeWidth="2" strokeDasharray="4 4" />
+            <path d="M0 18 L60 18 L50 32 L10 32 Z" className="fill-boat" filter="url(#felt-edge)" />
+            <path d="M28 18 L28 -14 L50 14 Z" className="fill-white" filter="url(#felt-edge)" />
+            <path d="M6 24 L54 24" className="stroke-white" strokeWidth="2" strokeDasharray="4 4" />
           </g>
 
           {/* 우도: 본섬보다 얇은 모래 테두리 → 낮은 땅 → 이름 */}
           <g filter="url(#felt-shadow-small)">
-            <path d={shapes.udo} fill="#F6EBD2" stroke="#F6EBD2" strokeWidth="10" strokeLinejoin="round" filter="url(#felt-edge-small)" />
+            <path d={shapes.udo} className="fill-map-sand stroke-map-sand" strokeWidth="10" strokeLinejoin="round" filter="url(#felt-edge-small)" />
           </g>
-          <path d={shapes.udo} fill="#D5F0C2" filter="url(#felt-edge-small)" />
+          <path d={shapes.udo} className="fill-green-200" filter="url(#felt-edge-small)" />
           {/* 섬 전체일 때는 "우도면" 이름표가 있어 그림 글자는 감춥니다 */}
           {!regionMode && (
-            <text x={udoLabel.x} y={udoLabel.y} textAnchor="middle" fontFamily="var(--font-jua), sans-serif" fontSize="13" fill="#5F4A32">
+            <text x={udoLabel.x} y={udoLabel.y} textAnchor="middle" fontFamily="var(--font-jua), sans-serif" fontSize="13" className="fill-soil-700">
               우도
             </text>
           )}
 
           {/* 섬: 모래 테두리 → 낮은 땅 → 바느질 → 중산간 → 한라산 */}
           <g filter="url(#felt-shadow)">
-            <path d={shapes.island} fill="#F6EBD2" stroke="#F6EBD2" strokeWidth="22" strokeLinejoin="round" filter="url(#felt-edge)" />
+            <path d={shapes.island} className="fill-map-sand stroke-map-sand" strokeWidth="22" strokeLinejoin="round" filter="url(#felt-edge)" />
           </g>
-          <path d={shapes.island} fill="#D5F0C2" filter="url(#felt-edge)" />
-          <path d={shapes.stitch} fill="none" stroke="#fff" strokeWidth="3" strokeDasharray="8 8" strokeLinecap="round" />
-          <path d={shapes.highland} fill="#B4E394" filter="url(#felt-edge)" />
-          <path d={shapes.highlandStitch} fill="none" stroke="#fff" strokeWidth="2.5" strokeDasharray="7 7" strokeLinecap="round" opacity="0.9" />
+          <path d={shapes.island} className="fill-green-200" filter="url(#felt-edge)" />
+          <path d={shapes.stitch} fill="none" className="stroke-white" strokeWidth="3" strokeDasharray="8 8" strokeLinecap="round" />
+          <path d={shapes.highland} className="fill-green-300" filter="url(#felt-edge)" />
+          <path d={shapes.highlandStitch} fill="none" className="stroke-white" strokeWidth="2.5" strokeDasharray="7 7" strokeLinecap="round" opacity="0.9" />
 
           {/* 시·읍·면 경계 점선. 그림 속 해안선은 대략의 모양이라 경계선이 바다로 삐져나가지 않게 섬 모양으로 잘라 냅니다.
               non-scaling-stroke: 확대해도 선 굵기·점 간격이 그대로 */}
           <clipPath id="island-clip">
             <path d={shapes.island} />
           </clipPath>
-          <g clipPath="url(#island-clip)" fill="none" stroke="#7E6444" strokeOpacity="0.55" strokeWidth="1.6" strokeDasharray="5 5" strokeLinecap="round" strokeLinejoin="round">
+          <g clipPath="url(#island-clip)" fill="none" className="stroke-soil-600" strokeOpacity="0.55" strokeWidth="1.6" strokeDasharray="5 5" strokeLinecap="round" strokeLinejoin="round">
             {shapes.borders.map((d, i) => (
               <path key={i} d={d} vectorEffect="non-scaling-stroke" />
             ))}
@@ -295,25 +295,25 @@ export function JejuMap({ oreums, selectedIds, highlightIds, summitIds, onSelect
           <g filter="url(#felt-shadow)">
             <path
               d={`M${peak.x - 78} ${peak.y + 26} C${peak.x - 50} ${peak.y - 30} ${peak.x - 22} ${peak.y - 52} ${peak.x} ${peak.y - 52} C${peak.x + 22} ${peak.y - 52} ${peak.x + 50} ${peak.y - 30} ${peak.x + 78} ${peak.y + 26} Z`}
-              fill="#6CC13A"
+              className="fill-green-500"
               filter="url(#felt-edge)"
             />
           </g>
           {/* 꼭대기 흙빛 (백록담 둘레) */}
           <path
             d={`M${peak.x - 26} ${peak.y - 36} C${peak.x - 14} ${peak.y - 52} ${peak.x + 14} ${peak.y - 52} ${peak.x + 26} ${peak.y - 36} C${peak.x + 12} ${peak.y - 30} ${peak.x - 12} ${peak.y - 30} ${peak.x - 26} ${peak.y - 36} Z`}
-            fill="#DCCBB4"
+            className="fill-soil-300"
             filter="url(#felt-edge)"
           />
           <path
             d={`M${peak.x - 64} ${peak.y + 20} C${peak.x - 40} ${peak.y - 26} ${peak.x - 18} ${peak.y - 42} ${peak.x} ${peak.y - 42} C${peak.x + 18} ${peak.y - 42} ${peak.x + 40} ${peak.y - 26} ${peak.x + 64} ${peak.y + 20}`}
             fill="none"
-            stroke="#fff"
+            className="stroke-white"
             strokeWidth="2.5"
             strokeDasharray="6 6"
             strokeLinecap="round"
           />
-          <text x={peak.x} y={peak.y + 50} textAnchor="middle" fontFamily="var(--font-jua), sans-serif" fontSize="20" fill="#5F4A32">
+          <text x={peak.x} y={peak.y + 50} textAnchor="middle" fontFamily="var(--font-jua), sans-serif" fontSize="20" className="fill-soil-700">
             한라산
           </text>
         </svg>

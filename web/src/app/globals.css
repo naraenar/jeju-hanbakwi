@@ -43,6 +43,8 @@
   --color-map-sea: #ddf3fa;
   --color-map-wave: #bfe6f3;
   --color-map-sand: #f6ebd2;
+  --color-boat: #ff9f6b; /* 지도의 작은 배 */
+  --color-sun: #ffd15c; /* 오름 그림(사진 없을 때)의 해 */
   /* 내 위치 그림 (감귤 모자를 쓴 사람) */
   --color-tangerine: #ff9a2e;
   --color-tangerine-light: #ffc27a;

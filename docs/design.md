@@ -89,6 +89,7 @@
 | `map-sea` | `#DDF3FA` | 섬 둘레 바다 |
 | `map-wave` | `#BFE6F3` | 바다 물결 선 |
 | `map-sand` | `#F6EBD2` | 해안선 테두리 |
+| `boat` · `sun` | `#FF9F6B` · `#FFD15C` | 지도의 작은 배 · 오름 그림(사진 없을 때)의 해 |
 | 땅 | `green-200` → `green-300` | 바깥 낮은 땅 → 안쪽 중산간 |
 | 한라산 | `green-500` 꼭대기에 `soil-300` | 섬 가운데 |
 | `tangerine` · `tangerine-light` | `#FF9A2E` · `#FFC27A` | 내 위치 그림의 감귤 모자, 발밑 고리 |
