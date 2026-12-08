@@ -42,7 +42,9 @@ export function MapSpotCard({ text, art, skyClass, onShow, onClose }: Props) {
       onKeyDown={(e) => {
         if (e.key === "Escape") onClose();
       }}
-      className="felt-pop stitch-soil animate-slide-up absolute left-1/2 top-1/2 z-40 flex w-[min(440px,calc(100%-24px))] -translate-x-1/2 -translate-y-1/2 cursor-auto items-start gap-4 rounded-card bg-white p-4 text-left focus-visible:outline-none md:p-5"
+      // 휴대폰: 지도 상자가 낮아(375px 폭에서 213px) 카드를 가운데 띄우면 위아래가 잘립니다 → 상자 안을 채우고 카드 안에서 스크롤.
+      // 넓은 화면(md): 지도 가운데에 띄움
+      className="felt-pop stitch-soil animate-slide-up absolute inset-2 z-40 flex cursor-auto items-start gap-4 overflow-y-auto overscroll-contain rounded-card bg-white p-4 text-left focus-visible:outline-none md:inset-auto md:left-1/2 md:top-1/2 md:w-[min(440px,calc(100%-24px))] md:-translate-x-1/2 md:-translate-y-1/2 md:overflow-visible md:p-5"
     >
       <div className={`felt mt-0.5 flex h-14 w-14 shrink-0 items-center justify-center rounded-full ${skyClass} md:h-16 md:w-16`} aria-hidden="true">
         <svg viewBox="-30 -30 60 60" className="h-11 w-11 overflow-visible md:h-12 md:w-12">
