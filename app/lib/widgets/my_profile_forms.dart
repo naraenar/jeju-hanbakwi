@@ -42,6 +42,8 @@ class _NicknameFormState extends State<NicknameForm> {
   }
 
   Future<void> _submit() async {
+    // 버튼은 막혀 있어도 자판의 완료(Enter)는 여기로 바로 오므로, 같은 조건을 한 번 더 봅니다 (두 번 저장 · 안 바꿨는데 "저장했어요" 막기)
+    if (_status == _Status.saving || _unchanged) return;
     final problem = nicknameError(_field.text);
     if (problem != null) {
       setState(() => _warning = problem);

@@ -102,6 +102,26 @@ void main() {
     expect(nameLine('한라산친구'), findsOneWidget);
   });
 
+  testWidgets('닉네임: 자판 완료(Enter)도 안 바꿨으면 저장하지 않고, 연달아 눌러도 한 번만 저장', (tester) async {
+    final auth = FakeAuthGateway(user: testUser);
+    await pumpApp(tester, auth: auth);
+    await openSettings(tester);
+    final field = find.byType(TextField);
+    await tester.showKeyboard(field);
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+    expect(auth.saved, isEmpty);
+    expect(find.text(Brand.myMenu.saved), findsNothing);
+
+    await tester.enterText(field, '한라산친구');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+    expect(auth.saved, [
+      {'nickname': '한라산친구'},
+    ]);
+  });
+
   testWidgets('프로필 바꾸기: 바꿨을 때만 저장, 실패하면 안내', (tester) async {
     final auth = FakeAuthGateway(user: testUser)..saves = false;
     await pumpApp(tester, auth: auth);
